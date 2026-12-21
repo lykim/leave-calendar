@@ -65,7 +65,8 @@ Feature: Serah terima tugas pada worktree terisolasi
     Examples:
       | id   | kondisi                           | hasil                                |
       | 01-A | satu sesi Sonnet baru di worktree | laporan versi 0.2.0 diterima         |
-      | 01-B | restart setelah laporan diterima  | hasil lama diverifikasi tanpa ulang  |
+      | 01-B | restart pelaksana setelah laporan diterima | hasil lama diverifikasi tanpa ulang |
+      | 01-D | restart T1 setelah laporan diterima        | hasil lama diverifikasi tanpa ulang |
       | 01-C | izin diperlukan untuk melanjutkan | hambatan tercatat tanpa auto-approve |
 ```
 
@@ -133,6 +134,10 @@ Feature: Konsistensi pada PostgreSQL sementara
     Given setiap kasus dimulai dari keadaan terisolasi
       | tim   | anggota | resmi libur | ambang | kandidat     |
       | Alpha | 10      | 4           | 50%    | A dan B baru |
+    And peta kalibrasi menetapkan tepat dua konsumen untuk satu event
+      | event | konsumen |
+      | Uji   | C1       |
+      | Uji   | C2       |
 
   Scenario Outline: <id> membaca fakta setelah kunci tim tersedia
     Given dua koneksi independen bersaing untuk hari yang sama
@@ -156,6 +161,12 @@ Feature: Konsistensi pada PostgreSQL sementara
       | 04-D | lintas modul | commit                          | 1      | 1     | 2     |
       | 04-E | lintas modul | benturan tertunda saat commit   | 0      | 0     | 0     |
       | 04-F | lokal        | rollback eksplisit              | 0      | 0     | 0     |
+
+  Scenario: 04-G pemulihan commit ambigu (opsional)
+    Given commit berhasil tetapi konfirmasi ke pemanggil hilang
+    When perintah identik dikirim ulang dengan command_id yang sama
+    Then hasil lama dikembalikan tanpa efek tambahan
+    And penggunaan command_id itu dengan isi berbeda ditolak
 ```
 
 Gunakan sinkronisasi eksplisit antar-koneksi. Rekam bahwa koneksi kedua menunggu, bukan sekadar dijalankan belakangan. Untuk 04-E gunakan benturan anggota yang sama pada tanggal inklusif dengan btree_gist. Periksa hasil akhir dari koneksi lain. Ini menguji mekanisme X-01 dan transaksi, tanpa mengklaim seluruh X-01–05 bisnis sudah tersedia.
@@ -197,9 +208,13 @@ Feature: Memisahkan pemeriksaan rutin dari pengukuran akhir sprint
       | 05-H | kode ada tetapi laporan kosong          | bukti tidak lengkap                   |
       | 05-I | mutant lolos dan dua fungsi serupa      | lokasi dan temuan terbuka untuk triase|
       | 05-J | hanya asersi dihapus setelah pengukuran | bukti lama tidak cukup untuk lulus    |
+      | 05-K | diff melemahkan tes tanpa label reviewer | lint PR gagal untuk setiap contoh    |
+      | 05-L | coverage hanya tersedia per berkas      | CRAP tak terukur dan gate tertahan    |
 ```
 
 Ukur per kelompok Rust, TypeScript/TSX dan native tulisan tim bila ada. Jika belum ada kode native, catat inventaris kosong dan uji kalibrasi terpisah. Catat versi alat, konfigurasi, biaya waktu, pengecualian, hasil mentah dan cara mengulang. Bandingkan Lunox dengan hitungan manual, termasuk kasus skor di atas 10 namun di bawah 30 dan laporan usang. Putuskan bagian mana yang dapat digunakan dan jalur pelengkap. Exit code Lunox saja tidak cukup. Pisahkan hasil kalibrasi dari hasil kode produksi. Sesudah memperkuat tes, buktikan mutant kontrol tertangkap.
+
+Untuk 05-K, jalankan diff terpisah bagi setiap penambahan `#[ignore]`, `.skip`, `xit`, `it.only`, pragma pengecualian coverage dan pembaruan snapshot tanpa label reviewer. Untuk 05-L, perhitungan CRAP memerlukan coverage baris per fungsi, termasuk fungsi tak dipanggil. Jangan menggantinya dengan rata-rata berkas.
 
 ### S0-06 · Fondasi visual kalender pribadi
 
@@ -242,6 +257,8 @@ Feature: Satu jalur nyata dari browser ke PostgreSQL
       | browser    | mock jaringan dimatikan       |
       | API        | launcher uji                  |
       | PostgreSQL | basis data sementara terpisah |
+    And fixture launcher uji membuat sesi web hanya di basis data sementara
+    And browser memakai sesi itu melalui pemeriksaan sesi normal tanpa alur login
 
   Scenario Outline: <id> membedakan data nyata dari jawaban statis
     When penguji menyiapkan "<keadaan>" dan memuat ulang halaman
@@ -254,9 +271,9 @@ Feature: Satu jalur nyata dari browser ke PostgreSQL
       | 07-C | koneksi database gagal      | kegagalan terlihat tanpa sukses palsu     |
 
   Scenario: 07-D menolak fixture pada produksi
-    When launcher produksi dijalankan dengan konfigurasi fixture uji
-    Then aktivasi fixture ditolak
-    And tidak ada akses produksi melalui jalur uji
+    Given build produksi terpisah tidak menyertakan feature Cargo "test-fixture" maupun kode fixture
+    When launcher produksi dijalankan dengan variabel CALENDAR_TEST_FIXTURE terpasang
+    Then launcher gagal start sebelum mengakses basis data
 ```
 
 Jalankan 07-A lalu 07-B dalam demo yang sama dengan dua nilai berbeda. Setiap tes juga harus bisa menyiapkan prasyaratnya sendiri. Fixture hanya berlaku melalui konfigurasi khusus uji, tanpa bypass autentikasi produksi. Catat revisi, perintah reproduksi, bukti browser dan respons API tersaring. Jalur smoke tidak mengesahkan fitur kalender atau login Sprint 1.
