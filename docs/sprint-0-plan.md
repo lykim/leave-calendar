@@ -89,7 +89,7 @@ S0-01 berjalan di gelombang 1 karena hasilnya menentukan apakah gelombang 2 mema
 - Playwright menjalankan 07-A dan 07-B dalam satu demo: nilai unik pertama tampil, ganti nilai lewat SQL langsung, muat ulang, nilai baru tampil tanpa build ulang. 07-C menghentikan container PostgreSQL dan memastikan UI menampilkan kegagalan, bukan data lama (TD-CAL-07).
 - Mock jaringan dimatikan di browser; respons API tersaring (tanpa cookie) disimpan sebagai artefak.
 - HTTPS lokal: smoke berjalan di balik Caddy dengan sertifikat lokal (`tls internal` atau mkcert) agar cookie `__Host-calendar` dengan atribut Secure benar-benar diuji; Playwright memakai sertifikat tepercaya itu, bukan `ignoreHTTPSErrors`.
-- Pemeriksaan biner produksi di CI: `cargo build -p launcher-api --locked` tanpa feature apa pun, lalu `cargo tree -p launcher-api -e features` harus tidak memuat `test-fixture`; ditambah uji yang gagal kompilasi bila `cfg(feature = "test-fixture")` aktif pada crate produksi. Hanya `launchers/api-test` yang boleh mengaktifkan feature itu.
+- Pemeriksaan biner produksi di CI: `cargo build -p launcher-api --locked` tanpa feature apa pun, lalu `cargo tree -p launcher-api -e features` harus tidak memuat `test-fixture`; `cfg(feature)` bersifat lokal per crate, sehingga penjaga kompilasi di launcher tidak melihat feature yang aktif di `adapters/persistence`; karena itu pemeriksaan utama adalah `cargo tree` pada graf produksi, ditambah uji negatif CI yang sengaja mengaktifkan feature pada adapter dan harus membuat pemeriksaan gagal. Hanya `launchers/api-test` yang boleh mengaktifkan feature itu.
 
 ## Lingkungan dan CI
 
