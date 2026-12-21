@@ -88,6 +88,8 @@ S0-01 berjalan di gelombang 1 karena hasilnya menentukan apakah gelombang 2 mema
 - Fixture menyiapkan satu anggota sintetis, satu jadwal resmi dan satu sesi web (cookie `__Host-calendar`) di basis data sementara, karena `getMyOfficialCalendar` memerlukan sesi (ADR-008). Karena menyentuh tabel sesi, kartu ini sensitif dan sudah ditandai QA pra-Siap oleh T2.
 - Playwright menjalankan 07-A dan 07-B dalam satu demo: nilai unik pertama tampil, ganti nilai lewat SQL langsung, muat ulang, nilai baru tampil tanpa build ulang. 07-C menghentikan container PostgreSQL dan memastikan UI menampilkan kegagalan, bukan data lama (TD-CAL-07).
 - Mock jaringan dimatikan di browser; respons API tersaring (tanpa cookie) disimpan sebagai artefak.
+- HTTPS lokal: smoke berjalan di balik Caddy dengan sertifikat lokal (`tls internal` atau mkcert) agar cookie `__Host-calendar` dengan atribut Secure benar-benar diuji; Playwright memakai sertifikat tepercaya itu, bukan `ignoreHTTPSErrors`.
+- Pemeriksaan biner produksi di CI: `cargo build -p launcher-api --locked` tanpa feature apa pun, lalu `cargo tree -p launcher-api -e features` harus tidak memuat `test-fixture`; ditambah uji yang gagal kompilasi bila `cfg(feature = "test-fixture")` aktif pada crate produksi. Hanya `launchers/api-test` yang boleh mengaktifkan feature itu.
 
 ## Lingkungan dan CI
 
@@ -123,3 +125,5 @@ Hasil review silang pertama. Tidak ada perubahan yang saya buat pada `sprint-0.m
 5. **S0-01 01-B.** "Restart" perlu disebut dua arah: sesi pelaksana dan sesi T1.
 6. **S0-02 02-C.** Konsisten dengan ADR-002 butir 5 (siklus termasuk query). Tidak ada perubahan.
 7. **S0-03.** Skema kontrak sudah `additionalProperties: false` dan `required` lengkap, jadi 03-C dan 03-D dapat dibuktikan tanpa perubahan kontrak.
+
+Revisi AC T2 pada `95f30e8` menindaklanjuti butir 1 sampai 5: 01-B/01-D memisahkan restart pelaksana dan T1, 04-C/04-D menyebut peta kalibrasi dua konsumen, 04-G opsional, 05-K lint diff, 05-L coverage per fungsi wajib, 07-D build produksi terpisah tanpa feature `test-fixture`. Dua permintaan balik T2 sudah masuk ke S0-07 di atas: pemeriksaan feature biner produksi di CI dan cookie Secure lewat HTTPS lokal.
