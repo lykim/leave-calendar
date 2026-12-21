@@ -1,0 +1,30 @@
+# OS dan editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Rahasia dan lingkungan lokal
+.env
+.env.*
+*.pem
+*.key
+
+# Rust
+backend/target/
+**/target/
+
+# Node dan frontend
+node_modules/
+frontend/dist/
+frontend/android/app/build/
+frontend/android/.gradle/
+frontend/android/local.properties
+*.log
+
+# Hasil alat ukur dan laporan sementara
+coverage/
+mutants.out/
+*.lcov
+.claude/settings.local.json

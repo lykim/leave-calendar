@@ -1,0 +1,155 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Calendar API · Draft",
+    "description": "Kontrak bersama aplikasi Calendar untuk browser dan Android. Alamat layanan mengikuti lingkungan deployment.",
+    "version": "0.2.0"
+  },
+  "servers": [{ "url": "/" }],
+  "tags": [{ "name": "Calendar", "description": "Tampilan jadwal sesuai kewenangan pengguna." }],
+  "paths": {
+    "/me/calendar/official": {
+      "get": {
+        "operationId": "getMyOfficialCalendar",
+        "tags": ["Calendar"],
+        "security": [
+          { "WebSession": [] },
+          { "AndroidSession": [] }
+        ],
+        "summary": "Jadwal libur resmi milik pengguna yang masuk",
+        "description": "Pemilik berasal dari sesi. Kembalikan rentang asli yang beririsan dengan bulan kalender perusahaan, kedua ujung inklusif, urut tanggal mulai. Tanpa data gunakan items kosong. Kecualikan jadwal dibatalkan, draft, tawaran dan Pending. Wajib tepat satu kredensial sesuai kanal. Tolak cookie sesi dan bearer yang dikirim bersamaan.",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "example": "2027-03"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Jadwal resmi pribadi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalMonth"
+                },
+                "example": {
+                  "month": "2027-03",
+                  "items": [
+                    {
+                      "scheduleId": "sch-123",
+                      "startDate": "2027-02-22",
+                      "endDate": "2027-03-14"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bulan hilang atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_MONTH"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesi tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "WebSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-calendar",
+        "description": "Sesi web melalui cookie Secure, HttpOnly, SameSite=Lax dan Path=/ tanpa Domain. Mutasi dengan sesi cookie memerlukan validasi Origin dan token CSRF."
+      },
+      "AndroidSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token sesi acak dikelola oleh adapter native Android. Hanya untuk API HTTPS Calendar."
+      }
+    },
+    "schemas": {
+      "PersonalMonth": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "month",
+          "items"
+        ],
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonalSchedule"
+            }
+          }
+        }
+      },
+      "PersonalSchedule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scheduleId",
+          "startDate",
+          "endDate"
+        ],
+        "properties": {
+          "scheduleId": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
