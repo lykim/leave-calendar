@@ -1,0 +1,292 @@
+# Sprint 0 · Fondasi pengembangan Calendar
+
+**Draf untuk review silang · 22 Desember 2026 · Belum dibuka**
+
+| Acuan | Nilai |
+|---|---|
+| Revisi awal | `main` pada `744267050ea139003130affd81b2fea4522724e8` |
+| Tujuan demo | Dari checkout bersih, tampilkan data sintetis dari PostgreSQL melalui API Rust di browser, tunjukkan perilaku gagal yang aman dan buktikan pemeriksaan kualitas bisa menolak contoh cacat. |
+| Penyusun dan perencana | T2 menyusun PBI dan AC. T1 memiliki rencana teknis `docs/sprint-0-plan.md`, dependensi dan urutan eksekusi. |
+| Kontrak acuan | [OpenAPI 0.2.0](../contracts/openapi.json) pada revisi awal, operasi `getMyOfficialCalendar` untuk uji kontrak. Catat revisi sebenarnya pada setiap bukti. |
+| Jadwal dan kandidat | Tanggal mulai, akhir, waktu perbaikan dan commit kandidat menunggu penetapan saat pembukaan. |
+| Lingkungan | Worktree terisolasi, PostgreSQL sementara, browser dan build Android uji. Gunakan tanggal perusahaan sintetis 2027-03-10 dan jam uji terkendali. Catat zona uji tanpa menetapkannya sebagai zona produksi. |
+
+## Batas dan kesiapan
+
+Sprint 0 membuktikan jalur pengembangan. Undangan, aktivasi, login nyata, kalender bisnis lengkap, timeline, simulasi, rilis produksi dan pengujian beban penuh berada di luar lingkup. Pembuatan kontrak undangan dan login mengikuti AC Sprint 1. Contoh uji tidak mengubah hak pengguna atau kebijakan bisnis.
+
+Sebelum pembukaan, T1 dan T2 mencocokkan ID, AC dan dependensi, mencatat perbedaan serta hasil review. Sebelum kartu **Siap**, isi penugasan, rencana uji dan revisi kontrak terkait. Untuk perubahan sensitif ikuti [revisi 4](agent-collaboration.md). Tandai S0-04 dan S0-07 untuk QA independen sebelum Siap. Periksa kembali sensitivitas kartu lain bila cakupannya berubah, termasuk perubahan kontrak yang material. Reviewer tidak boleh menjadi pelaksana perubahan yang dinilainya.
+
+## Kanban
+
+Satu PBI teknis per kartu. ID S0 juga berlaku sebagai ID cerita. Tanda “—” berarti belum diisi. Bukti awal di bawah adalah hasil yang harus dikumpulkan, bukan hasil aktual.
+
+| Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
+|---|---|---|---|---|
+| S0-01 | Sesi dan checkpoint dapat dipulihkan | Backlog | — | — |
+| S0-02 | Build dan pemeriksaan batas modul bekerja | Backlog | — | — |
+| S0-03 | Satu kontrak untuk pengembangan paralel | Backlog | — | — |
+| S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
+| S0-06 | Fondasi visual kalender pribadi | Backlog | — | — |
+| S0-07 | Demo E2E terintegrasi | Backlog | QA pra-Siap | — |
+
+| Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
+|---|---|---|---|---|
+| S0-01 | — | — | — | Transkrip tersaring, checkpoint dan penggunaan kuota · Belum diuji |
+| S0-02 | — | — | — | Log build dan uji arsitektur · Belum diuji |
+| S0-03 | — | — | — | Diff kontrak, tipe dan hasil mock · Belum diuji |
+| S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
+| S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
+| S0-06 | — | — | — | Tampilan, navigasi dan aksesibilitas · Belum diuji |
+| S0-07 | — | — | — | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
+
+## Acceptance criteria
+
+Setiap blok Gherkin adalah spesifikasi terpisah. Kolom `id` pada Examples mengidentifikasi kasus. Kaitkan hasil ke ID kartu dan kasus. Gunakan fixture yang dapat dibuang untuk uji negatif. Tes atas contoh cacat lulus hanya ketika kegagalan yang dimaksud terdeteksi.
+
+### S0-01 · Pemulihan pekerjaan agent
+
+Sebagai koordinator, saya ingin menyerahkan satu tugas kecil dan melanjutkannya setelah restart agar pekerjaan tidak dijalankan ganda. Acuan [ADR-011](adr-011.md).
+
+```gherkin
+Feature: Serah terima tugas pada worktree terisolasi
+  Background:
+    Given kartu percobaan memiliki data berikut
+      | tugas   | revisi  | akses     | hasil             |
+      | LAB-001 | 7442670 | baca saja | versi kontrak API |
+
+  Scenario Outline: <id> melanjutkan tugas
+    Given kondisi sesi adalah "<kondisi>"
+    When koordinator memeriksa identitas sesi dan checkpoint LAB-001
+    Then hasil yang tercatat adalah "<hasil>"
+    And tidak ada perubahan pada main atau tugas aktif ganda
+
+    Examples:
+      | id   | kondisi                           | hasil                                |
+      | 01-A | satu sesi Sonnet baru di worktree | laporan versi 0.2.0 diterima         |
+      | 01-B | restart setelah laporan diterima  | hasil lama diverifikasi tanpa ulang  |
+      | 01-C | izin diperlukan untuk melanjutkan | hambatan tercatat tanpa auto-approve |
+```
+
+Catat model aktual, direktori, ID terminal, revisi, pemilik tugas, waktu, penggunaan kuota bila tersedia dan langkah berikutnya. Uji 01-C secara terkendali. Jika sesi nyata terhambat, 01-A tetap belum lulus. Hanya PO atau T1 yang berwenang menghentikan agent sesuai aturan, dengan alasan di kartu.
+
+### S0-02 · Kerangka aplikasi dan batas modul
+
+Sebagai engineer, saya ingin membangun proyek dan mengetahui pelanggaran batas modul sebelum integrasi. Acuan [ADR-002](adr-002.md), [ADR-004](adr-004.md) dan [ADR-005](adr-005.md).
+
+```gherkin
+Feature: Build yang dapat diulang
+  Background:
+    Given target yang perlu dibangun dari checkout bersih
+      | bagian  | target                              |
+      | backend | core, adapters, launcher API, worker |
+      | web     | aset statis React dan Vite          |
+      | Android | build uji Capacitor                 |
+
+  Scenario Outline: <id> memeriksa dependensi
+    When pipeline dijalankan pada contoh "<contoh>"
+    Then pemeriksaan menghasilkan "<hasil>"
+
+    Examples:
+      | id   | contoh                              | hasil                              |
+      | 02-A | kerangka sah                        | seluruh target berhasil dibangun   |
+      | 02-B | core mengimpor adapter              | gagal dengan lokasi impor          |
+      | 02-C | dua modul saling membaca kontrak    | gagal dengan lintasan siklus       |
+      | 02-D | flow mengakses repository privat   | gagal dengan batas yang dilanggar  |
+```
+
+Kegagalan kompilasi yang tidak terkait tidak memenuhi 02-B sampai 02-D. Simpan langkah reproduksi dan versi toolchain.
+
+### S0-03 · Kontrak sebelum server
+
+Sebagai pelaksana frontend, saya ingin menghasilkan tipe dan menjalankan mock tanpa menunggu implementasi backend. Acuan [pemetaan DTO](../contracts/glosarium.md) dan [ADR-002](adr-002.md).
+
+```gherkin
+Feature: Pengembangan paralel dari OpenAPI
+  Background:
+    Given contoh respons kalender pribadi untuk 2027-03
+      | scheduleId | startDate  | endDate    |
+      | sch-123    | 2027-02-22 | 2027-03-14 |
+
+  Scenario Outline: <id> memeriksa contoh tanpa server
+    Given API Rust belum berjalan
+    When client bertipe dan pemeriksa skema membaca "<variasi>"
+    Then hasilnya "<hasil>"
+
+    Examples:
+      | id   | variasi                       | hasil                                  |
+      | 03-A | contoh asli                   | satu rentang asli tanpa pemotongan     |
+      | 03-B | items kosong                  | sukses tanpa jadwal                    |
+      | 03-C | endDate dihapus dari item     | gagal karena properti wajib hilang      |
+      | 03-D | saldo ditambahkan pada item   | gagal karena properti tidak diizinkan  |
+```
+
+Buktikan lint dan diff kontrak, pembuatan ulang tipe, contoh 400 dan 401 serta kedua alternatif sesi. Bedakan validasi bentuk dari validasi hak akses. Pengujian server bisnis mengikuti implementasi Sprint 1.
+### S0-04 · Konkurensi dan komit atomik
+
+Sebagai penguji, saya ingin mereproduksi persaingan dua transaksi dan kegagalan komit agar pola penyimpanan terbukti sebelum dipakai fitur bisnis. Acuan [ACV-04/05](audit-arsitektur.md), [ADR-003](adr-003.md), [ADR-006](adr-006.md) dan [ADR-007](adr-007.md).
+
+```gherkin
+Feature: Konsistensi pada PostgreSQL sementara
+  Background:
+    Given setiap kasus dimulai dari keadaan terisolasi
+      | tim   | anggota | resmi libur | ambang | kandidat     |
+      | Alpha | 10      | 4           | 50%    | A dan B baru |
+
+  Scenario Outline: <id> membaca fakta setelah kunci tim tersedia
+    Given dua koneksi independen bersaing untuk hari yang sama
+    When transaksi "<pertama>" menahan kunci lalu melakukan commit
+    Then transaksi "<kedua>" membaca ulang 5 jadwal resmi setelah memperoleh kunci
+    And dampak tepat kandidat kedua adalah 60% dan memerlukan tinjauan
+
+    Examples:
+      | id   | pertama | kedua |
+      | 04-A | A       | B     |
+      | 04-B | B       | A     |
+
+  Scenario Outline: <id> menyimpan fakta dan outbox bersama
+    Given satu perubahan sintetis menerbitkan satu event dengan dua konsumen
+    When jalur "<jalur>" berakhir dengan "<akhir>"
+    Then selisih baris bisnis adalah <bisnis>, event <event> dan tugas <tugas>
+
+    Examples:
+      | id   | jalur        | akhir                           | bisnis | event | tugas |
+      | 04-C | lokal        | commit                          | 1      | 1     | 2     |
+      | 04-D | lintas modul | commit                          | 1      | 1     | 2     |
+      | 04-E | lintas modul | benturan tertunda saat commit   | 0      | 0     | 0     |
+      | 04-F | lokal        | rollback eksplisit              | 0      | 0     | 0     |
+```
+
+Gunakan sinkronisasi eksplisit antar-koneksi. Rekam bahwa koneksi kedua menunggu, bukan sekadar dijalankan belakangan. Untuk 04-E gunakan benturan anggota yang sama pada tanggal inklusif dengan btree_gist. Periksa hasil akhir dari koneksi lain. Ini menguji mekanisme X-01 dan transaksi, tanpa mengklaim seluruh X-01–05 bisnis sudah tersedia.
+
+### S0-05 · Kalibrasi CI, kualitas dan Lunox
+
+Sebagai reviewer, saya ingin mendeteksi laporan menyesatkan agar tanda lulus benar-benar dapat dipercaya. Acuan [ADR-009](adr-009.md), [ADR-010](adr-010.md) dan [ADR-011](adr-011.md).
+
+```gherkin
+Feature: Memisahkan pemeriksaan rutin dari pengukuran akhir sprint
+  Background:
+    Given paket uji kalibrasi terisolasi berisi
+      | artefak             | pembanding                           |
+      | fungsi kontrol      | CC 10 dan 100 baris executable       |
+      | fungsi tak dipanggil| baris tetap masuk penyebut coverage  |
+      | dua fungsi serupa   | lokasi keduanya diketahui            |
+      | satu mutant lolos   | perilaku berubah tanpa terdeteksi tes|
+
+  Scenario Outline: <id> memilih pemeriksaan sesuai pemicu
+    When pipeline menerima pemicu "<pemicu>"
+    Then eksekusi CRAP, mutation dan duplikasi adalah "<cakupan>"
+
+    Examples:
+      | id   | pemicu                | cakupan                       |
+      | 05-A | push rutin            | tidak dijalankan              |
+      | 05-B | pull request rutin    | tidak dijalankan              |
+      | 05-C | kandidat akhir sprint | seluruh cakupan yang didukung |
+
+  Scenario Outline: <id> memeriksa satu indikator terisolasi pada kandidat
+    When pemeriksa menerima "<masukan>"
+    Then laporan memuat "<hasil>"
+
+    Examples:
+      | id   | masukan                                | hasil                                 |
+      | 05-D | 95 dari 100 baris produksi tercakup     | coverage lulus                        |
+      | 05-E | 94 dari 100 baris produksi tercakup     | coverage gagal                        |
+      | 05-F | fungsi kontrol 100 baris tercakup       | CRAP 10 lulus                         |
+      | 05-G | fungsi kontrol 99 baris tercakup        | CRAP 10,0001 gagal                    |
+      | 05-H | kode ada tetapi laporan kosong          | bukti tidak lengkap                   |
+      | 05-I | mutant lolos dan dua fungsi serupa      | lokasi dan temuan terbuka untuk triase|
+      | 05-J | hanya asersi dihapus setelah pengukuran | bukti lama tidak cukup untuk lulus    |
+```
+
+Ukur per kelompok Rust, TypeScript/TSX dan native tulisan tim bila ada. Jika belum ada kode native, catat inventaris kosong dan uji kalibrasi terpisah. Catat versi alat, konfigurasi, biaya waktu, pengecualian, hasil mentah dan cara mengulang. Bandingkan Lunox dengan hitungan manual, termasuk kasus skor di atas 10 namun di bawah 30 dan laporan usang. Putuskan bagian mana yang dapat digunakan dan jalur pelengkap. Exit code Lunox saja tidak cukup. Pisahkan hasil kalibrasi dari hasil kode produksi. Sesudah memperkuat tes, buktikan mutant kontrol tertangkap.
+
+### S0-06 · Fondasi visual kalender pribadi
+
+Sebagai tim frontend, kami ingin memakai token dan komponen kalender yang konsisten agar status dapat dibaca di browser dan Android. Acuan [TD-CAL-01/07](leave-calendar.md) dan [ADR-005](adr-005.md).
+
+```gherkin
+Feature: Pratinjau kalender pribadi dengan mock
+  Background:
+    Given komponen kalender memakai token berikut
+      | kelompok   | penggunaan                          |
+      | warna      | permukaan, teks, fokus dan status   |
+      | tipografi  | bulan, tanggal dan rincian          |
+      | spasi      | jarak sel dan area interaksi        |
+
+  Scenario Outline: <id> mengenali kondisi tanpa mengandalkan warna
+    When pratinjau kalender menampilkan "<kondisi>"
+    Then pengguna memperoleh "<hasil>"
+    And tidak ada agenda terpisah, persentase atau timeline tim
+
+    Examples:
+      | id   | kondisi           | hasil                                      |
+      | 06-A | memuat            | penanda memuat yang dapat dibaca           |
+      | 06-B | tanpa jadwal      | keterangan kosong tanpa entri palsu        |
+      | 06-C | libur resmi       | label status dan detail tanggal terpilih   |
+      | 06-D | akses ditolak     | pesan akses tanpa rincian jadwal sebelumnya|
+      | 06-E | koneksi terputus  | pesan koneksi dan tindakan coba lagi       |
+```
+
+Simpan bukti visual browser dan Android uji. Periksa navigasi keyboard, fokus, label status dan pemilihan tanggal melalui sentuhan. Gunakan hanya navigasi bulan, sel tanggal, penanda status, detail pribadi dan keadaan tampilan terkait. Jangan membangun pustaka komponen umum, timeline atau planner.
+
+### S0-07 · Smoke E2E terintegrasi
+
+Sebagai penguji, saya ingin membuktikan bahwa perubahan data uji di PostgreSQL mencapai UI melalui API agar integrasi palsu tidak lolos saat review. Acuan [ADR-005](adr-005.md), [ADR-008](adr-008.md) dan [ADR-009](adr-009.md).
+
+```gherkin
+Feature: Satu jalur nyata dari browser ke PostgreSQL
+  Background:
+    Given lingkungan smoke terisolasi memiliki
+      | lapisan    | kondisi                       |
+      | browser    | mock jaringan dimatikan       |
+      | API        | launcher uji                  |
+      | PostgreSQL | basis data sementara terpisah |
+
+  Scenario Outline: <id> membedakan data nyata dari jawaban statis
+    When penguji menyiapkan "<keadaan>" dan memuat ulang halaman
+    Then hasil yang teramati adalah "<hasil>"
+
+    Examples:
+      | id   | keadaan                     | hasil                                     |
+      | 07-A | nilai sintetis unik pertama | nilai pertama tampil melalui respons API  |
+      | 07-B | nilai diganti di database   | nilai baru tampil tanpa membangun ulang UI|
+      | 07-C | koneksi database gagal      | kegagalan terlihat tanpa sukses palsu     |
+
+  Scenario: 07-D menolak fixture pada produksi
+    When launcher produksi dijalankan dengan konfigurasi fixture uji
+    Then aktivasi fixture ditolak
+    And tidak ada akses produksi melalui jalur uji
+```
+
+Jalankan 07-A lalu 07-B dalam demo yang sama dengan dua nilai berbeda. Setiap tes juga harus bisa menyiapkan prasyaratnya sendiri. Fixture hanya berlaku melalui konfigurasi khusus uji, tanpa bypass autentikasi produksi. Catat revisi, perintah reproduksi, bukti browser dan respons API tersaring. Jalur smoke tidak mengesahkan fitur kalender atau login Sprint 1.
+
+## Bukti per kartu dan review silang
+
+Isi satu baris per kasus saat eksekusi. Gunakan [format sprint](sprint-template.md) untuk detail tambahan. Jika sebuah pengujian tidak dapat dilakukan, tulis sebab dan tahap yang terhambat.
+
+| Kartu / AC | Revisi dasar → kandidat | Perubahan dan area terdampak | Tes / hasil aktual / artefak | Reviewer dan keputusan |
+|---|---|---|---|---|
+| — | 7442670 → — | — | Belum dijalankan | — |
+
+| Temuan dan kartu | Dampak dan cara reproduksi | Penanggung jawab | Perbaikan dan commit | Bukti verifikasi ulang |
+|---|---|---|---|---|
+| — | — | — | — | — |
+
+## Definition of Done dan Sprint Review
+
+- [ ] Semua AC wajib untuk kartu yang dinyatakan Done lulus. Catat ID skenario, hasil gagal, dilewati atau belum terukur secara eksplisit. Pemeriksaan negatif harus membuktikan penolakan yang tepat.
+- [ ] Build, lint, batas modul, kontrak dan tes yang berlaku lulus dari checkout bersih. Sediakan instruksi yang bisa dijalankan ulang oleh reviewer independen.
+- [ ] Pada kandidat akhir sprint, laporkan coverage baris ≥ 95% per kelompok kode produksi dan CRAP ≤ 10 per fungsi tanpa pembulatan. Inventaris tanpa baris produksi dilaporkan tanpa persentase. Skeleton kosong tidak membuktikan kelulusan.
+- [ ] Jalankan mutation testing dengan target nol survivor. Tuntaskan triase, perbaiki celah nyata, dokumentasikan mutant ekuivalen dan pisahkan timeout atau error. Tidak ada duplikasi baru yang belum ditangani.
+- [ ] Bila gagal, pindahkan kartu ke Perbaikan dan uji ulang perubahan serta dampaknya sesuai ADR-011 sebelum review. Pastikan bukti berlaku bagi kandidat akhir.
+- [ ] Tunjukkan satu smoke E2E nyata pada Sprint Review, laporan setiap kartu, batas pengukuran dan temuan terbuka. Bedakan hasil eksperimen Sprint 0 dari regresi bisnis yang belum tersedia.
+- [ ] Catat keputusan per kartu, pekerjaan kembali ke backlog dan rekomendasi kesiapan Sprint 1. Sprint 0 tidak mencakup deployment produksi.
+
+| Hasil review | Catatan |
+|---|---|
+| Revisi, build, alat, konfigurasi dan perangkat | Belum ditetapkan |
+| Coverage per kelompok, CRAP maksimum dan fungsi tak terukur | Belum diukur |
+| Mutation, duplikasi dan keputusan pemakaian Lunox | Belum diukur |
+| Hasil E2E, artefak, durasi dan konsumsi sumber daya | Belum diuji |
+| Done / kembali ke backlog / keputusan PO | Belum ditinjau |
