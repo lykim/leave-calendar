@@ -1,7 +1,8 @@
 # S0-03 · Kontrak sebelum server · Hasil
 
 Pelaksana: sesi `mock-003`. Tanggal: 22 Desember 2026. Branch `s0/S0-03`.
-Revisi dasar kontrak: `7442670` (OpenAPI 0.2.0). Kode yang diuji: `f126a27`.
+Revisi dasar kontrak: `7442670` (OpenAPI 0.2.0). Kode yang diuji: `afa2c08`
+(sesudah perbaikan temuan QA-03 atas `7baac47`).
 `contracts/openapi.json` **tidak diubah**. API Rust tidak berjalan dan tidak ditulis.
 
 ## Versi alat
@@ -34,8 +35,8 @@ npm test
 npm run mock                       # Prism di http://127.0.0.1:4010
 ```
 
-Diulang dari clone bersih pada `f126a27`: `npm ci`, lima perintah pemeriksaan di atas
-(lint, diff, generate:check, typecheck, privacy) exit 0, `npm test` 20/20 lulus.
+Diulang dari clone bersih pada `afa2c08`: `npm ci`, lima perintah pemeriksaan di atas
+(lint, diff, generate:check, typecheck, privacy) exit 0, `npm test` 25/25 lulus.
 
 ## AC
 
@@ -78,8 +79,11 @@ pada server di Sprint 1.
 
 ## Lint privasi examples
 
-`tooling/privacy.mjs` memakai daftar izin: nama field, bentuk nilai, dan satu jadwal sintetis
-terdaftar (`sch-123 2027-02-22..2027-03-14`). Berkas tanpa example juga ditolak.
+`tooling/privacy.mjs` memeriksa `example`, `examples`, `default` dan `enum` dengan daftar izin:
+nama field, satu jadwal sintetis terdaftar (`sch-123 2027-02-22..2027-03-14`), `code`
+`INVALID_MONTH` dan `UNAUTHENTICATED`, serta `month` tahun 2027. Setiap objek yang punya
+`startDate`, `endDate` atau `scheduleId` harus cocok utuh dengan jadwal terdaftar.
+Berkas tanpa satu pun nilai untuk diperiksa juga ditolak.
 
 | Contoh cacat (`calibration/s0-03/`) | Ditolak karena |
 |---|---|
@@ -87,10 +91,21 @@ terdaftar (`sch-123 2027-02-22..2027-03-14`). Berkas tanpa example juga ditolak.
 | `cacat-nama-di-nilai.json` | nama sebagai `scheduleId` |
 | `cacat-tanggal-peer.json` | jadwal kedua `sch-456` tidak terdaftar |
 | `cacat-saldo.json` | field `saldo` |
+| `cacat-tanpa-schedule-id.json` | tanggal tak terdaftar pada item tanpa `scheduleId` |
+| `cacat-code-nama.json` | `"code": "BUDI"` |
+| `cacat-default-enum.json` | `BUDI` di `enum`, tanggal tak terdaftar di `default` |
+
+### Temuan QA-03 atas `7baac47`
+
+| Temuan | Perbaikan (`afa2c08`) | Verifikasi ulang oleh pelaksana |
+|---|---|---|
+| Item bertanggal tanpa `scheduleId` lolos | Rentang diperiksa untuk setiap objek bertanggal | Tes gagal sebelum perbaikan, lulus sesudahnya |
+| `default`, `enum` dan `code` belum ketat | Ikut diperiksa; `code` memakai daftar izin | Idem |
 
 Batas: skrip tidak mengenali nama orang atau pemilik tanggal dari maknanya. Semua yang di luar
-daftar izin ditolak, sehingga menambah contoh atau field baru pada kontrak berarti memperbarui
-daftar itu dan meninjaunya. `description` dan `summary` tidak diperiksa.
+daftar izin ditolak, sehingga menambah contoh, `enum`, `default` atau kode error pada kontrak
+berarti memperbarui daftar itu dan meninjaunya. `description`, `summary` dan ekstensi `x-`
+berupa teks bebas tidak diperiksa.
 
 ## File di `frontend/` (untuk merge dengan S0-02)
 
