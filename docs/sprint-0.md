@@ -28,7 +28,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 |---|---|---|---|---|
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | t7 menunggu izin PO. 01-D menunggu restart T1. | — |
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Dikerjakan | — | — |
-| S0-03 | Satu kontrak untuk pengembangan paralel | Dikerjakan | — | — |
+| S0-03 | Satu kontrak untuk pengembangan paralel | Verifikasi · Dalam QA | Lihat checkpoint S0-03 | QA berlangsung pada `7baac47` → — |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
 | S0-06 | Fondasi visual kalender pribadi | Backlog | — | — |
@@ -38,7 +38,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 |---|---|---|---|---|
 | S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 | QA-02 | Log build dan uji arsitektur · Belum diuji |
-| S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 | QA-03 | Diff kontrak, tipe dan hasil mock · Belum diuji |
+| S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | Pelaksana melaporkan 03-A–D lulus dan 20/20 tes lulus dari clone bersih. Keputusan QA belum tersedia. |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
 | S0-06 | — | — | — | Tampilan, navigasi dan aksesibilitas · Belum diuji |
@@ -66,6 +66,16 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 Untuk menampilkan permintaan izin, T1 harus meluncurkan pelaksana Herdr dengan `--permission-mode default`. PO akan menentukan daftar minimal `allowedTools` untuk Sprint 1.
 
 **01-D · Belum diuji.** Saat PO memulai ulang T1 untuk pembaruan versi, verifikasi bahwa T1 dapat memulihkan hasil LAB-001 dari kartu ini tanpa mengulang tugas.
+
+### Checkpoint S0-03 · Dalam QA
+
+Pelaksana t6 menyelesaikan lima commit pada `s0/S0-03` dari `8c078ca` hingga `7baac47`. Laporan dapat dibaca dengan `git show 7baac47:calibration/s0-03/HASIL.md`. QA-03 (Sonnet 5.6, t8, `qa-03`, mode izin default) memulai verifikasi independen di `../calendar-wt-qa03` dengan HEAD terlepas pada `7baac47`.
+
+| Temuan pelaksana | Tindak lanjut |
+|---|---|
+| Mock merespons 200 saat cookie dan Bearer dikirim bersamaan. | Sprint 1 perlu menguji penolakan kredensial ganda pada server nyata. |
+| `npm audit` melaporkan 7 temuan high dan 2 moderate pada dependensi transitif Prism untuk pengembangan. | Evaluasi temuan dan kebijakan CI pada S0-05. |
+| Mock merespons 401 tanpa kredensial. | S0-06 perlu menyiapkan proxy pengembangan dengan cookie sintetis dan menguji jalur tersebut di browser. |
 
 ## Acceptance criteria
 
