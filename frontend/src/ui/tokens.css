@@ -1,0 +1,93 @@
+/*
+ * Token kalender pribadi (S0-06). Lihat ARAH-VISUAL.md.
+ *
+ * Kontras dihitung dengan rumus luminans relatif WCAG 2.1.
+ * AA: teks normal >= 4,5:1; unsur non-teks (tepi, cincin, fokus) >= 3:1.
+ * Warna status tidak pernah berdiri sendiri: selalu ada pola/bentuk, ikon dan teks.
+ */
+:root {
+  /* Permukaan */
+  --color-page: #f2f5f6;
+  --color-surface: #ffffff;
+
+  /* Teks */
+  --color-text: #14262e; /* surface 15,60 · page 14,24 */
+  --color-text-muted: #46585f; /* surface 7,44 · page 6,79 */
+
+  /* Garis dan tepi kontrol (non-teks) */
+  --color-line: #6b7f87; /* surface 4,19 · page 3,83 */
+
+  /* Fokus keyboard (non-teks) */
+  --color-focus: #1a56c4; /* surface 6,62 · page 6,04 · libur-bg 5,31 · arsir 4,65 · cuti-bg 5,38 · bintik 4,18 */
+  --focus-width: 3px;
+  --focus-offset: 1px;
+
+  /* Kerja: tanpa pita. Padanan: ikon tas kerja + "Kerja" */
+  --color-work-fg: var(--color-text); /* surface 15,60 */
+  --color-work-bg: var(--color-surface);
+
+  /* Libur resmi: arsir diagonal. Padanan: ikon koper + "Libur resmi" */
+  --color-leave-fg: #0a5a63; /* surface 7,91 · bg 6,34 · arsir 5,55 */
+  --color-leave-bg: #d3ebea; /* teks utama 12,51 */
+  --color-leave-stripe: #bcdfde; /* teks utama 10,95 */
+  --pattern-leave: repeating-linear-gradient(
+    135deg,
+    var(--color-leave-bg) 0 5px,
+    var(--color-leave-stripe) 5px 8px
+  );
+
+  /* Cuti: bintik. Padanan: ikon daun + "Cuti" */
+  --color-timeoff-fg: #66377a; /* surface 8,78 · bg 7,14 · bintik 5,54 */
+  --color-timeoff-bg: #efe4f4; /* teks utama 12,68 */
+  --color-timeoff-dot: #dcc6e5; /* teks utama 9,84 */
+  --pattern-timeoff: radial-gradient(var(--color-timeoff-dot) 35%, transparent 40%) 0 0 / 7px 7px,
+    var(--color-timeoff-bg);
+
+  /* Pita status: garis atas-bawah dan ujung memakai warna fg status */
+  --band-border: 2px;
+  --band-height: 36px;
+  --band-radius: 18px; /* hanya pada awal/akhir rentang yang sebenarnya */
+
+  /* Hari ini: cincin + teks "Hari ini" */
+  --color-today-ring: var(--color-text); /* libur-bg 12,51 */
+  --today-ring-width: 2px;
+
+  /* Terpilih: kotak penuh */
+  --color-selected-bg: var(--color-text);
+  --color-selected-fg: #ffffff; /* 15,60 */
+  --selected-radius: 6px;
+  --selected-size: 32px;
+
+  /* Pesan gagal/ditolak. Padanan: ikon + judul teks */
+  --color-danger-fg: #8a2c12; /* surface 8,57 · danger-bg 7,34 */
+  --color-danger-bg: #fbeae4; /* teks utama 13,36 */
+
+  /* Tombol utama (coba lagi): teks putih di atas laut 7,91 */
+  --color-action-bg: var(--color-leave-fg);
+  --color-action-fg: #ffffff;
+
+  /* Tipografi */
+  --font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-month: 700 1.5rem/1.25 var(--font-family);
+  --font-weekday: 700 0.8125rem/1.2 var(--font-family);
+  --font-date: 400 1.0625rem/1 var(--font-family);
+  --font-date-strong: 700 1.0625rem/1 var(--font-family);
+  --font-detail-title: 700 1.125rem/1.35 var(--font-family);
+  --font-detail: 400 1rem/1.5 var(--font-family);
+  --numeric: tabular-nums;
+
+  /* Spasi */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --page-max: 30rem;
+
+  /* Sel tanggal dan area sentuh. Tanpa jarak antarsel agar pita menyambung. */
+  --touch-min: 44px;
+  --cell-height: 48px;
+  --cell-gap: 0px;
+  --row-gap: var(--space-1);
+  --grid-inline: var(--space-1); /* 320px: (320 - 8) / 7 = 44,57px >= 44 */
+}
