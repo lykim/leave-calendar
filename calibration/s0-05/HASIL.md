@@ -141,7 +141,7 @@ Penyatuan feature Cargo: `build`, `clippy` dan `test` memakai `--workspace --exc
 
 ## Coverage lintas proses dan tes database
 
-- `ci/coverage-smoke.mjs` menjalankan smoke sekali lagi dengan biner terinstrumentasi (`ci/coverage/`), terpisah dari smoke penerimaan. Profil ditulis selagi proses jalan (`%c`): API tidak menangani SIGTERM, dan tanpa mode ini profilnya kosong (diuji di container).
+- `ci/coverage-smoke.mjs` menjalankan smoke sekali lagi dengan biner terinstrumentasi (`ci/instrumentasi/`), terpisah dari smoke penerimaan. Profil ditulis selagi proses jalan (`%c`): API tidak menangani SIGTERM, dan tanpa mode ini profilnya kosong (diuji di container).
 - Kelompok `rust` memakai tes tanpa crate fixture dan profil `launcher-api`. Kelompok `rust-fixture` (`fixture.rs`, `launchers/api-test`) memakai profil `launcher-api-test`, dengan ambang yang sama. Jadi penyebut kelompok produksi berkurang; tidak ada berkas yang lolos dari gate.
 - Profil terikat revisi git dan `hashPohon`; yang lain ditolak sebagai bukti usang. Laporan mencatat `sumber` per fungsi.
 - Feature `db-tests` (fix-007) dinyalakan otomatis untuk tes dan llvm-cov kandidat, mutation, serta build dan clippy. Server: `backend/calibration-db`, port 55433. `pr.yml` tidak menjalankan tes database.

@@ -27,14 +27,14 @@ function kumpulkan() {
   };
   buangVolume();
   for (const nama of Object.keys(PROFIL)) docker(["volume", "create", volume(nama)], { diam: true });
-  process.env.CALENDAR_SMOKE_COMPOSE_OVERRIDE = join(repo, "ci", "coverage", "compose.yml");
+  process.env.CALENDAR_SMOKE_COMPOSE_OVERRIDE = join(repo, "ci", "instrumentasi", "compose.yml");
   process.env.CALENDAR_SMOKE_OUT = join(repo, "reports", "smoke-instrumentasi");
   for (const args of [["ci"], ["run", "smoke"]]) {
     const r = jalan("npm", args, { cwd: join(repo, "e2e"), bolehGagal: true });
     process.stdout.write(r.stdout ?? "");
     if (r.status !== 0) return r.status === 2 ? 2 : 1;
   }
-  docker(["build", "-q", "--target", "alat", "-t", ALAT, "-f", "ci/coverage/launchers.Dockerfile", "backend"]);
+  docker(["build", "-q", "--target", "alat", "-t", ALAT, "-f", "ci/instrumentasi/launchers.Dockerfile", "backend"]);
   for (const [nama, biner] of Object.entries(PROFIL)) {
     const skrip =
       'set -e; B=$(dirname $(rustc --print target-libdir))/bin; ' +

@@ -14,11 +14,11 @@ adapters-persistence = { path = "../../adapters/persistence" }
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1"] }
 identity_access = { path = "../../core/identity_access" }
 leave_calendar = { path = "../../core/leave_calendar" }
-tokio = { version = "1", features = ["net", "rt-multi-thread"] }
+tokio = { workspace = true, features = ["net", "rt-multi-thread"] }
 
 [dev-dependencies]
-sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "postgres"] }
-tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread"] }
+sqlx = { workspace = true, features = ["runtime-tokio", "postgres"] }
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
 
 [[test]]
 name = "db_serve"

@@ -1,0 +1,20 @@
+# Override atas e2e/compose.yml: biner terinstrumentasi; profil tiap launcher ke volume sendiri.
+services:
+  api:
+    build:
+      dockerfile: ../ci/instrumentasi/launchers.Dockerfile
+    volumes:
+      - cov-fixture:/cov
+  api-prod:
+    build:
+      dockerfile: ../ci/instrumentasi/launchers.Dockerfile
+    volumes:
+      - cov-produksi:/cov
+
+volumes:
+  cov-fixture:
+    external: true
+    name: calendar-cov-fixture
+  cov-produksi:
+    external: true
+    name: calendar-cov-produksi

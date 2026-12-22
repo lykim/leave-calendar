@@ -25,5 +25,10 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+# Dependency yang dipakai bersama launcher; feature ditambahkan per crate.
+[workspace.dependencies]
+sqlx = { version = "=0.9.1", default-features = false }
+tokio = "1"
+
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { hashGate, hashPohon, periksaBukti } from "../lib/bukti.mjs";
+import { daftarBerkas, hashGate, hashPohon, periksaBukti } from "../lib/bukti.mjs";
 import { crap, gateCoverage, gateCrap, nilaiKelompok } from "../lib/gate.mjs";
 import { fungsiLlvm, padukan as padukanRust, rentangTes, gabungLlvm } from "../lib/rust.mjs";
 import { padukan as padukanTs, ukurBerkas } from "../lib/ts.mjs";
@@ -258,4 +258,19 @@ test("#[cfg(test)] di komentar atau string tidak membuang fungsi produksi", () =
     assert.deepEqual(rentangTes(sumber), [], buka);
   }
   assert.deepEqual(rentangTes('// "\n#[cfg(test)]\nmod tests {\n    const C: char = \'"\';\n}'), [[2, 5]]);
+});
+
+// `.gitignore` pernah menelan folder gate (`coverage/`): lolos lokal, hilang di CI.
+test("tidak ada berkas gate yang diabaikan git", () => {
+  const akar = fileURLToPath(new URL("../../", import.meta.url));
+  const r = jalan("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "--", "ci", ":!ci/node_modules"], { cwd: akar, diam: true });
+  assert.equal(r.stdout.trim(), "");
+});
+
+test("berkas instrumentasi ada dan ikut hashGate", () => {
+  const ci = fileURLToPath(new URL("../", import.meta.url));
+  const masuk = daftarBerkas(ci).map((f) => f.replaceAll("\\", "/"));
+  for (const nama of ["instrumentasi/compose.yml", "instrumentasi/launchers.Dockerfile"]) {
+    assert.ok(masuk.some((f) => f.endsWith(nama)), nama);
+  }
 });
