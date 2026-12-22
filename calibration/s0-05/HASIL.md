@@ -1,8 +1,8 @@
 # Hasil S0-05 · Kalibrasi CI, kualitas dan Lunox
 
-Pelaksana: gate-005 (Sonnet), 22 Desember 2026, branch `s0/S0-05` (`main` sampai `2216308` sudah di-merge). **Belum ditinjau QA atas hasil.**
+Pelaksana: gate-005 (Sonnet), 22 Desember 2026, branch `s0/S0-05` (`main` sampai `424a6c5` sudah di-merge). **Belum ditinjau QA atas hasil.**
 
-Semua 12 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: 05-A, 05-B dan 05-C terbukti** (menurut ringkasan T1; log tidak saya periksa sendiri) (lihat bagian 05-A..C).
+Semua 13 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: 05-A, 05-B dan 05-C terbukti** (menurut ringkasan T1; log tidak saya periksa sendiri) (lihat bagian 05-A..C).
 
 ## Cara mengulang
 
@@ -34,7 +34,7 @@ Lainnya: rustc/cargo 1.100.1, Node 26.7.0 (`.nvmrc`), TypeScript 5.9.3, Docker 2
 ## Konfigurasi dan aturan ukur
 
 - **CRAP** dihitung `ci/lib/gate.mjs` dengan bilangan bulat (BigInt), tanpa pembulatan: `CC²·(1−c)³ + CC ≤ 10`. Coverage kelompok: `tercakup·100 ≥ 95·total`.
-- **Coverage per fungsi (05-L):** tidak ada alat yang memberi persen baris per fungsi. Skrip menurunkannya: rentang dan hit diambil dari data alat (regions per fungsi di JSON llvm-cov; `fnMap` + `statementMap` v8), tanpa mem-parse sumber. Baris milik closure tidak dihitung ke fungsi luar. Jumlah turunan sama persis dengan ringkasan baris llvm-cov pada `bentuk.rs` dan `serupa.rs`. Fungsi tanpa padanan data coverage = "CRAP tak terukur", gate tertahan.
+- **Coverage per fungsi (05-L):** tidak ada alat yang memberi persen baris per fungsi. Skrip menurunkannya: rentang dan hit diambil dari data alat (regions per fungsi di JSON llvm-cov; `fnMap` + `statementMap` v8), tanpa mem-parse sumber. Baris milik closure tidak dihitung ke fungsi luar. Jumlah turunan sama persis dengan ringkasan baris llvm-cov pada `bentuk.rs` dan `serupa.rs`. Fungsi tanpa padanan data coverage = "CRAP tak terukur", gate tertahan (kecuali closure tanpa rekaman rustc, lihat di bawah). `async fn` tercatat sebagai dua rekaman llvm-cov (cangkang dan badan) dan digabung; beberapa closure sebaris dipasangkan menurut kolom.
 - Fungsi tanpa baris executable dihitung pada kasus terburuk (c = 0).
 - Makro: kode hasil ekspansi `macro_rules` tidak menambah baris; yang dihitung hanya baris di titik panggil.
 - CC dari rca adalah `sum` dikurangi `sum` anak langsung.
@@ -49,6 +49,8 @@ Lainnya: rustc/cargo 1.100.1, Node 26.7.0 (`.nvmrc`), TypeScript 5.9.3, Docker 2
 | `frontend/scripts/`, `contracts/tooling/`, `ci/`, `backend/scripts/`, konfigurasi | Alat build dan pemeriksaan, bukan kode produksi (**perlu konfirmasi reviewer**, terutama `contracts/tooling`) |
 | `backend/calibration/`, `calibration/` | Kode kalibrasi |
 | Native Kotlin tulisan tim | Tidak ada pada inventaris ini; adapter Android hanya hasil generator Capacitor |
+
+**Closure Rust tanpa rekaman rustc (keputusan T1 dan T2).** rustc tidak membuat rekaman coverage untuk closure berbadan konstanta seperti `|_| Galat` (direproduksi di `rust/src/sepele.rs`). Untuk closure seperti itu gate memakai **bukti ambang**, bukan pengukuran: CRAP ≤ CC² + CC, jadi CC 1 atau 2 pasti di bawah 10. Skor dan coverage tetap `null`; laporan memisahkan CRAP maksimum terukur dari batas atas. Syaratnya: CC terukur oleh rust-code-analysis, berkas terukur, fungsi bernama pembungkusnya terpetakan, dan tak ada rekaman sisa di rentang closure. CC 3 (batas atas 12), kegagalan pemetaan, dan rekaman di luar semua fungsi alat CC menahan gate. Bila lebih dari 10% fungsi produksi Rust dinilai dengan cara ini, gate tertahan untuk ditinjau manusia. Coverage baris 95% dihitung terpisah dan penyebutnya tidak berubah. Teks 05-L dan ADR-009 belum memuat aturan ini.
 
 Modul tes inline `#[cfg(test)] mod x { … }` di sumber Rust dikeluarkan dari coverage dan CRAP (kode tes, ADR-009). Rentangnya ditemukan dari sumber dengan mengandalkan rustfmt (`fmt --check` ada di gate); bentuk lain seperti `cfg(all(test, …))` tidak dikenali dan tetap terhitung.
 
@@ -124,9 +126,9 @@ Lunox tidak dipasang di CI.
 
 ## Smoke E2E dan pemisahan build
 
-Antarmuka mengikuti `calibration/s0-07/RENCANA-UJI.md` (branch `s0/S0-07`, `4870e1a`): `candidate.yml` menjalankan `cd e2e && npm ci && npm run smoke` dengan `CALENDAR_SMOKE_OUT=reports/smoke`; exit 1 = gagal, 2 = prasyarat tidak terpenuhi. Selama `e2e/` belum ada, statusnya "belum didukung (S0-07)". **Belum diuji dengan smoke sungguhan.**
+Antarmuka S0-07 sudah ada (`e2e/`), jadi langkah ini aktif. Smoke lokal pada `30657b4`: exit 0, 39 hasil lulus. Antarmuka mengikuti `calibration/s0-07/RENCANA-UJI.md` (branch `s0/S0-07`, `4870e1a`): `candidate.yml` menjalankan `cd e2e && npm ci && npm run smoke` dengan `CALENDAR_SMOKE_OUT=reports/smoke`; exit 1 = gagal, 2 = prasyarat tidak terpenuhi. Di GitHub belum dijalankan (menunggu `kandidat-s0-uji2`).
 
-Penyatuan feature Cargo: `build`, `clippy` dan `test` memakai `--workspace --exclude launcher-api-test`, lalu crate itu dijalankan sendiri. Kandidat membangun artefak produksi dengan `cargo build -p launcher-api --locked`. Pengukuran coverage dan mutation masih `--workspace` (bukan artefak produksi). Setelah S0-07 terintegrasi, `launchers/api-test/src` akan ikut terhitung sebagai kelompok Rust kecuali reviewer menetapkannya sebagai kode fixture; kartu ini tidak menambah pengecualian.
+Penyatuan feature Cargo: `build`, `clippy` dan `test` memakai `--workspace --exclude launcher-api-test`, lalu crate itu dijalankan sendiri. Kandidat membangun artefak produksi dengan `cargo build -p launcher-api --locked`. Pengukuran coverage dan mutation masih `--workspace` (bukan artefak produksi). `launchers/api-test/src` dan `adapters/persistence/src/fixture.rs` terhitung sebagai kelompok Rust produksi kecuali reviewer menetapkannya sebagai kode fixture; kartu ini tidak menambah pengecualian.
 
 ## Hasil pada kode produksi (terpisah dari kalibrasi)
 
@@ -147,6 +149,19 @@ Eksekusi lokal `pipeline.mjs`. Ambang tidak diturunkan dan tidak ada pengecualia
 Kedua temuan yang diminta dicatat T1 (`DateGrid.tsx:87` dan launcher 0/6) sudah tertangani. Uji proses launcher hanya untuk stub; setelah API hidup (S0-07) harus diganti dengan uji start/stop tertib. cargo-llvm-cov menggabungkan profil biner anak sendiri (`LLVM_PROFILE_FILE` per proses); laporan menyebut `revisi` git, `pohonKotor` dan `hashPohon`.
 
 **Karena mutation dan duplikasi masih terbuka, `candidate.yml` diperkirakan merah** sampai ada triase. Belum ada mekanisme menandai mutant ekuivalen atau duplikasi yang disengaja; itu perlu keputusan sebelum Sprint 1. Jumlah timeout Stryker berbeda antarrun (angka lolos dan tertangkap ikut bergeser), jadi bandingkan per mutant, bukan per total.
+
+### Sesudah S0-07 di-merge (lokal, gate Rust)
+
+Tabel di atas memakai kode sebelum S0-07. Pada `424a6c5`:
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Coverage Rust | **gagal**: 119/291 |
+| CRAP Rust | **gagal**: maksimum terukur 90; 4 dari 50 fungsi dinilai batas atas (2). Di atas 10: `database.rs` `session` 42 dan `schedule` 20; `fixture.rs` `smoke_connection` 20, `ensure_smoke_database` 12, `seed` 90; `launchers/api` `serve` 20; `launchers/api-test` `main` 20 dan `run` 72 |
+| Mutation Rust | **terbuka**: 45/71 tertangkap, 18 lolos, 8 gagal kompilasi |
+| Smoke E2E | lulus |
+
+Sebagian kode itu hanya dijalankan oleh tes database atau smoke, yang tidak ikut pengukuran coverage. Belum ditriase; tidak diperbaiki di kartu ini. Uji proses `launchers/api` kini memeriksa dua jalur keluar (fixture ditolak, `DATABASE_URL` kosong). Start/stop tertib server yang mendengarkan **belum diuji**; API belum menangani sinyal berhenti.
 
 ## Hasil `candidate.yml` di GitHub (run 51043697325, commit `c978819`)
 

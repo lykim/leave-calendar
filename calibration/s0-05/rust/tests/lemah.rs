@@ -23,3 +23,20 @@ fn ringkas() {
 fn makro_multibaris() {
     assert_eq!(bentuk::makro_multibaris(1), vec![1, 2, 3]);
 }
+
+#[test]
+fn asinkron() {
+    use std::future::Future;
+    use std::task::{Context, Poll, Waker};
+
+    let mut konteks = Context::from_waker(Waker::noop());
+    let masa_depan = std::pin::pin!(s0_05_calibration::asinkron::ditunggu(1));
+    assert_eq!(masa_depan.poll(&mut konteks), Poll::Ready(4));
+    // Dibuat tetapi tidak pernah dijalankan: badannya harus tetap tak tercakup.
+    drop(s0_05_calibration::asinkron::tak_ditunggu(1));
+}
+
+#[test]
+fn closure_sepele() {
+    assert_eq!(s0_05_calibration::sepele::sepele(Err(9)), Err(1));
+}

@@ -76,6 +76,28 @@ kasus("05-H: kode ada, laporan coverage kosong", () => {
   return { laporan: l };
 });
 
+kasus("closure tanpa rekaman rustc: CC <= 2 lulus batas atas, CC 3 tertahan", () => {
+  const akar = join(di, "rust");
+  const nyata = ukur(grupRust).crap.rinci.find((f) => /sepele\./.test(f.file) && f.nama === "<anonymous>");
+  assert.deepEqual([nyata.cc, nyata.status, nyata.crap, nyata.tercakup, nyata.batasAtas], [1, "lulus (batas atas)", null, null, 2]);
+  // CC diukur sungguhan; rekaman coverage sengaja dikosongkan karena rustc selalu merekam closure bercabang.
+  const cc = rust.fungsiRca(JSON.parse(jalan("rust-code-analysis-cli", ["-m", "-O", "json", "-p", "batas/closure.rs"], { cwd: akar }).stdout), "batas/closure.rs");
+  const induk = { file: "batas/closure.rs", awal: cc[0].awal, akhir: cc[0].akhir, kolom: 1, baris: new Map([[cc[0].awal, true]]) };
+  const closure = rust.padukan(cc, [induk]).filter((f) => f.nama === "<anonymous>");
+  assert.deepEqual(closure.map((f) => f.cc), [2, 3]);
+  const berkas = new Map([["batas/closure.rs", new Map([[1, true]])]]);
+  const [dua, tiga] = closure.map((f) => gateCrap([f], berkas).rinci[0]);
+  assert.deepEqual([dua.status, dua.crap, dua.batasAtas, tiga.status], ["lulus (batas atas)", null, 6, "tak terukur"]);
+  // Berkas terukur saja tidak cukup: tanpa pemetaan fungsi induk, closure tetap tertahan.
+  assert.equal(gateCrap(rust.padukan(cc, []), berkas).rinci[1].status, "tak terukur");
+  const biasa = (n) => Array.from({ length: n }, () => ({ file: "batas/closure.rs", nama: "f", awal: 1, cc: 1, baris: new Map([[1, true]]) }));
+  const sepuluh = gateCrap([...biasa(9), closure[0]], berkas).status;
+  const sembilan = gateCrap([...biasa(8), closure[0]], berkas).status;
+  assert.equal(sepuluh, "lulus");
+  assert.match(sembilan, /^tertahan: 1 dari 9 /);
+  return { nyata, dua, tiga, sepuluh, sembilan };
+});
+
 kasus("05-L: ekspor llvm-cov --summary-only (hanya per berkas)", () => {
   const akar = join(di, "rust");
   const r = jalan("cargo", ["llvm-cov", "--locked", "--test", "penuh", "--json", "--summary-only"], { cwd: akar, diam: true });
@@ -95,6 +117,9 @@ kasus("fungsi tak dipanggil, closure dan makro (turunan baris per fungsi)", () =
   assert.deepEqual(pasangan(rinci(r, "bersarang", 8)), [5, 6]);
   assert.deepEqual(pasangan(rinci(r, "<anonymous>", 13)), [0, 4]);
   assert.deepEqual(pasangan(rinci(r, "pakai_makro", 32)), [3, 3]);
+  assert.deepEqual(pasangan(rinci(r, "ditunggu", 3)), [4, 4]);
+  // Dibuat tanpa ditunggu: hanya baris tanda tangan dan kurung buka yang jalan.
+  assert.equal(rinci(r, "tak_ditunggu", 8).tercakup < rinci(r, "tak_ditunggu", 8).total, true);
   assert.deepEqual(pasangan(rinci(t, "Arrow function", 7)), [0, 2]);
   assert.deepEqual(pasangan(rinci(t, "Arrow function", 16)), [0, 1]);
   // Jumlah baris per fungsi harus sama dengan ringkasan baris llvm-cov sendiri.

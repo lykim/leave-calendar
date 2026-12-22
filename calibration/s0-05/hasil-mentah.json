@@ -11,7 +11,7 @@
       "crap": 10,
       "status": "lulus"
     },
-    "detik": 1.7
+    "detik": 2.3
   },
   "05-G rust: 99/100 baris": {
     "status": "sesuai harapan",
@@ -25,13 +25,13 @@
       "crap": 10.0001,
       "status": "gagal"
     },
-    "detik": 1.7
+    "detik": 2.3
   },
   "05-J rust: asersi dihapus setelah pengukuran": {
     "status": "sesuai harapan",
     "sebelum": "sah",
     "sesudah": "bukti usang",
-    "detik": 0.1
+    "detik": 0
   },
   "05-F ts: 100/100 baris": {
     "status": "sesuai harapan",
@@ -45,7 +45,7 @@
       "crap": 10,
       "status": "lulus"
     },
-    "detik": 3.9
+    "detik": 4.4
   },
   "05-G ts: 99/100 baris": {
     "status": "sesuai harapan",
@@ -59,7 +59,7 @@
       "crap": 10.0001,
       "status": "gagal"
     },
-    "detik": 3.6
+    "detik": 4.2
   },
   "05-J ts: asersi dihapus setelah pengukuran": {
     "status": "sesuai harapan",
@@ -75,14 +75,73 @@
     },
     "detik": 0
   },
+  "closure tanpa rekaman rustc: CC <= 2 lulus batas atas, CC 3 tertahan": {
+    "status": "sesuai harapan",
+    "nyata": {
+      "file": "src/sepele.rs",
+      "nama": "<anonymous>",
+      "baris": 4,
+      "cc": 1,
+      "identitas": "src/sepele.rs:4:4#1",
+      "tercakup": null,
+      "total": null,
+      "crap": null,
+      "batasAtas": 2,
+      "status": "lulus (batas atas)",
+      "alasan": "tanpa rekaman rustc, dinilai batas atas"
+    },
+    "dua": {
+      "file": "batas/closure.rs",
+      "nama": "<anonymous>",
+      "baris": 3,
+      "cc": 2,
+      "identitas": "batas/closure.rs:3:3#1",
+      "tercakup": null,
+      "total": null,
+      "crap": null,
+      "batasAtas": 6,
+      "status": "lulus (batas atas)",
+      "alasan": "tanpa rekaman rustc, dinilai batas atas"
+    },
+    "tiga": {
+      "file": "batas/closure.rs",
+      "nama": "<anonymous>",
+      "baris": 4,
+      "cc": 3,
+      "status": "tak terukur"
+    },
+    "sepuluh": "lulus",
+    "sembilan": "tertahan: 1 dari 9 fungsi dinilai batas atas (> 10%), perlu tinjauan manusia",
+    "detik": 2.6
+  },
   "05-L: ekspor llvm-cov --summary-only (hanya per berkas)": {
     "status": "sesuai harapan",
     "gate": "tertahan: CRAP tak terukur (coverage baris per fungsi tidak tersedia)",
-    "detik": 1.2
+    "detik": 1.7
   },
   "fungsi tak dipanggil, closure dan makro (turunan baris per fungsi)": {
     "status": "sesuai harapan",
     "rust": [
+      {
+        "file": "src/asinkron.rs",
+        "nama": "ditunggu",
+        "baris": 3,
+        "cc": 1,
+        "tercakup": 4,
+        "total": 4,
+        "crap": 1,
+        "status": "lulus"
+      },
+      {
+        "file": "src/asinkron.rs",
+        "nama": "tak_ditunggu",
+        "baris": 8,
+        "cc": 1,
+        "tercakup": 0,
+        "total": 4,
+        "crap": 2,
+        "status": "lulus"
+      },
       {
         "file": "src/bentuk.rs",
         "nama": "tak_dipanggil",
@@ -182,6 +241,29 @@
         "total": 3,
         "crap": 1,
         "status": "lulus"
+      },
+      {
+        "file": "src/sepele.rs",
+        "nama": "sepele",
+        "baris": 3,
+        "cc": 1,
+        "tercakup": 3,
+        "total": 3,
+        "crap": 1,
+        "status": "lulus"
+      },
+      {
+        "file": "src/sepele.rs",
+        "nama": "<anonymous>",
+        "baris": 4,
+        "cc": 1,
+        "identitas": "src/sepele.rs:4:4#1",
+        "tercakup": null,
+        "total": null,
+        "crap": null,
+        "batasAtas": 2,
+        "status": "lulus (batas atas)",
+        "alasan": "tanpa rekaman rustc, dinilai batas atas"
       },
       {
         "file": "src/serupa.rs",
@@ -331,9 +413,9 @@
     "coverage": [
       {
         "status": "gagal",
-        "tercakup": 152,
-        "total": 161,
-        "persen": 94.40993788819875
+        "tercakup": 160,
+        "total": 172,
+        "persen": 93.02325581395348
       },
       {
         "status": "lulus",
@@ -342,7 +424,7 @@
         "persen": 96.89922480620154
       }
     ],
-    "detik": 5.7
+    "detik": 6.7
   },
   "05-I rust: mutant lolos, lalu tertangkap setelah tes diperkuat": {
     "status": "sesuai harapan",
@@ -351,11 +433,18 @@
     ],
     "lemah": {
       "kelompok": "kalibrasi-rust-mutasi",
-      "hashPohon": "e34bd993df532378ca5964561c0f6de9904ed0c8cb308daf9246709f39589198",
+      "hashPohon": "17d5e0ae9229cee6164d547cce3ee84980a8e26bb03bc00dc53f81a3d357fddb",
       "status": "terbuka",
-      "total": 109,
-      "tertangkap": 57,
+      "total": 123,
+      "tertangkap": 64,
       "lolos": [
+        "src/asinkron.rs:5:7: replace * with + in ditunggu",
+        "src/asinkron.rs:9:5: replace tak_ditunggu -> u32 with 0",
+        "src/asinkron.rs:9:5: replace tak_ditunggu -> u32 with 1",
+        "src/asinkron.rs:9:15: replace + with - in tak_ditunggu",
+        "src/asinkron.rs:9:15: replace + with * in tak_ditunggu",
+        "src/asinkron.rs:10:7: replace * with + in tak_ditunggu",
+        "src/asinkron.rs:10:7: replace * with / in tak_ditunggu",
         "src/bentuk.rs:4:5: replace tak_dipanggil -> u32 with 0",
         "src/bentuk.rs:4:5: replace tak_dipanggil -> u32 with 1",
         "src/bentuk.rs:4:15: replace + with - in tak_dipanggil",
@@ -413,11 +502,11 @@
       "gagalKompilasi": 0
     },
     "kuat": {
-      "total": 109,
-      "tertangkap": 58,
-      "lolos": 51
+      "total": 123,
+      "tertangkap": 65,
+      "lolos": 58
     },
-    "detik": 291.8
+    "detik": 345.8
   },
   "05-I ts: mutant lolos, lalu tertangkap setelah tes diperkuat": {
     "status": "sesuai harapan",
@@ -444,8 +533,8 @@
         "src/bentuk.ts:16:10: ConditionalExpression -> false",
         "src/bentuk.ts:16:10: EqualityOperator -> xs.length >= 100",
         "src/kontrol.ts:4:7: ConditionalExpression -> true",
-        "src/kontrol.ts:4:7: EqualityOperator -> x >= 1",
         "src/kontrol.ts:4:7: ConditionalExpression -> false",
+        "src/kontrol.ts:4:7: EqualityOperator -> x >= 1",
         "src/kontrol.ts:4:7: EqualityOperator -> x <= 1",
         "src/kontrol.ts:4:14: AssignmentOperator -> n -= 1",
         "src/kontrol.ts:5:7: ConditionalExpression -> true",
@@ -456,28 +545,28 @@
         "src/kontrol.ts:6:7: ConditionalExpression -> true",
         "src/kontrol.ts:6:7: ConditionalExpression -> false",
         "src/kontrol.ts:6:7: EqualityOperator -> x >= 3",
-        "src/kontrol.ts:6:14: AssignmentOperator -> n -= 3",
         "src/kontrol.ts:6:7: EqualityOperator -> x <= 3",
+        "src/kontrol.ts:6:14: AssignmentOperator -> n -= 3",
         "src/kontrol.ts:7:7: ConditionalExpression -> true",
         "src/kontrol.ts:7:7: ConditionalExpression -> false",
         "src/kontrol.ts:7:7: EqualityOperator -> x >= 4",
-        "src/kontrol.ts:7:14: AssignmentOperator -> n -= 4",
         "src/kontrol.ts:7:7: EqualityOperator -> x <= 4",
+        "src/kontrol.ts:7:14: AssignmentOperator -> n -= 4",
         "src/kontrol.ts:8:7: ConditionalExpression -> true",
         "src/kontrol.ts:8:7: ConditionalExpression -> false",
         "src/kontrol.ts:8:7: EqualityOperator -> x >= 5",
+        "src/kontrol.ts:9:7: ConditionalExpression -> true",
+        "src/kontrol.ts:9:7: ConditionalExpression -> false",
         "src/kontrol.ts:8:7: EqualityOperator -> x <= 5",
         "src/kontrol.ts:8:14: AssignmentOperator -> n -= 5",
-        "src/kontrol.ts:9:7: ConditionalExpression -> true",
         "src/kontrol.ts:9:7: EqualityOperator -> x >= 6",
         "src/kontrol.ts:9:7: EqualityOperator -> x <= 6",
         "src/kontrol.ts:9:14: AssignmentOperator -> n -= 6",
-        "src/kontrol.ts:9:7: ConditionalExpression -> false",
         "src/kontrol.ts:10:7: ConditionalExpression -> true",
         "src/kontrol.ts:10:7: ConditionalExpression -> false",
         "src/kontrol.ts:10:7: EqualityOperator -> x >= 7",
-        "src/kontrol.ts:10:14: AssignmentOperator -> n -= 7",
         "src/kontrol.ts:10:7: EqualityOperator -> x <= 7",
+        "src/kontrol.ts:10:14: AssignmentOperator -> n -= 7",
         "src/kontrol.ts:11:7: ConditionalExpression -> true",
         "src/kontrol.ts:11:7: ConditionalExpression -> false",
         "src/kontrol.ts:11:7: EqualityOperator -> x >= 8",
@@ -487,32 +576,32 @@
         "src/kontrol.ts:12:7: ConditionalExpression -> false",
         "src/kontrol.ts:14:3: AssignmentOperator -> n -= 1",
         "src/kontrol.ts:15:3: AssignmentOperator -> n -= 2",
-        "src/kontrol.ts:16:3: AssignmentOperator -> n -= 3",
         "src/kontrol.ts:17:3: AssignmentOperator -> n -= 4",
+        "src/kontrol.ts:16:3: AssignmentOperator -> n -= 3",
         "src/kontrol.ts:18:3: AssignmentOperator -> n -= 5",
         "src/kontrol.ts:19:3: AssignmentOperator -> n -= 6",
-        "src/kontrol.ts:21:3: AssignmentOperator -> n -= 8",
         "src/kontrol.ts:20:3: AssignmentOperator -> n -= 7",
+        "src/kontrol.ts:21:3: AssignmentOperator -> n -= 8",
         "src/kontrol.ts:22:3: AssignmentOperator -> n -= 9",
         "src/kontrol.ts:24:3: AssignmentOperator -> n -= 11",
         "src/kontrol.ts:23:3: AssignmentOperator -> n -= 10",
         "src/kontrol.ts:25:3: AssignmentOperator -> n -= 12",
         "src/kontrol.ts:27:3: AssignmentOperator -> n -= 14",
-        "src/kontrol.ts:26:3: AssignmentOperator -> n -= 13",
         "src/kontrol.ts:29:3: AssignmentOperator -> n -= 16",
-        "src/kontrol.ts:28:3: AssignmentOperator -> n -= 15",
-        "src/kontrol.ts:31:3: AssignmentOperator -> n -= 18",
-        "src/kontrol.ts:33:3: AssignmentOperator -> n -= 20",
         "src/kontrol.ts:30:3: AssignmentOperator -> n -= 17",
+        "src/kontrol.ts:31:3: AssignmentOperator -> n -= 18",
+        "src/kontrol.ts:26:3: AssignmentOperator -> n -= 13",
+        "src/kontrol.ts:28:3: AssignmentOperator -> n -= 15",
+        "src/kontrol.ts:32:3: AssignmentOperator -> n -= 19",
+        "src/kontrol.ts:33:3: AssignmentOperator -> n -= 20",
         "src/kontrol.ts:34:3: AssignmentOperator -> n -= 21",
         "src/kontrol.ts:35:3: AssignmentOperator -> n -= 22",
         "src/kontrol.ts:36:3: AssignmentOperator -> n -= 23",
         "src/kontrol.ts:37:3: AssignmentOperator -> n -= 24",
-        "src/kontrol.ts:32:3: AssignmentOperator -> n -= 19",
         "src/kontrol.ts:38:3: AssignmentOperator -> n -= 25",
         "src/kontrol.ts:39:3: AssignmentOperator -> n -= 26",
-        "src/kontrol.ts:41:3: AssignmentOperator -> n -= 28",
         "src/kontrol.ts:40:3: AssignmentOperator -> n -= 27",
+        "src/kontrol.ts:41:3: AssignmentOperator -> n -= 28",
         "src/kontrol.ts:42:3: AssignmentOperator -> n -= 29",
         "src/kontrol.ts:43:3: AssignmentOperator -> n -= 30",
         "src/kontrol.ts:44:3: AssignmentOperator -> n -= 31",
@@ -522,14 +611,14 @@
         "src/kontrol.ts:48:3: AssignmentOperator -> n -= 35",
         "src/kontrol.ts:49:3: AssignmentOperator -> n -= 36",
         "src/kontrol.ts:50:3: AssignmentOperator -> n -= 37",
-        "src/kontrol.ts:52:3: AssignmentOperator -> n -= 39",
         "src/kontrol.ts:51:3: AssignmentOperator -> n -= 38",
-        "src/kontrol.ts:54:3: AssignmentOperator -> n -= 41",
+        "src/kontrol.ts:52:3: AssignmentOperator -> n -= 39",
         "src/kontrol.ts:53:3: AssignmentOperator -> n -= 40",
+        "src/kontrol.ts:54:3: AssignmentOperator -> n -= 41",
         "src/kontrol.ts:55:3: AssignmentOperator -> n -= 42",
         "src/kontrol.ts:56:3: AssignmentOperator -> n -= 43",
-        "src/kontrol.ts:57:3: AssignmentOperator -> n -= 44",
         "src/kontrol.ts:58:3: AssignmentOperator -> n -= 45",
+        "src/kontrol.ts:57:3: AssignmentOperator -> n -= 44",
         "src/kontrol.ts:59:3: AssignmentOperator -> n -= 46",
         "src/kontrol.ts:60:3: AssignmentOperator -> n -= 47",
         "src/kontrol.ts:61:3: AssignmentOperator -> n -= 48",
@@ -537,41 +626,41 @@
         "src/kontrol.ts:63:3: AssignmentOperator -> n -= 50",
         "src/kontrol.ts:64:3: AssignmentOperator -> n -= 51",
         "src/kontrol.ts:65:3: AssignmentOperator -> n -= 52",
-        "src/kontrol.ts:66:3: AssignmentOperator -> n -= 53",
         "src/kontrol.ts:67:3: AssignmentOperator -> n -= 54",
+        "src/kontrol.ts:66:3: AssignmentOperator -> n -= 53",
         "src/kontrol.ts:68:3: AssignmentOperator -> n -= 55",
-        "src/kontrol.ts:70:3: AssignmentOperator -> n -= 57",
         "src/kontrol.ts:69:3: AssignmentOperator -> n -= 56",
-        "src/kontrol.ts:71:3: AssignmentOperator -> n -= 58",
+        "src/kontrol.ts:70:3: AssignmentOperator -> n -= 57",
         "src/kontrol.ts:72:3: AssignmentOperator -> n -= 59",
-        "src/kontrol.ts:73:3: AssignmentOperator -> n -= 60",
         "src/kontrol.ts:74:3: AssignmentOperator -> n -= 61",
-        "src/kontrol.ts:76:3: AssignmentOperator -> n -= 63",
-        "src/kontrol.ts:77:3: AssignmentOperator -> n -= 64",
+        "src/kontrol.ts:71:3: AssignmentOperator -> n -= 58",
         "src/kontrol.ts:75:3: AssignmentOperator -> n -= 62",
-        "src/kontrol.ts:81:3: AssignmentOperator -> n -= 68",
-        "src/kontrol.ts:80:3: AssignmentOperator -> n -= 67",
+        "src/kontrol.ts:76:3: AssignmentOperator -> n -= 63",
+        "src/kontrol.ts:73:3: AssignmentOperator -> n -= 60",
+        "src/kontrol.ts:77:3: AssignmentOperator -> n -= 64",
+        "src/kontrol.ts:78:3: AssignmentOperator -> n -= 65",
         "src/kontrol.ts:79:3: AssignmentOperator -> n -= 66",
+        "src/kontrol.ts:80:3: AssignmentOperator -> n -= 67",
+        "src/kontrol.ts:81:3: AssignmentOperator -> n -= 68",
         "src/kontrol.ts:82:3: AssignmentOperator -> n -= 69",
         "src/kontrol.ts:83:3: AssignmentOperator -> n -= 70",
-        "src/kontrol.ts:78:3: AssignmentOperator -> n -= 65",
         "src/kontrol.ts:84:3: AssignmentOperator -> n -= 71",
-        "src/kontrol.ts:85:3: AssignmentOperator -> n -= 72",
         "src/kontrol.ts:86:3: AssignmentOperator -> n -= 73",
+        "src/kontrol.ts:85:3: AssignmentOperator -> n -= 72",
         "src/kontrol.ts:88:3: AssignmentOperator -> n -= 75",
+        "src/kontrol.ts:87:3: AssignmentOperator -> n -= 74",
         "src/kontrol.ts:89:3: AssignmentOperator -> n -= 76",
         "src/kontrol.ts:90:3: AssignmentOperator -> n -= 77",
-        "src/kontrol.ts:87:3: AssignmentOperator -> n -= 74",
         "src/kontrol.ts:91:3: AssignmentOperator -> n -= 78",
         "src/kontrol.ts:92:3: AssignmentOperator -> n -= 79",
         "src/kontrol.ts:93:3: AssignmentOperator -> n -= 80",
         "src/kontrol.ts:94:3: AssignmentOperator -> n -= 81",
         "src/kontrol.ts:95:3: AssignmentOperator -> n -= 82",
         "src/kontrol.ts:96:3: AssignmentOperator -> n -= 83",
+        "src/kontrol.ts:97:3: AssignmentOperator -> n -= 84",
+        "src/kontrol.ts:99:3: AssignmentOperator -> n -= 86",
         "src/kontrol.ts:98:3: AssignmentOperator -> n -= 85",
         "src/kontrol.ts:100:3: AssignmentOperator -> n -= 87",
-        "src/kontrol.ts:99:3: AssignmentOperator -> n -= 86",
-        "src/kontrol.ts:97:3: AssignmentOperator -> n -= 84",
         "src/kontrol.ts:101:3: AssignmentOperator -> n -= 88",
         "src/mutan.ts:3:10: EqualityOperator -> usia >= 17",
         "src/serupa.ts:10:9: EqualityOperator -> h >= maksimum",
@@ -585,7 +674,7 @@
       "tertangkap": 48,
       "lolos": 144
     },
-    "detik": 39.1
+    "detik": 26.5
   },
   "05-I: dua fungsi serupa (jscpd)": {
     "status": "sesuai harapan",
@@ -601,6 +690,6 @@
         "baris": 15
       }
     ],
-    "detik": 1.2
+    "detik": 1
   }
 }

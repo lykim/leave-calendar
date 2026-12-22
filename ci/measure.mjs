@@ -44,7 +44,8 @@ function ukurRust(g, berkas, tes) {
     for (const [l, hit] of fn.baris) b.set(l, hit || b.get(l) === true);
     baris.set(fn.file, b);
   }
-  return { fungsi: rust.padukan(dariCc, dariCov), berkas: baris, adaKode: [...new Set(dariCc.map((f) => f.file))] };
+  const fungsi = rust.padukan(dariCc, dariCov);
+  return { fungsi, tanpaPasangan: fungsi.tanpaPasangan, berkas: baris, adaKode: [...new Set(dariCc.map((f) => f.file))] };
 }
 
 function ukurTs(g, berkas, tes) {
@@ -95,8 +96,9 @@ export function ringkas(l) {
   if (!c) return;
   console.log(`  coverage: ${c.status}${c.total ? ` (${c.tercakup}/${c.total})` : ""}`);
   console.log(`  CRAP: ${l.crap.status}`);
+  console.log(`  CRAP maksimum terukur: ${l.crap.maksimumTerukur}; batas atas (bukti ambang): ${l.crap.maksimumBatasAtas ?? "-"}, ${l.crap.batasAtas} dari ${l.crap.jumlahFungsi} fungsi`);
   for (const f of l.crap.rinci.filter((f) => f.status !== "lulus")) {
-    console.log(`    ${f.status}: ${f.file}:${f.baris} ${f.nama} CC=${f.cc}${f.crap ? ` CRAP=${f.crap}` : ""}`);
+    console.log(`    ${f.status}: ${f.file}:${f.baris} ${f.nama} CC=${f.cc}${f.crap ? ` CRAP=${f.crap}` : ""}${f.alasan ? ` batas atas=${f.batasAtas} (${f.alasan})` : ""}`);
   }
 }
 

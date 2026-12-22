@@ -83,13 +83,61 @@ export function fungsiRca(unit, file) {
   return hasil;
 }
 
-/** Cocokkan fungsi dari alat CC dengan fungsi dari llvm-cov; yang tak cocok = tak terukur. */
+/**
+ * \`async fn\` tercatat dua kali di llvm-cov: cangkang (tanda tangan sampai \`{\`) dan badan (\`{\` sampai \`}\`).
+ * Alat CC melihat satu fungsi, jadi keduanya digabung.
+ */
+function cariRekaman(c, sisa, kembar) {
+  const seberkas = [...sisa].filter((v) => v.file === c.file);
+  const utuh = seberkas.filter((v) => v.awal === c.awal && v.akhir === c.akhir);
+  // Beberapa closure sebaris: pasangkan menurut urutan kolom (= urutan sumber), hanya bila jumlahnya sama.
+  if (utuh.length) return utuh.length === kembar ? [utuh.sort((a, b) => a.kolom - b.kolom)[0]] : null;
+  const pasangan = seberkas
+    .filter((v) => v.awal === c.awal && v.akhir < c.akhir)
+    .flatMap((cangkang) =>
+      seberkas.filter((b) => b.awal === cangkang.akhir && b.akhir === c.akhir).map((badan) => [cangkang, badan]),
+    );
+  return pasangan.length === 1 ? pasangan[0] : null;
+}
+
+const memuat = (luar, a) => luar.file === a.file && luar.awal <= a.awal && luar.akhir >= a.akhir;
+const beririsan = (a, b) => a.file === b.file && a.awal <= b.akhir && b.awal <= a.akhir;
+
+/**
+ * Cocokkan fungsi dari alat CC dengan fungsi dari llvm-cov; yang tak cocok = tak terukur.
+ * `tanpaPasangan` pada hasil = rekaman llvm-cov di luar semua fungsi alat CC (inventaris tidak lengkap).
+ * `tanpaRekaman` hanya untuk closure yang memang tidak direkam rustc: fungsi bernama pembungkusnya
+ * terpetakan, dan tak ada rekaman sisa di rentangnya yang bisa berarti pemetaan gagal.
+ */
 export function padukan(dariCc, dariCov) {
   const sisa = new Set(dariCov);
-  return dariCc.map((c) => {
-    const calon = [...sisa].filter((v) => v.file === c.file && v.awal === c.awal && v.akhir === c.akhir);
-    if (calon.length !== 1) return { ...c, baris: null };
-    sisa.delete(calon[0]);
-    return { ...c, baris: calon[0].baris };
+  const kunci = (c) => `${c.file}:${c.awal}:${c.akhir}`;
+  const hitung = (peta, c) => peta.set(kunci(c), (peta.get(kunci(c)) ?? 0) + 1).get(kunci(c));
+  // Jumlah fungsi CC dengan rentang sama yang belum dipasangkan, dan nomor urut masing-masing.
+  const belum = new Map();
+  const urut = new Map();
+  for (const c of dariCc) hitung(belum, c);
+  const hasil = dariCc.map((c) => {
+    const id = { ...c, identitas: `${kunci(c)}#${hitung(urut, c)}` };
+    const rekaman = cariRekaman(c, sisa, belum.get(kunci(c)));
+    if (!rekaman) return { ...id, baris: null };
+    belum.set(kunci(c), belum.get(kunci(c)) - 1);
+    const baris = new Map();
+    for (const v of rekaman) {
+      sisa.delete(v);
+      for (const [l, hit] of v.baris) baris.set(l, hit || baris.get(l) === true);
+    }
+    return { ...id, baris };
   });
+  for (const f of hasil) {
+    if (f.baris !== null || f.nama !== "<anonymous>") continue;
+    const pembungkus = hasil.filter((p) => p.nama !== "<anonymous>" && memuat(p, f));
+    f.tanpaRekaman =
+      pembungkus.length > 0 &&
+      pembungkus.every((p) => p.baris !== null) &&
+      !dariCov.some((v) => v.file === f.file && v.awal === f.awal && v.akhir === f.akhir) &&
+      ![...sisa].some((v) => beririsan(v, f));
+  }
+  hasil.tanpaPasangan = [...sisa].filter((v) => !dariCc.some((c) => memuat(c, v)));
+  return hasil;
 }

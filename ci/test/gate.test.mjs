@@ -95,3 +95,48 @@ test("modul tes inline dikeluarkan; kode produksi di sekitarnya tidak", () => {
   ].join("\n");
   assert.deepEqual(rentangTes(sumber), [[2, 7]]);
 });
+
+test("async fn: rekaman cangkang dan badan llvm-cov digabung menjadi satu fungsi", () => {
+  const rekaman = (awal, akhir, baris) => ({ file: "a.rs", awal, akhir, baris: new Map(baris) });
+  const cov = [rekaman(10, 12, [[10, true], [12, true]]), rekaman(12, 15, [[12, false], [13, false], [15, false]])];
+  const [f] = padukanRust([{ file: "a.rs", nama: "f", awal: 10, akhir: 15, cc: 1 }], cov);
+  assert.deepEqual([...f.baris], [[10, true], [12, true], [13, false], [15, false]]);
+});
+
+test("dua closure sebaris dipasangkan menurut kolom; jumlah tak sama = tak terukur", () => {
+  const rekaman = (kolom, hit) => ({ file: "a.rs", awal: 9, akhir: 9, kolom, baris: new Map([[9, hit]]) });
+  const cc = (n) => ({ file: "a.rs", nama: n, awal: 9, akhir: 9, cc: 1 });
+  const pas = padukanRust([cc("luar"), cc("dalam")], [rekaman(78, false), rekaman(36, true)]);
+  assert.deepEqual(pas.map((f) => f.baris.get(9)), [true, false]);
+  assert.deepEqual(padukanRust([cc("luar"), cc("dalam")], [rekaman(36, true)]).map((f) => f.baris), [null, null]);
+});
+
+test("batas atas: hanya closure tanpa rekaman, CC 1-2, berkas terukur, paling banyak 10% fungsi", () => {
+  const berkas = new Map([["a.rs", new Map([[1, false]])]]);
+  const tanpa = (cc) => ({ file: "a.rs", nama: "<anonymous>", awal: 1, cc, baris: null, tanpaRekaman: true });
+  const biasa = (n) => Array.from({ length: n }, () => ({ file: "a.rs", nama: "f", awal: 1, cc: 1, baris: new Map([[1, true]]) }));
+  const satu = gateCrap([...biasa(9), tanpa(2)], berkas);
+  assert.deepEqual([satu.status, satu.batasAtas, satu.maksimumTerukur, satu.maksimumBatasAtas], ["lulus", 1, 1, 6]);
+  assert.deepEqual([satu.rinci[9].crap, satu.rinci[9].tercakup], [null, null]);
+  assert.match(gateCrap([...biasa(8), tanpa(2)], berkas).status, /perlu tinjauan manusia/);
+  for (const f of [tanpa(3), tanpa(0), tanpa(undefined), { ...tanpa(1), tanpaRekaman: false }]) {
+    assert.match(gateCrap([...biasa(9), f], berkas).status, /tak terukur/);
+  }
+  assert.match(gateCrap([...biasa(9), tanpa(1)], new Map()).status, /tak terukur/);
+});
+
+test("pemetaan gagal atau inventaris tidak lengkap tidak lolos lewat batas atas", () => {
+  const cc = [
+    { file: "a.rs", nama: "f", awal: 1, akhir: 9, cc: 1 },
+    { file: "a.rs", nama: "<anonymous>", awal: 4, akhir: 5, cc: 1 },
+  ];
+  const rekaman = (awal, akhir) => ({ file: "a.rs", awal, akhir, kolom: 1, baris: new Map([[awal, true]]) });
+  assert.equal(padukanRust(cc, [rekaman(1, 9)])[1].tanpaRekaman, true);
+  // Rekaman bergeser di rentang closure = pemetaan gagal.
+  assert.equal(padukanRust(cc, [rekaman(1, 9), rekaman(4, 4)])[1].tanpaRekaman, false);
+  // Fungsi induk tak terpetakan.
+  assert.equal(padukanRust(cc, [rekaman(2, 9)])[1].tanpaRekaman, false);
+  const luar = padukanRust(cc, [rekaman(1, 9), rekaman(20, 21)]);
+  assert.equal(luar.tanpaPasangan.length, 1);
+  assert.match(gateCrap([], new Map(), luar.tanpaPasangan).status, /inventaris/);
+});
