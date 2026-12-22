@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KALIBRASI, PRODUKSI } from "./groups.mjs";
-import { hashPohon } from "./lib/bukti.mjs";
+import { hashGate, hashPohon } from "./lib/bukti.mjs";
 import { denganDatabase, fiturDb } from "./lib/db.mjs";
 import { bacaTriase, hashSumber, nilaiTriase } from "./lib/triase.mjs";
 import { jalan, REPO } from "./lib/jalan.mjs";
@@ -95,6 +95,7 @@ const verdikSah = (kuat) =>
 export function mutasi(g, { kuat = false, triase = TRIASE } = {}) {
   const akar = join(repo, g.akar);
   const hash = hashPohon(akar);
+  const gate = hashGate();
   const hasil = !sumberKelompok(g).length
     ? kosong
     : (g.bahasa === "rust" ? rust : ts)(g, akar, kuat);
@@ -105,7 +106,7 @@ export function mutasi(g, { kuat = false, triase = TRIASE } = {}) {
     return { ...m, sha256Sumber: sha256Sumber.get(m.berkas) };
   });
   const periksa = nilaiTriase(g.nama, mutan, bacaTriase(triase));
-  return { kelompok: `${g.nama}-mutasi`, hashPohon: hash, status: statusMutasi(periksa), verdikSah: verdikSah(kuat), triase: periksa, ...hasil, mutan };
+  return { kelompok: `${g.nama}-mutasi`, hashPohon: hash, hashGate: gate, status: statusMutasi(periksa), verdikSah: verdikSah(kuat), triase: periksa, ...hasil, mutan };
 }
 
 export function ringkasTriase({ triase: t, verdikSah: sah }) {

@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KALIBRASI, PRODUKSI } from "./groups.mjs";
-import { daftarBerkas, hashPohon } from "./lib/bukti.mjs";
+import { daftarBerkas, hashGate, hashPohon } from "./lib/bukti.mjs";
 import { denganDatabase, fiturDb } from "./lib/db.mjs";
 import { bacaProfil } from "./lib/profil.mjs";
 import { nilaiKelompok } from "./lib/gate.mjs";
@@ -101,11 +101,12 @@ function ukurTs(g, berkas, tes) {
 export function ukur(g, tes = g.tes ?? [], { dirProfil = join(repo, "reports", "profil-smoke") } = {}) {
   const akar = join(repo, g.akar);
   const hash = hashPohon(akar);
+  const gate = hashGate();
   const berkas = sumberKelompok(g);
   const ukuran = !berkas.length
     ? { fungsi: [], berkas: new Map(), adaKode: [] }
     : (g.bahasa === "rust" ? ukurRust : ukurTs)(g, berkas, tes, { dirProfil, hash });
-  return { kelompok: g.nama, hashPohon: hash, sumberProfil: ukuran.sumberProfil, ...nilaiKelompok(ukuran, ukuran.adaKode) };
+  return { kelompok: g.nama, hashPohon: hash, hashGate: gate, sumberProfil: ukuran.sumberProfil, ...nilaiKelompok(ukuran, ukuran.adaKode) };
 }
 
 export function ringkas(l) {

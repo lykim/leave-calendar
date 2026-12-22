@@ -6,8 +6,9 @@ import { daftarBerkas } from "./bukti.mjs";
 import { jalan, REPO } from "./jalan.mjs";
 
 // Server yang sama dengan kalibrasi S0-04; tiap tes membuat database sendiri.
-const compose = ["compose", "-p", "calendar-gate", "-f", join(fileURLToPath(REPO), "backend", "calibration-db", "compose.yml")];
-const URL_TES = "postgres://postgres@127.0.0.1:55433/postgres";
+const PORT = process.env.CALIBRATION_DB_PORT || "55433";
+export const URL_SERVER = `postgres://postgres@127.0.0.1:${PORT}`;
+export const composeDb = ["compose", "-p", `calendar-gate-${PORT}`, "-f", join(fileURLToPath(REPO), "backend", "calibration-db", "compose.yml")];
 
 /** `paket/db-tests` untuk tiap crate di workspace `akar` yang mendeklarasikan feature itu. */
 export function fiturDb(akar) {
@@ -24,11 +25,11 @@ export function fiturDb(akar) {
 
 export function denganDatabase(isi) {
   try {
-    jalan("docker", [...compose, "up", "-d", "--wait"]);
-    process.env.TEST_DATABASE_URL = URL_TES;
+    jalan("docker", [...composeDb, "up", "-d", "--wait"]);
+    process.env.TEST_DATABASE_URL = `${URL_SERVER}/postgres`;
     return isi();
   } finally {
     delete process.env.TEST_DATABASE_URL;
-    jalan("docker", [...compose, "down", "-v"], { bolehGagal: true });
+    jalan("docker", [...composeDb, "down", "-v"], { bolehGagal: true });
   }
 }

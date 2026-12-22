@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const ABAIKAN = new Set(["node_modules", "target", "coverage", "dist", "android", "reports", ".stryker-tmp", "mutants.out", "mutants.out.old"]);
 
@@ -25,8 +26,19 @@ export function hashPohon(akar) {
   return h.digest("hex");
 }
 
-/** Bukti lama sah hanya bila pohon sumber + tes identik dengan saat diukur. */
-export function periksaBukti(laporan, akar) {
-  if (!laporan?.hashPohon) return "bukti tidak lengkap";
-  return laporan.hashPohon === hashPohon(akar) ? "sah" : "bukti usang";
+const GATE = fileURLToPath(new URL("../", import.meta.url));
+
+/** Skrip, ambang, pengecualian (groups.mjs), triase dan versi alat gate: seluruh folder ci/. */
+export const hashGate = (dir = GATE) => hashPohon(dir);
+
+/** Satu akar, atau beberapa (duplikasi memindai lebih dari satu pohon). */
+export function hashSumberBukti(akar) {
+  const daftar = [akar].flat();
+  return daftar.length === 1 ? hashPohon(daftar[0]) : createHash("sha256").update(daftar.map(hashPohon).join()).digest("hex");
+}
+
+/** Bukti lama sah hanya bila sumber, tes DAN konfigurasi gate identik dengan saat diukur. */
+export function periksaBukti(laporan, akar, gate = hashGate()) {
+  if (!laporan?.hashPohon || !laporan.hashGate) return "bukti tidak lengkap";
+  return laporan.hashPohon === hashSumberBukti(akar) && laporan.hashGate === gate ? "sah" : "bukti usang";
 }

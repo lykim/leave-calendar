@@ -9,7 +9,7 @@ const EXPANSION = 1;
  * ditegakkan gate: penutup modul adalah \`}\` pertama pada indentasi yang sama. Bentuk lain tetap terhitung.
  */
 export function rentangTes(sumber) {
-  const baris = sumber.split(/\r?\n/);
+  const baris = tanpaKomentarDanString(sumber).split(/\r?\n/);
   const hasil = [];
   for (let i = 0; i < baris.length; i++) {
     const atribut = /^(\s*)#\[cfg\(test\)\]\s*$/.exec(baris[i]);
@@ -23,6 +23,29 @@ export function rentangTes(sumber) {
     i = tutup;
   }
   return hasil;
+}
+
+/**
+ * Kosongkan isi komentar (blok boleh bersarang) dan string tanpa mengubah jumlah baris, agar
+ * `#[cfg(test)]` di dalamnya tidak membuang kode produksi dari ukuran.
+ */
+function tanpaKomentarDanString(sumber) {
+  const token = /\/\/[^\n]*|\/\*|b?r(#*)"[\s\S]*?"\1|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[^']+|[^\\'\n])'/g;
+  const kosong = (t) => t.replace(/[^\r\n]/g, " ");
+  let hasil = "";
+  let dari = 0;
+  for (let m; (m = token.exec(sumber)); ) {
+    let akhir = token.lastIndex;
+    if (m[0] === "/*") {
+      const pagar = /\/\*|\*\//g;
+      pagar.lastIndex = akhir;
+      for (let dalam = 1, p; dalam && (p = pagar.exec(sumber)); akhir = pagar.lastIndex) dalam += p[0] === "/*" ? 1 : -1;
+      token.lastIndex = akhir;
+    }
+    hasil += sumber.slice(dari, m.index) + kosong(sumber.slice(m.index, akhir));
+    dari = akhir;
+  }
+  return hasil + sumber.slice(dari);
 }
 
 /** Baris executable milik satu fungsi: Map<baris, tercakup>, hanya dari region fungsi itu. */

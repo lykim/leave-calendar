@@ -1,6 +1,7 @@
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rencana } from "../pipeline.mjs";
+import { rencana, buktiTidakSah } from "../pipeline.mjs";
 
 const nama = (pemicu, ref) => rencana(pemicu, ref).map((l) => l.nama);
 const BERAT = /CRAP|mutation|duplikasi|kalibrasi alat/;
@@ -24,4 +25,9 @@ test("pemicu tak dikenal ditolak", () => assert.throws(() => rencana("schedule",
 test("build, clippy dan tes workspace tidak menyertakan crate fixture; kandidat membangun api per paket", () => {
   const n = nama("push", "refs/tags/kandidat-s0");
   assert.ok(n.indexOf("build produksi api") < n.indexOf("smoke E2E"));
+});
+
+test("identitas bukti menuntut laporan coverage, mutation dan duplikasi", () => {
+  const sah = buktiTidakSah(fileURLToPath(new URL("tidak-ada", import.meta.url)));
+  assert.deepEqual(sah.map((s) => s.split(":")[0]), ["rust", "rust-fixture", "typescript", "rust-mutasi", "typescript-mutasi", "duplikasi"]);
 });

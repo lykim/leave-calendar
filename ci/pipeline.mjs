@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { duplikasi } from "./duplication.mjs";
 import { PRODUKSI } from "./groups.mjs";
 import { periksaBukti } from "./lib/bukti.mjs";
-import { denganDatabase, fiturDb } from "./lib/db.mjs";
+import { composeDb, denganDatabase, fiturDb, URL_SERVER } from "./lib/db.mjs";
 import { jalan, REPO } from "./lib/jalan.mjs";
 import { ringkas, simpan, ukur } from "./measure.mjs";
 import { mutasi, ringkasTriase } from "./mutation.mjs";
@@ -85,7 +85,7 @@ const tesDatabase = {
   jalankan: () => {
     if (!existsSync(join(repo, COMPOSE_DB))) return "bukti tidak lengkap";
     const dir = join(repo, "backend", "calibration");
-    const compose = ["compose", "-p", "calendar-gate", "-f", join(repo, COMPOSE_DB)];
+    process.env.CALIBRATION_DB_URL = URL_SERVER;
     const log = [];
     let ok = true;
     const catat = (cmd, args) => {
@@ -95,13 +95,13 @@ const tesDatabase = {
       return r.status === 0;
     };
     try {
-      if (catat("docker", [...compose, "up", "-d", "--wait"])) {
+      if (catat("docker", [...composeDb, "up", "-d", "--wait"])) {
         catat("cargo", ["test", "--locked", "--", "--nocapture"]);
         catat("cargo", ["fmt", "--check"]);
         catat("cargo", ["clippy", "--all-targets", "--locked", "--", "-D", "warnings"]);
       }
     } finally {
-      catat("docker", [...compose, "down"]);
+      catat("docker", [...composeDb, "down"]);
       writeFileSync(join(repo, "reports", "db-kalibrasi.log"), log.join("\n"));
     }
     return ok ? "lulus" : "gagal";
@@ -112,7 +112,7 @@ const tesIntegrasiDb = {
   nama: "tes integrasi database (feature db-tests)",
   jalankan: () => {
     const fitur = fiturDb(join(repo, "backend"));
-    if (!fitur.length) return "belum didukung (feature db-tests belum ada)";
+    if (!fitur.length) return "bukti tidak lengkap (feature db-tests tidak ada)";
     return denganDatabase(() => {
       const paket = fitur.flatMap((f) => ["-p", f.split("/")[0]]);
       const r = jalan("cargo", ["test", "--locked", ...paket, "--features", fitur.join(",")], { cwd: join(repo, "backend"), bolehGagal: true });
@@ -126,7 +126,7 @@ const tesIntegrasiDb = {
 const profilSmoke = {
   nama: "profil coverage smoke (instrumentasi)",
   jalankan: () => {
-    if (!existsSync(join(repo, "e2e", "package.json"))) return "belum didukung (S0-07)";
+    if (!existsSync(join(repo, "e2e", "package.json"))) return "bukti tidak lengkap (e2e tidak ada)";
     const r = jalan("node", ["ci/coverage-smoke.mjs"], { cwd: repo, bolehGagal: true });
     process.stdout.write(r.stdout ?? "");
     return r.status === 0 ? "lulus" : r.status === 2 ? "prasyarat tidak terpenuhi" : "gagal";
@@ -138,7 +138,7 @@ const smokeE2e = {
   nama: "smoke E2E",
   jalankan: () => {
     const dir = join(repo, "e2e");
-    if (!existsSync(join(dir, "package.json"))) return "belum didukung (S0-07)";
+    if (!existsSync(join(dir, "package.json"))) return "bukti tidak lengkap (e2e tidak ada)";
     process.env.CALENDAR_SMOKE_OUT = join(repo, "reports", "smoke");
     for (const args of [["ci"], ["run", "smoke"]]) {
       const r = jalan("npm", args, { cwd: dir, bolehGagal: true });
@@ -169,7 +169,7 @@ function kandidat() {
     {
       nama: "duplikasi",
       jalankan: () => {
-        const l = duplikasi(["backend", "frontend/src"]);
+        const l = duplikasi(DIPINDAI_DUPLIKASI);
         writeFileSync(join(repo, "reports", "duplikasi.json"), `${JSON.stringify(l, null, 2)}\n`);
         l.temuan.forEach((t) => console.log(`  ${t.a} <-> ${t.b}`));
         return l.status;
@@ -180,17 +180,30 @@ function kandidat() {
       // 05-J: laporan hanya sah bila sumber dan tes tidak berubah sejak diukur.
       nama: "identitas bukti",
       jalankan: () => {
-        const basi = PRODUKSI.filter((g) => {
-          const f = join(repo, "reports", `${g.nama}.json`);
-          return !existsSync(f) || periksaBukti(JSON.parse(readFileSync(f, "utf8")), join(repo, g.akar)) !== "sah";
-        });
-        basi.forEach((g) => console.log(`  bukti tidak sah: ${g.nama}`));
+        const basi = buktiTidakSah();
+        basi.forEach((b) => console.log(`  ${b}`));
         return basi.length ? "gagal" : "lulus";
       },
     },
     perintah("build produksi api", "backend", "cargo", "build", "-p", "launcher-api", "--locked"),
     smokeE2e,
   ];
+}
+
+export const DIPINDAI_DUPLIKASI = ["backend", "frontend/src"];
+
+/** Laporan yang wajib sah: coverage, mutation dan duplikasi. Mengembalikan nama yang tidak sah. */
+export function buktiTidakSah(dir = join(repo, "reports")) {
+  const wajib = [
+    ...PRODUKSI.map((g) => [g.nama, join(repo, g.akar)]),
+    ...PRODUKSI.filter((g) => g.mutasi !== false).map((g) => [`${g.nama}-mutasi`, join(repo, g.akar)]),
+    ["duplikasi", DIPINDAI_DUPLIKASI.map((d) => join(repo, d))],
+  ];
+  return wajib.flatMap(([nama, akar]) => {
+    const f = join(dir, `${nama}.json`);
+    const status = existsSync(f) ? periksaBukti(JSON.parse(readFileSync(f, "utf8")), akar) : "bukti tidak lengkap";
+    return status === "sah" ? [] : [`${nama}: ${status}`];
+  });
 }
 
 export function rencana(pemicu, ref) {
@@ -223,5 +236,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log("\n=== ringkasan");
   hasil.forEach((h) => console.log(`${h.status.padEnd(24)} ${String(h.detik).padStart(7)} s  ${h.nama}`));
   writeFileSync(join(repo, "reports", `ringkasan-${jenisPemicu(pemicu, ref)}.json`), `${JSON.stringify({ pemicu, ref, hasil }, null, 2)}\n`);
-  process.exit(hasil.every((h) => h.status === "lulus" || h.status.startsWith("belum didukung")) ? 0 : 1);
+  process.exit(hasil.every((h) => h.status === "lulus") ? 0 : 1);
 }

@@ -4,14 +4,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { hashPohon, periksaBukti } from "../lib/bukti.mjs";
+import { hashGate, hashPohon, periksaBukti } from "../lib/bukti.mjs";
 import { crap, gateCoverage, gateCrap, nilaiKelompok } from "../lib/gate.mjs";
 import { fungsiLlvm, padukan as padukanRust, rentangTes, gabungLlvm } from "../lib/rust.mjs";
 import { padukan as padukanTs, ukurBerkas } from "../lib/ts.mjs";
 import { bacaProfil } from "../lib/profil.mjs";
 import { statusMutasi } from "../mutation.mjs";
 import { nilaiTriase } from "../lib/triase.mjs";
-import { LABEL_REVIEWER, periksaDiff } from "../lint-diff.mjs";
+import { ambilDiff, LABEL_REVIEWER, periksaDiff } from "../lint-diff.mjs";
+import { ABAIKAN_DUPLIKASI, MIN_TOKEN } from "../duplication.mjs";
+import { PRODUKSI } from "../groups.mjs";
+import { BATAS_COVERAGE, BATAS_CRAP, CC_BATAS_ATAS, PERSEN_BATAS_ATAS } from "../lib/gate.mjs";
+import { jalan } from "../lib/jalan.mjs";
 
 test("05-D 95/100 lulus", () => assert.equal(gateCoverage(95, 100).status, "lulus"));
 test("05-E 94/100 gagal", () => assert.equal(gateCoverage(94, 100).status, "gagal"));
@@ -56,7 +60,9 @@ test("05-J asersi dihapus membuat bukti lama usang", () => {
   try {
     cpSync(join(sumber, "src"), join(dir, "src"), { recursive: true });
     cpSync(join(sumber, "test"), join(dir, "test"), { recursive: true });
-    const laporan = { hashPohon: hashPohon(dir) };
+    const laporan = { hashPohon: hashPohon(dir), hashGate: hashGate() };
+    assert.equal(periksaBukti(laporan, dir, "konfigurasi-lain"), "bukti usang");
+    assert.equal(periksaBukti({ hashPohon: laporan.hashPohon }, dir), "bukti tidak lengkap");
     assert.equal(periksaBukti(laporan, dir), "sah");
     const tes = join(dir, "test", "penuh.test.ts");
     writeFileSync(tes, readFileSync(tes, "utf8").replace(/^ *expect\(.*\n/m, ""));
@@ -67,7 +73,7 @@ test("05-J asersi dihapus membuat bukti lama usang", () => {
   }
 });
 
-for (const nama of ["ignore", "skip", "xit", "only", "pragma-rust", "pragma-ts", "snapshot", "triase"]) {
+for (const nama of ["ignore", "skip", "xit", "only", "pragma-rust", "pragma-ts", "snapshot", "triase", "fixme", "skip-konteks", "skip-baris-baru", "cfg-mati"]) {
   test(`05-K diff ${nama} gagal tanpa label, lulus dengan label`, () => {
     const diff = readFileSync(new URL(`diffs/${nama}.diff`, import.meta.url), "utf8");
     assert.equal(periksaDiff(diff).lulus, false);
@@ -202,4 +208,54 @@ test("triase cacat gagal; semua mutant tak valid bukan lulus", () => {
   }
   assert.equal(statusMutasi(nilaiTriase("g", [mut(1, "tak-valid")], [])), "bukti tidak lengkap");
   assert.equal(statusMutasi(nilaiTriase("g", [], [])), "tanpa baris produksi");
+});
+
+test("05-K .gitattributes `-diff` tidak menyembunyikan .skip", () => {
+  const dir = mkdtempSync(join(tmpdir(), "atribut-"));
+  const git = (...a) => jalan("git", ["-c", "user.name=uji", "-c", "user.email=uji@uji", ...a], { cwd: dir, diam: true });
+  try {
+    git("init", "-q", "-b", "main");
+    writeFileSync(join(dir, "a.test.ts"), "it('a', f);\n");
+    git("add", "-A");
+    git("commit", "-qm", "awal");
+    git("checkout", "-qb", "ubah");
+    writeFileSync(join(dir, ".gitattributes"), "*.test.ts -diff\n");
+    writeFileSync(join(dir, "a.test.ts"), `it.${"skip"}('a', f);\n`);
+    git("add", "-A");
+    git("commit", "-qm", "ubah");
+    assert.deepEqual(periksaDiff(ambilDiff("main", dir)).temuan.map((t) => t.jenis), ["skip"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// Konfigurasi gate dipatok: melonggarkannya harus mengubah tes ini juga, sehingga terlihat di diff.
+test("pengecualian kelompok produksi tidak bertambah diam-diam", () => {
+  assert.deepEqual(
+    PRODUKSI.map((g) => [g.nama, g.akar, g.sumber.source, g.kecuali?.source, g.tanpaPaket, g.mutasi]),
+    [
+      ["rust", "backend", String.raw`^(adapters|core|launchers)\/.*\/src\/.*\.rs$`, String.raw`\/tests(\.rs$|\/)|^adapters\/persistence\/src\/fixture\.rs$|^launchers\/api-test\/`, ["launcher-api-test"], undefined],
+      ["rust-fixture", "backend", String.raw`^(adapters\/persistence\/src\/fixture\.rs|launchers\/api-test\/src\/.*\.rs)$`, undefined, undefined, false],
+      ["typescript", "frontend", String.raw`^src\/.*\.tsx?$`, String.raw`(\.d\.ts|\.test\.tsx?)$`, undefined, undefined],
+    ],
+  );
+});
+
+test("ambang gate dan duplikasi tidak dilonggarkan", () => {
+  assert.deepEqual([BATAS_CRAP, BATAS_COVERAGE, CC_BATAS_ATAS, PERSEN_BATAS_ATAS, MIN_TOKEN], [10n, 95, 2, 10, 50]);
+  assert.equal(ABAIKAN_DUPLIKASI, "**/node_modules/**,**/target/**,**/*.d.ts,**/*.test.*,**/tests/**");
+});
+
+test("coverage rendah tidak bisa berstatus lulus walau CRAP lulus", () => {
+  const berkas = new Map([["a.rs", new Map([[1, true], [2, false]])]]);
+  const l = nilaiKelompok({ fungsi: [{ file: "a.rs", nama: "f", awal: 1, cc: 1, baris: berkas.get("a.rs") }], berkas }, ["a.rs"]);
+  assert.deepEqual([l.coverage.status, l.crap.status, l.status], ["gagal", "lulus", "tidak lulus"]);
+});
+
+test("#[cfg(test)] di komentar atau string tidak membuang fungsi produksi", () => {
+  for (const [buka, tutup] of [["/*", "*/"], ["/* /* */", "*/"], ['const S: &str = r#"', '"#;'], ['const S: &str = "', '";']]) {
+    const sumber = [buka, "#[cfg(test)]", "mod x {", tutup, "fn produksi() {}", "}"].join("\n");
+    assert.deepEqual(rentangTes(sumber), [], buka);
+  }
+  assert.deepEqual(rentangTes('// "\n#[cfg(test)]\nmod tests {\n    const C: char = \'"\';\n}'), [[2, 5]]);
 });
