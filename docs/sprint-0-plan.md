@@ -1,6 +1,8 @@
 # Sprint 0 · Rencana teknis
 
-**Draf T1 untuk review silang · 22 Desember 2026 · Sprint belum dibuka**
+**Rencana teknis T1 · Sprint 0 dibuka oleh PO pada 22 Desember 2026**
+
+Keputusan PO saat pembukaan: penyedia Git dan CI adalah GitHub (repositori di akun PO, GitHub Actions sebagai runner). Pengembangan berjalan lokal dahulu; VPS dan deploy Compose+Caddy (ADR-010) ditunda ke sprint berikutnya. Kartu yang menyentuh hosting hanya memverifikasi pada image Docker lokal yang sama dengan rencana hosting.
 
 Dokumen ini milik T1 dan melengkapi [docs/sprint-0.md](sprint-0.md) milik T2. Sprint 0 memuat PBI dan acceptance criteria di sana. Di sini: dependensi, urutan eksekusi, pendekatan teknis per kartu, pilihan alat yang harus divalidasi, lingkungan, protokol checkpoint dan risiko. Acuan tetap [ADR-001](adr-001.md) sampai [ADR-011](adr-011.md), [audit lintas konteks](audit-lintas-konteks.md), [audit arsitektur](audit-arsitektur.md) dan [agent-collaboration revisi 4](agent-collaboration.md).
 
@@ -93,7 +95,8 @@ S0-01 berjalan di gelombang 1 karena hasilnya menentukan apakah gelombang 2 mema
 
 ## Lingkungan dan CI
 
-- Satu runner CI di luar VPS (ADR-010-B). Penyedia Git dan CI belum dipilih; rencana ini netral dan memakai dua workflow bernama `pr` dan `candidate`.
+- Penyedia Git dan CI: GitHub, keputusan PO 22 Desember 2026. Dua workflow GitHub Actions `.github/workflows/pr.yml` dan `candidate.yml`; skrip pemeriksaan tetap agnostik dan dipanggil dari workflow tipis. Runner berada di luar VPS sesuai ADR-010-B.
+- Lokal dahulu: tidak ada VPS, domain, atau deploy pada Sprint 0. Database memakai Docker PostgreSQL 16 lokal, HTTPS lokal memakai Caddy `tls internal` atau mkcert. Remote GitHub dibuat saat S0-05 dimulai, paling lambat sebelum workflow pertama; sampai saat itu `main` lokal adalah acuan.
 - Toolchain dipin: Rust stable terbaru saat Sprint 0 dibuka, Node LTS, Java untuk build Android, PostgreSQL 16 Alpine, versi dicatat di `rust-toolchain.toml`, `.nvmrc` dan dokumen hasil.
 - Tanggal perusahaan sintetis 2027-03-10 dan jam uji terkendali lewat port `Clock` di core; tidak ada `Utc::now()` di domain.
 
@@ -112,7 +115,8 @@ S0-01 berjalan di gelombang 1 karena hasilnya menentukan apakah gelombang 2 mema
 | `btree_gist` tidak tersedia di hosting target | ADR-003-A memicu tinjauan ulang | Verifikasi di S0-04 pada image yang sama dengan rencana hosting |
 | Sesi Herdr memerlukan prompt izin manusia | Pelaksana paralel terhambat | 01-C mencatat kebutuhan `--allowedTools` minimal untuk tugas baca; keputusan PO sebelum Sprint 1 |
 | Build Android menambah waktu CI dan RAM | Gate PR melambat | Build Android hanya pada perubahan `frontend/android` atau shared, sesuai ADR-009 |
-| Penyedia Git dan CI belum dipilih | Workflow tidak bisa dibuat | Keputusan PO sebelum S0-05 dimulai; semua skrip dibuat agnostik dan dipanggil dari workflow tipis |
+| ~~Penyedia Git dan CI belum dipilih~~ Selesai: GitHub (PO, 22 Des 2026) | — | Workflow dibuat di S0-05 sebagai GitHub Actions |
+| VPS ditunda, hosting target belum ada | Verifikasi `btree_gist` dan backup fisik (ADR-003, ADR-010) tidak bisa diuji di hosting nyata | Uji pada image `postgres:16-alpine` lokal; ulangi verifikasi singkat saat VPS tersedia |
 
 ## Catatan review T1 atas AC T2 (sprint-0.md)
 
