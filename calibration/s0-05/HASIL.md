@@ -116,7 +116,7 @@ Rekomendasi:
 | Mutant dan penanda basi | Alat bantu membaca hasil; penanda basi berbasis waktu ubah, bukan isi. |
 | Check arah dependensi | Tidak dikalibrasi di kartu ini; gate tetap memakai `arch-check`. Berguna sebagai alat bantu lokal. |
 
-Lunox tidak dipasang di CI.
+Lunox tidak dipasang di CI. Ulang: `node calibration/s0-05/lunox/jalankan.mjs`; keluaran mentah di `calibration/s0-05/lunox/keluaran/`.
 
 ## Tes database S0-04 di gate
 
@@ -130,6 +130,15 @@ Antarmuka S0-07 sudah ada (`e2e/`), jadi langkah ini aktif. Smoke lokal pada `30
 
 Penyatuan feature Cargo: `build`, `clippy` dan `test` memakai `--workspace --exclude launcher-api-test`, lalu crate itu dijalankan sendiri. Kandidat membangun artefak produksi dengan `cargo build -p launcher-api --locked`. Pengukuran coverage dan mutation masih `--workspace` (bukan artefak produksi). `launchers/api-test/src` dan `adapters/persistence/src/fixture.rs` terhitung sebagai kelompok Rust produksi kecuali reviewer menetapkannya sebagai kode fixture; kartu ini tidak menambah pengecualian.
 
+## Triase mutant dan identitas bukti
+
+- `ci/triase-mutasi.json` (format di `ci/lib/triase.mjs`): identitas = berkas, rentang awal-akhir, mutator, pengganti, `sha256Sumber`. `setara` hanya untuk survivor; `timeout-loop` hanya bila Stryker mencatat `Hit limit reached`. Entri tak cocok = peringatan tanpa kredit. Survivor tanpa entri, timeout biasa, error, entri ganda atau ambigu menahan gate. Laporan memisahkan terbunuh, setara, timeout-loop dan terbuka. Verdict hanya dari run penuh di CI.
+- Mengubah berkas triase gagal di lint diff tanpa label `reviewer-disetujui`.
+- Identitas bukti: laporan coverage, mutation dan duplikasi diikat ke hash sumber **dan** hash folder `ci/`.
+- Ambang, pengecualian kelompok dan daftar abaikan duplikasi dipatok di `ci/test/gate.test.mjs`.
+- Tidak ada status "belum didukung" yang lulus: `e2e/` atau feature `db-tests` yang tidak ada = "bukti tidak lengkap". Di branch ini feature `db-tests` belum ada sampai fix-007 di-merge.
+- Port database: `CALIBRATION_DB_PORT` (bawaan 55433).
+
 ## Coverage lintas proses dan tes database
 
 - `ci/coverage-smoke.mjs` menjalankan smoke sekali lagi dengan biner terinstrumentasi (`ci/coverage/`), terpisah dari smoke penerimaan. Profil ditulis selagi proses jalan (`%c`): API tidak menangani SIGTERM, dan tanpa mode ini profilnya kosong (diuji di container).
@@ -141,17 +150,19 @@ Penyatuan feature Cargo: `build`, `clippy` dan `test` memakai `--workspace --exc
 
 Eksekusi lokal `pipeline.mjs`. Ambang tidak diturunkan dan tidak ada pengecualian ditambahkan untuk meloloskan kode.
 
-| Pemeriksaan | Awal (`main` 9febd1a + S0-05) | Terkini (`main` 2216308 sudah di-merge) |
+Angka terkini = run `candidate.yml` uji2 (`7596f95`). QA-05 atas `6a8a773`: 05-A..05-L lulus.
+
+| Pemeriksaan | Awal (`main` 9febd1a + S0-05) | Terkini (run uji2) |
 |---|---|---|
-| Rust coverage | **gagal 0/6** (fn main kedua launcher) | lulus 6/6 setelah uji proses `launchers/*/tests/proses.rs` |
-| Rust CRAP | lulus | lulus |
-| Rust mutation | 2 lolos (`replace main with ()`) | 2/2 tertangkap |
+| Rust coverage | **gagal 0/6** (fn main kedua launcher) | **gagal** 119/291 (kode S0-07) |
+| Rust CRAP | lulus | **gagal**, maksimum 90 |
+| Rust mutation | 2 lolos | **terbuka**: 45/71 tertangkap, 18 lolos |
 | TS coverage | lulus 138/142 | lulus 150/153 |
-| TS CRAP | **gagal**: `DateGrid.tsx:87` CC 13, CRAP 13 | lulus setelah refactor S0-06 (`3c94e96`) |
-| TS mutation | terbuka | **terbuka**: 363/502 tertangkap, 84 lolos, 54 timeout, 1 gagal kompilasi. Belum ditriase |
-| Duplikasi | terbuka | **terbuka**: `backend/calibration/src/app_local.rs:3-12` ↔ `flow.rs:4-13` (kode kalibrasi S0-04, bukan produksi). Belum ditriase |
-| Tes database S0-04 | lulus (17 tes) | lulus |
-| Smoke E2E | belum didukung (S0-07) | belum didukung (S0-07) |
+| TS CRAP | **gagal** (`DateGrid.tsx:87`) | lulus |
+| TS mutation | terbuka | **terbuka**: 395/502 tertangkap, 99 lolos, 7 timeout |
+| Duplikasi | terbuka | **terbuka**: 1 (kalibrasi S0-04) |
+| Tes database S0-04 | lulus | lulus |
+| Smoke E2E | belum didukung | lulus |
 
 Kedua temuan yang diminta dicatat T1 (`DateGrid.tsx:87` dan launcher 0/6) sudah tertangani. Uji proses launcher hanya untuk stub; setelah API hidup (S0-07) harus diganti dengan uji start/stop tertib. cargo-llvm-cov menggabungkan profil biner anak sendiri (`LLVM_PROFILE_FILE` per proses); laporan menyebut `revisi` git, `pohonKotor` dan `hashPohon`.
 
