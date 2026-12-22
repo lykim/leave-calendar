@@ -36,7 +36,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | Duplikasi · fix-ts | `94b848e` → `bbe3c6a` |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Menunggu pemeriksaan sprint | QA-fix2 layak. Menunggu hasil kandidat uji 4. P4 sebagian, P5 menunggu PO. | `a125fe1` → `6c2005d` |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Menunggu pemeriksaan sprint | P4 sebagian. P5 disetujui PO. Menunggu hasil kandidat uji 5. | `e8c5d3c` → `147dc72` |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | Triase 18 entri menunggu bukti CI dan review revisi akhir. | `94b848e` → `bbe3c6a` |
 | S0-07 | Demo E2E terintegrasi | Menunggu pemeriksaan sprint | Tes Rust · fix-007 | `06793ed` → `e8fd654` |
 
@@ -263,7 +263,7 @@ T1 memulai dua sesi Sonnet 5.6 secara paralel dari `15c7a56`. Revisi integrasi p
 |---|---|---|
 | P1–P3 | Celah lint diff, penanda `pohonKotor` dan identitas bukti | Ditutup QA-05 pada `43092d2`. |
 | P4 | Tes gate untuk mendeteksi pelonggaran konfigurasi | Sebagian. Tes belum mendeteksi pemaksaan status di `measure.mjs` atau `pipeline.mjs`. Periksa perubahan keduanya saat review. |
-| P5 | Metode batas atas CRAP closure Rust untuk 05-L dan ADR-009-E | Menunggu konfirmasi PO untuk patch ADR-009-E/F dan 05-L. |
+| P5 | Metode batas atas CRAP closure Rust untuk 05-L dan ADR-009-E | Ditutup. Pada 23 Desember 2026, PO menyetujui metode ADR-009-E dan teks AC 05-L. |
 | P6 | Simpan keluaran Lunox dalam Git | Ditutup QA-05. Keluaran mentah di `calibration/s0-05/lunox/keluaran/` dan skrip pengulangan tersedia pada `43092d2`. |
 
 **Uji ulang terbatas · Lulus 05-A–L.** t18 memeriksa perubahan dari `6a8a773` ke `43092d2` di `../calendar-wt-qa05`. Revisi ini juga mencakup profil proses anak, tes database dan pembaca berkas triase mutasi untuk ADR-009-F.
@@ -272,7 +272,9 @@ T1 memulai dua sesi Sonnet 5.6 secara paralel dari `15c7a56`. Revisi integrasi p
 
 **S0-05 · QA-fix2 dan kandidat uji 4.** QA-fix2 menyatakan revisi `a125fe1` pada `s0/S0-05-fix` layak. Perbaikan memindahkan berkas Compose dan Dockerfile ke `ci/instrumentasi`, menambah tes untuk mendeteksi berkas CI yang diabaikan Git dan memeriksa bahwa berkas instrumentasi masuk dalam perhitungan `hashGate`. Kedua launcher API kini memakai dependensi bersama dari `workspace.dependencies`.
 
-T1 menggabungkan perbaikan melalui merge `--no-ff` pada `6c2005d`, memperbarui `origin/main` dan mendorong tag `kandidat-s0-uji4` pada revisi yang sama. T1 menghentikan sesi gate-005 dan qa-fix2 setelah tugas selesai. Hasil dan artefak run 4 masih ditunggu.
+T1 menggabungkan perbaikan melalui merge `--no-ff` pada `6c2005d`, memperbarui `origin/main` dan mendorong tag `kandidat-s0-uji4` pada revisi yang sama. T1 menghentikan sesi gate-005 dan qa-fix2 setelah tugas selesai. Menurut T1, [run 4](https://github.com/lykim/leave-calendar/actions/runs/51170437575) gagal hanya pada pengumpulan profil smoke karena Bake menolak lokasi Dockerfile. Sebanyak 30 langkah lain lulus, termasuk smoke E2E 39/39.
+
+**Kandidat uji 5.** T2 meninjau pemindahan Dockerfile instrumentasi ke `e2e/` dan cakupan `hashGate` pada `be9bc87`. T1 menambahkan `--no-index` pada `e8c5d3c`. Setelah [pr.yml lulus](https://github.com/lykim/leave-calendar/actions/runs/51175412823), T1 mengintegrasikan perbaikan pada `147dc72` dan mendorong tag `kandidat-s0-uji5`. Hasil CI dan bukti profil kedua biner pada SHA tersebut masih ditunggu.
 
 **Perubahan triase setelah `e81246e`.** Revisi `94b848e` menambah satu entri `timeout-loop` untuk `addDays` dan memperbaiki alasan mutasi `push`. Daftar terintegrasi memuat 9 usulan setara dan 9 usulan `timeout-loop`. Cocokkan setiap entri dengan artefak kandidat dan catat review independen atas revisi akhir. Jumlah entri bukan hasil run penuh.
 
@@ -453,7 +455,20 @@ Feature: Memisahkan pemeriksaan rutin dari pengukuran akhir sprint
 
 Ukur per kelompok Rust, TypeScript/TSX dan native tulisan tim bila ada. Jika belum ada kode native, catat inventaris kosong dan uji kalibrasi terpisah. Catat versi alat, konfigurasi, biaya waktu, pengecualian, hasil mentah dan cara mengulang. Bandingkan Lunox dengan hitungan manual, termasuk kasus skor di atas 10 namun di bawah 30 dan laporan usang. Putuskan bagian mana yang dapat digunakan dan jalur pelengkap. Exit code Lunox saja tidak cukup. Pisahkan hasil kalibrasi dari hasil kode produksi. Sesudah memperkuat tes, buktikan mutant kontrol tertangkap.
 
-Untuk 05-K, jalankan diff terpisah bagi setiap penambahan `#[ignore]`, `.skip`, `xit`, `it.only`, pragma pengecualian coverage dan pembaruan snapshot tanpa label reviewer. Untuk 05-L, perhitungan CRAP memerlukan coverage baris per fungsi, termasuk fungsi tak dipanggil. Jangan menggantinya dengan rata-rata berkas.
+Untuk 05-K, jalankan diff terpisah bagi setiap penambahan `#[ignore]`, `.skip`, `xit`, `it.only`, pragma pengecualian coverage dan pembaruan snapshot tanpa label reviewer.
+
+**05-L · Kelengkapan bukti CRAP.** Tahan gate jika laporan hanya menyediakan coverage per berkas, pemetaan sumber gagal atau inventaris fungsi tidak lengkap. Jangan mengganti coverage fungsi dengan rata-rata berkas. Fungsi yang tidak dipanggil tetap masuk inventaris. Bedakan coverage nol terukur dari data yang tidak tersedia.
+
+Untuk closure Rust tanpa coverage tersendiri, uji metode batas atas [ADR-009-E](adr-009.md). Kecuali disebut lain, gunakan satu closure dengan identitas unik di antara sepuluh fungsi produksi Rust, berkas induk terukur, fixture instrumentasi yang sah dan semua pemeriksaan lain lulus. Jalankan setiap variasi secara terpisah.
+
+| Variasi 05-L | Hasil yang diharapkan |
+|---|---|
+| CC 1 lalu CC 2, proporsi 1/10 | Ambang terbukti dengan batas atas 2 lalu 6. Coverage fungsi dan skor aktual tetap `null`. |
+| CC 2, proporsi 1/9 | Gate tertahan karena proporsi melebihi 10%. |
+| CC 3 atau CC tidak terukur | Gate tertahan karena ambang tidak terbukti. |
+| Identitas ambigu, berkas induk tidak terukur atau fixture gagal mereproduksi keterbatasan | Gate tertahan untuk tiap variasi. |
+| CC 2, coverage fungsi terukur 0% | Skor aktual 6. Fungsi tidak memakai metode batas atas. |
+| CC 2, proporsi 1/10, coverage kelompok Rust 94% | Ambang CRAP terbukti. Gate coverage gagal. |
 
 ### S0-06 · Fondasi visual kalender pribadi
 
