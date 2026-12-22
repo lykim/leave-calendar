@@ -28,7 +28,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 |---|---|---|---|---|
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | t7 menunggu izin PO. 01-D menunggu restart T1. | — |
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Dikerjakan | — | — |
-| S0-03 | Satu kontrak untuk pengembangan paralel | Perbaikan QA | S0-03-F01 · Lint privasi | `7baac47` → — |
+| S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
 | S0-06 | Fondasi visual kalender pribadi | Backlog | — | — |
@@ -38,7 +38,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 |---|---|---|---|---|
 | S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 | QA-02 | Log build dan uji arsitektur · Belum diuji |
-| S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 mengonfirmasi 03-A–D dan 20/20 tes lulus. S0-03-F01 terbuka sampai uji ulang. |
+| S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
 | S0-06 | — | — | — | Tampilan, navigasi dan aksesibilitas · Belum diuji |
@@ -67,13 +67,15 @@ Untuk menampilkan permintaan izin, T1 harus meluncurkan pelaksana Herdr dengan `
 
 **01-D · Belum diuji.** Saat PO memulai ulang T1 untuk pembaruan versi, verifikasi bahwa T1 dapat memulihkan hasil LAB-001 dari kartu ini tanpa mengulang tugas.
 
-### Checkpoint S0-03 · Perbaikan QA
+### Checkpoint S0-03 · Implementasi dan QA selesai
 
 Pelaksana t6 menyelesaikan lima commit pada `s0/S0-03` dari `8c078ca` hingga `7baac47`. Laporan dapat dibaca dengan `git show 7baac47:calibration/s0-03/HASIL.md`. QA-03 (Sonnet 5.6, t8, `qa-03`, mode izin default) memulai verifikasi independen di `../calendar-wt-qa03` dengan HEAD terlepas pada `7baac47`.
 
 **Hasil QA-03 pada `7baac47`.** Setelah `npm ci`, t8 menjalankan ulang 20 tes secara independen. Semua lulus tanpa `skip`, `only` atau snapshot. Kasus 03-A hingga 03-D lulus. Uji pembanding mengonfirmasi bahwa skema menyebabkan penolakan pada 03-C dan 03-D.
 
-**S0-03-F01 · Perlu perbaikan.** Lint privasi melewatkan item bertanggal tanpa `scheduleId` serta nilai pada `code`, `default` dan `enum`. T1 mengembalikan temuan kepada mock-003 (t6). Tambahkan tes regresi untuk setiap jalur yang lolos. QA-03 (t8) akan membandingkan revisi perbaikan dengan `7baac47`, menguji ulang temuan dan memeriksa dampaknya pada contoh yang sah.
+**S0-03-F01 · Ditutup setelah uji ulang.** Lint privasi melewatkan item bertanggal tanpa `scheduleId` serta nilai pada `code`, `default` dan `enum`. Setelah perbaikan t6, QA-03 (t8) melaporkan 25/25 tes lulus pada `a0302f9` dan ketiga fixture negatif baru ditolak.
+
+**Integrasi.** T1 menggabungkan `a0302f9` ke `main` melalui merge `--no-ff` pada `347e53c`. T2 memverifikasi bahwa `contracts/openapi.json` identik pada kedua induk dan hasil merge. T1 menghentikan sesi t6 dan t8 karena pekerjaan implementasi dan QA selesai. Sesuai [ADR-011](adr-011.md), kartu tetap terbuka untuk pemeriksaan kandidat akhir, demo E2E dan keputusan Sprint Review.
 
 | Temuan pelaksana | Tindak lanjut |
 |---|---|
