@@ -279,6 +279,6 @@ test("berkas instrumentasi ada dan ikut hashGate", () => {
   assert.notEqual(hashGate(), hashGate(ci, []), "Dockerfile instrumentasi harus mengubah hashGate");
   // Berkas gate di luar ci/ juga tidak boleh diabaikan git.
   const akar = fileURLToPath(new URL("../../", import.meta.url));
-  const r = jalan("git", ["check-ignore", "-q", ...BERKAS_GATE_LUAR], { cwd: akar, diam: true, bolehGagal: true });
+  const r = jalan("git", ["check-ignore", "-q", "--no-index", ...BERKAS_GATE_LUAR], { cwd: akar, diam: true, bolehGagal: true });
   assert.equal(r.status, 1, "berkas gate luar diabaikan git");
 });
