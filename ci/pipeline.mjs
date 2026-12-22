@@ -131,7 +131,7 @@ function kandidat() {
       jalankan: () => {
         const l = mutasi(g);
         simpan(l);
-        console.log(`  ${l.tertangkap}/${l.total} tertangkap, ${l.lolos.length} lolos`);
+        console.log(`  ${l.tertangkap}/${l.total} tertangkap, ${l.lolos.length} lolos, ${l.timeout} timeout, ${l.gagalKompilasi} gagal kompilasi/runtime`);
         l.lolos.forEach((m) => console.log(`  lolos: ${m}`));
         return l.status === "tanpa baris produksi" ? "lulus" : l.status;
       },
