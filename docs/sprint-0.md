@@ -31,7 +31,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
-| S0-06 | Fondasi visual kalender pribadi | Verifikasi · Dalam QA | WebView menunggu platform Android S0-02. TalkBack dan perangkat fisik belum diuji. | QA berlangsung pada `00877d9` → — |
+| S0-06 | Fondasi visual kalender pribadi | Perbaikan QA | S0-06-F01–F03 terbuka. Penutupan tertahan hingga ada bukti Android dan TalkBack. | `00877d9` → — |
 | S0-07 | Demo E2E terintegrasi | Backlog | QA pra-Siap | — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
@@ -41,7 +41,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
-| S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 | — | t9 melaporkan 06-A–E lulus di Chrome, Vitest 21/21, build dan depcruise lulus. Keputusan QA belum tersedia. |
+| S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 · t10 | — | QA-06 meluluskan 06-A–E di Chrome dengan mock, Vitest 21/21, build dan depcruise. Tiga temuan perlu diuji ulang. |
 | S0-07 | — | — | — | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
@@ -83,11 +83,19 @@ Pelaksana t6 menyelesaikan lima commit pada `s0/S0-03` dari `8c078ca` hingga `7b
 | `npm audit` melaporkan 7 temuan high dan 2 moderate pada dependensi transitif Prism untuk pengembangan. | Evaluasi temuan dan kebijakan CI pada S0-05. |
 | Mock merespons 401 tanpa kredensial. | S0-06 perlu menyiapkan proxy pengembangan dengan cookie sintetis dan menguji jalur tersebut di browser. |
 
-### Checkpoint S0-06 · Dalam QA
+### Checkpoint S0-06 · Perbaikan QA
 
 PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-006`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-06`, branch `s0/S0-06` dari `997ff20`.
 
-**Serah terima.** Desain dan token tercatat pada `109cdf2`. Pelaksana menggabungkan kerangka Vite S0-02 (`0445e99`) melalui `e6e07dc` dan menyerahkan hasil pada `00877d9`. QA-06 (Sonnet 5.6, `qa-06`, mode izin default) memulai verifikasi di `../calendar-wt-qa06` dengan HEAD terlepas pada `00877d9`. ID terminal, penugasan reviewer dan hasil review desain UI/UX belum tercatat.
+**Serah terima.** Desain dan token tercatat pada `109cdf2`. Pelaksana menggabungkan kerangka Vite S0-02 (`0445e99`) melalui `e6e07dc` dan menyerahkan hasil pada `00877d9`. QA-06 (Sonnet 5.6, t10, `qa-06`, mode izin default) memulai verifikasi di `../calendar-wt-qa06` dengan HEAD terlepas pada `00877d9`. Penugasan reviewer dan hasil review desain UI/UX belum tercatat.
+
+**Hasil QA-06 pada `00877d9`.** Navigasi keyboard, fokus pada alur awal, tampilan selebar 320 piksel, penanda yang dapat dibedakan tanpa warna dan pemeriksaan privasi lulus di Chrome. T1 mengembalikan tiga temuan kepada ui-006 (t9). QA-06 perlu membandingkan revisi perbaikan dengan `00877d9`.
+
+| Temuan | Bukti yang diperlukan saat uji ulang |
+|---|---|
+| S0-06-F01 · Fokus masih mengacu pada tampilan lama setelah muat ulang | Muat ulang kalender dan pastikan fokus mengacu pada elemen yang masih tersedia. Lanjutkan navigasi dengan keyboard. |
+| S0-06-F02 · Kesalahan HTTP di luar autentikasi ditampilkan sebagai “Koneksi terputus” | Bandingkan respons HTTP 500, perangkat offline dan akses ditolak. Bedakan ketiga pesan. “Gagal memuat” diusulkan untuk HTTP 500. |
+| S0-06-F03 · Mutasi lolos dari tes | Catat mutasi yang lolos. Buktikan tes regresi gagal saat mutasi diterapkan dan lulus pada kode yang benar. |
 
 **Bukti pelaksana.** Lihat `git show 00877d9:calibration/s0-06/HASIL.md`. Untuk 06-B, t9 menyisipkan respons kosong di Chrome karena mock statis selalu berisi data. Pemeriksaan aksesibilitas mencakup pohon aksesibilitas. TalkBack dan perangkat fisik belum diuji.
 
