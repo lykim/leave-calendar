@@ -1,0 +1,5 @@
+extends:
+  - recommended
+rules:
+  # Lisensi API belum diputuskan PO dan kontrak tidak boleh diubah di S0-03.
+  info-license: off
