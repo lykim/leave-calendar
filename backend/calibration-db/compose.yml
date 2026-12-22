@@ -1,0 +1,19 @@
+# PostgreSQL sementara untuk kalibrasi S0-04. Data sintetis, tmpfs, hanya loopback.
+# Tanpa sandi (trust): jangan dipakai di luar mesin pengembangan.
+name: calendar-s0-04
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      TZ: UTC
+    ports:
+      - "127.0.0.1:55433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      # Lewat TCP: server sementara saat initdb hanya mendengar di socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
