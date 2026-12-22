@@ -1,0 +1,175 @@
+{
+  "versi": 1,
+  "mutan": [
+    {
+      "kelompok": "typescript",
+      "berkas": "src/calendar/CalendarPage.tsx",
+      "baris": 29,
+      "kolom": 67,
+      "mutator": "OptionalChaining",
+      "mutan": "item.endDate",
+      "status": "setara",
+      "alasan": "isDate(item?.startDate) lebih dulu false untuk item null/undefined, sehingga item di ruas kanan selalu ada"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/CalendarState.tsx",
+      "baris": 38,
+      "kolom": 64,
+      "mutator": "OptionalChaining",
+      "mutan": "button.current.focus",
+      "status": "setara",
+      "alasan": "efek berjalan sesudah ref terpasang; RetryButton selalu merender tombolnya"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/CalendarState.tsx",
+      "baris": 39,
+      "kolom": 6,
+      "mutator": "ArrayDeclaration",
+      "mutan": "[\"Stryker was here\"]",
+      "status": "setara",
+      "alasan": "dependensi efek berupa konstanta yang sama tiap render: efek tetap hanya berjalan saat mount"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/DateGrid.tsx",
+      "baris": 30,
+      "kolom": 6,
+      "mutator": "ArrayDeclaration",
+      "mutan": "[\"Stryker was here\"]",
+      "status": "setara",
+      "alasan": "dependensi efek berupa konstanta yang sama tiap render: efek tetap hanya berjalan saat mount"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/DateGrid.tsx",
+      "baris": 34,
+      "kolom": 5,
+      "mutator": "OptionalChaining",
+      "mutan": "cells.current.get(date).focus",
+      "status": "setara",
+      "alasan": "move hanya menerima tanggal di bulan grid (dijepit keyAction atau diklik), yang selalu ada di peta sel"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/DateGrid.tsx",
+      "baris": 71,
+      "kolom": 25,
+      "mutator": "ConditionalExpression",
+      "mutan": "true",
+      "status": "setara",
+      "alasan": "saat ref dilepas, peta menyimpan null alih-alih menghapus kunci; callback ref berikutnya menimpanya dan pembacaan memakai ?."
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/DateGrid.tsx",
+      "baris": 72,
+      "kolom": 26,
+      "mutator": "CallExpression",
+      "mutan": ";",
+      "status": "setara",
+      "alasan": "entri tidak dihapus: callback ref berikutnya menimpanya, atau peta dibuang bersama grid"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/navigasi.ts",
+      "baris": 38,
+      "kolom": 7,
+      "mutator": "EqualityOperator",
+      "mutan": "date <= first",
+      "status": "setara",
+      "alasan": "saat date == first, mengembalikan first sama dengan mengembalikan date"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/navigasi.ts",
+      "baris": 39,
+      "kolom": 10,
+      "mutator": "EqualityOperator",
+      "mutan": "date >= last",
+      "status": "setara",
+      "alasan": "saat date == last, mengembalikan last sama dengan mengembalikan date"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/tanggal.ts",
+      "baris": 46,
+      "kolom": 48,
+      "mutator": "UpdateOperator",
+      "mutan": "day--",
+      "status": "timeout-loop",
+      "alasan": "day-- menjauhi batas daysInMonth, sehingga loop for di monthWeeks tidak berakhir"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/tanggal.ts",
+      "baris": 47,
+      "kolom": 10,
+      "mutator": "ArithmeticOperator",
+      "mutan": "cells.length * 7",
+      "status": "timeout-loop",
+      "alasan": "panjang cells tidak pernah memenuhi syarat berhenti, sehingga loop while di monthWeeks tidak berakhir"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/tanggal.ts",
+      "baris": 47,
+      "kolom": 28,
+      "mutator": "CallExpression",
+      "mutan": ";",
+      "status": "timeout-loop",
+      "alasan": "panjang cells tidak pernah memenuhi syarat berhenti, sehingga loop while di monthWeeks tidak berakhir"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/tanggal.ts",
+      "baris": 58,
+      "kolom": 24,
+      "mutator": "ConditionalExpression",
+      "mutan": "true",
+      "status": "timeout-loop",
+      "alasan": "scheduleOn menemukan jadwal untuk tanggal sesudah libur terus-menerus, sehingga loop di returnDate tidak berakhir"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/tanggal.ts",
+      "baris": 58,
+      "kolom": 24,
+      "mutator": "LogicalOperator",
+      "mutan": "item.startDate <= date || date <= item.endDate",
+      "status": "timeout-loop",
+      "alasan": "scheduleOn menemukan jadwal untuk tanggal sesudah libur terus-menerus, sehingga loop di returnDate tidak berakhir"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/tanggal.ts",
+      "baris": 58,
+      "kolom": 50,
+      "mutator": "ConditionalExpression",
+      "mutan": "true",
+      "status": "timeout-loop",
+      "alasan": "scheduleOn menemukan jadwal untuk tanggal sesudah libur terus-menerus, sehingga loop di returnDate tidak berakhir"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/tanggal.ts",
+      "baris": 58,
+      "kolom": 50,
+      "mutator": "EqualityOperator",
+      "mutan": "date > item.endDate",
+      "status": "timeout-loop",
+      "alasan": "scheduleOn menemukan jadwal untuk tanggal sesudah libur terus-menerus, sehingga loop di returnDate tidak berakhir"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/tanggal.ts",
+      "baris": 63,
+      "kolom": 80,
+      "mutator": "BlockStatement",
+      "mutan": "{}",
+      "status": "timeout-loop",
+      "alasan": "day tidak pernah maju, sehingga loop di returnDate tidak berakhir"
+    }
+  ]
+}
