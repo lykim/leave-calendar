@@ -1,0 +1,13 @@
+[package]
+name = "launcher-api-test"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+adapters-persistence = { path = "../../adapters/persistence", features = ["test-fixture"] }
+launcher-api = { path = "../api" }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+[lints]
+workspace = true

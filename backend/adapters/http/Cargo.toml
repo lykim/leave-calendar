@@ -5,6 +5,15 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+axum = { version = "0.8", default-features = false, features = ["json", "tokio", "http1"] }
+identity_access = { path = "../../core/identity_access" }
+leave_calendar = { path = "../../core/leave_calendar" }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt"] }
+tower = { version = "0.5", features = ["util"] }
 
 [lints]
 workspace = true
