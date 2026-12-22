@@ -29,7 +29,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
-| S0-04 | Bukti konkurensi dan rollback atomik | Dikerjakan (pra-Siap) | QA-04 sedang meninjau rencana uji. Implementasi menunggu hasil tinjauan. | Rencana uji `ea88a54` → — |
+| S0-04 | Bukti konkurensi dan rollback atomik | Dikerjakan | Desain diterima. Lima revisi wajib QA-04 masih terbuka. | Rencana uji `ea88a54` → — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Kalibrasi lokal berjalan. Eksekusi GitHub Actions menunggu repositori PO. | — |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F03 ditutup. | `ce09513` → `654652c` |
 | S0-07 | Demo E2E terintegrasi | Backlog | QA pra-Siap | — |
@@ -150,13 +150,23 @@ S0-06 sudah terintegrasi. T1 memulai S0-04 dan S0-05 secara paralel dari revisi 
 
 **S0-04 · Tinjauan independen pra-Siap.** t12 (`--permission-mode default`) menyerahkan rencana uji pada `ea88a54`. Baca dengan `git show ea88a54:calibration/s0-04/RENCANA-UJI.md`. QA-04 (Sonnet 5.6, t14, `qa-04`) memulai tinjauan di `../calendar-wt-qa04` dengan HEAD terlepas pada revisi tersebut.
 
-QA-04 sedang menilai tiga usulan pelaksana berikut.
+**Keputusan QA-04 · Perlu revisi kecil.** T1 memindahkan kartu dari Siap ke Dikerjakan. QA-04 menerima tiga pilihan desain berikut.
 
 - Tempatkan flow tiruan di crate `backend/calibration`, terpisah dari `core/flows`.
 - Gunakan Docker Compose untuk PostgreSQL uji sebagai pengganti Testcontainers.
 - Sertakan tabel `policy` dalam urutan penguncian dan baca ulang ambang dari basis data.
 
-Catat keputusan QA-04 dan selesaikan temuan yang menghambat sebelum implementasi dimulai.
+T1 meneruskan lima revisi wajib berikut kepada db-004. Pemenuhannya belum diverifikasi.
+
+| ID | Bukti yang wajib disertakan |
+|---|---|
+| S0-04-R01 | Saat koneksi kedua menjalankan pernyataan penguncian `team`, tunjukkan melalui `pg_blocking_pids` bahwa koneksi pertama memblokirnya. |
+| S0-04-R02 | Untuk 04-E, pilih satu anggota dari ID 1–4 yang sudah memiliki jadwal. Buktikan `INSERT` berhasil dan `COMMIT` transaksi yang sama gagal dengan SQLSTATE `23P01`. Verifikasi rollback dari koneksi lain. |
+| S0-04-R03 | Untuk 04-D, buktikan peta konsumen menentukan penerima dan kedua modul memakai satu ID transaksi (`txid`). Kesamaan PID saja belum membuktikan satu transaksi. |
+| S0-04-R04 | Uji dua tim dengan urutan masukan berlawanan dan verifikasi urutan penguncian aktual tetap konsisten. |
+| S0-04-R05 | Jalankan kontrol negatif secara otomatis dan periksa hasil yang diharapkan untuk setiap kontrol. |
+
+**Batas bukti.** Laporan `calibration/s0-04/HASIL.md` wajib menyatakan bahwa ACV-05 pada jalur produksi belum terbukti. Kalibrasi ini menggunakan flow tiruan.
 
 **S0-05 · Kalibrasi lokal.** t13 mengalibrasi alat secara lokal dan menulis workflow GitHub Actions. Eksekusi di GitHub dan pengumpulan bukti CI menunggu PO membuat repositori.
 
