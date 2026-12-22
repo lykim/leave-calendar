@@ -2,7 +2,7 @@
 
 Pelaksana: gate-005 (Sonnet), 22 Desember 2026, branch `s0/S0-05` (`main` sampai `424a6c5` sudah di-merge). **Belum ditinjau QA atas hasil.**
 
-Semua 13 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: 05-A, 05-B dan 05-C terbukti** (menurut ringkasan T1; log tidak saya periksa sendiri) (lihat bagian 05-A..C).
+Semua 13 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: 05-A, 05-B dan 05-C terbukti** (menurut ringkasan dan artefak dari T1; log GitHub tidak saya periksa sendiri). Run kedua (`7596f95`) berakhir **merah pada gate kualitas** (lihat di bawah).
 
 ## Cara mengulang
 
@@ -126,7 +126,7 @@ Lunox tidak dipasang di CI.
 
 ## Smoke E2E dan pemisahan build
 
-Antarmuka S0-07 sudah ada (`e2e/`), jadi langkah ini aktif. Smoke lokal pada `30657b4`: exit 0, 39 hasil lulus. Antarmuka mengikuti `calibration/s0-07/RENCANA-UJI.md` (branch `s0/S0-07`, `4870e1a`): `candidate.yml` menjalankan `cd e2e && npm ci && npm run smoke` dengan `CALENDAR_SMOKE_OUT=reports/smoke`; exit 1 = gagal, 2 = prasyarat tidak terpenuhi. Di GitHub belum dijalankan (menunggu `kandidat-s0-uji2`).
+Antarmuka S0-07 sudah ada (`e2e/`), jadi langkah ini aktif. Smoke lokal pada `30657b4`: exit 0, 39 hasil lulus. Antarmuka mengikuti `calibration/s0-07/RENCANA-UJI.md` (branch `s0/S0-07`, `4870e1a`): `candidate.yml` menjalankan `cd e2e && npm ci && npm run smoke` dengan `CALENDAR_SMOKE_OUT=reports/smoke`; exit 1 = gagal, 2 = prasyarat tidak terpenuhi. Di GitHub (Linux, run uji2) smoke **lulus**, 173 s.
 
 Penyatuan feature Cargo: `build`, `clippy` dan `test` memakai `--workspace --exclude launcher-api-test`, lalu crate itu dijalankan sendiri. Kandidat membangun artefak produksi dengan `cargo build -p launcher-api --locked`. Pengukuran coverage dan mutation masih `--workspace` (bukan artefak produksi). `launchers/api-test/src` dan `adapters/persistence/src/fixture.rs` terhitung sebagai kelompok Rust produksi kecuali reviewer menetapkannya sebagai kode fixture; kartu ini tidak menambah pengecualian.
 
@@ -148,7 +148,7 @@ Eksekusi lokal `pipeline.mjs`. Ambang tidak diturunkan dan tidak ada pengecualia
 
 Kedua temuan yang diminta dicatat T1 (`DateGrid.tsx:87` dan launcher 0/6) sudah tertangani. Uji proses launcher hanya untuk stub; setelah API hidup (S0-07) harus diganti dengan uji start/stop tertib. cargo-llvm-cov menggabungkan profil biner anak sendiri (`LLVM_PROFILE_FILE` per proses); laporan menyebut `revisi` git, `pohonKotor` dan `hashPohon`.
 
-**Karena mutation dan duplikasi masih terbuka, `candidate.yml` diperkirakan merah** sampai ada triase. Belum ada mekanisme menandai mutant ekuivalen atau duplikasi yang disengaja; itu perlu keputusan sebelum Sprint 1. Jumlah timeout Stryker berbeda antarrun (angka lolos dan tertangkap ikut bergeser), jadi bandingkan per mutant, bukan per total.
+**`candidate.yml` merah** (dua run) dan akan tetap merah sampai temuan ditutup. Belum ada mekanisme menandai mutant ekuivalen atau duplikasi yang disengaja; itu perlu keputusan sebelum Sprint 1. Jumlah timeout Stryker berbeda antarrun (angka lolos dan tertangkap ikut bergeser), jadi bandingkan per mutant, bukan per total.
 
 ### Sesudah S0-07 di-merge (lokal, gate Rust)
 
@@ -163,7 +163,34 @@ Tabel di atas memakai kode sebelum S0-07. Pada `424a6c5`:
 
 Sebagian kode itu hanya dijalankan oleh tes database atau smoke, yang tidak ikut pengukuran coverage. Belum ditriase; tidak diperbaiki di kartu ini. Uji proses `launchers/api` kini memeriksa dua jalur keluar (fixture ditolak, `DATABASE_URL` kosong). Start/stop tertib server yang mendengarkan **belum diuji**; API belum menangani sinyal berhenti.
 
-## Hasil `candidate.yml` di GitHub (run 51043697325, commit `c978819`)
+## Run kedua di GitHub: `kandidat-s0-uji2`, commit `7596f95`
+
+| Run | URL | Hasil |
+|---|---|---|
+| `pr.yml`, push | https://github.com/lykim/leave-calendar/actions/runs/51056430979 | sukses |
+| `pr.yml`, pull_request #1 | https://github.com/lykim/leave-calendar/actions/runs/51056438927 | sukses |
+| `candidate.yml` | https://github.com/lykim/leave-calendar/actions/runs/51056440205 | **gagal pada gate kualitas** |
+
+| Gate | Status | Angka (dari artefak `bukti-7596f95…`) |
+|---|---|---|
+| Build, lint, arch-check, kontrak, tes (termasuk fixture) | lulus | |
+| Kalibrasi alat | lulus | 85 s |
+| Coverage Rust | **gagal** | 119/291 (40,9%) |
+| CRAP Rust | **gagal** | maksimum terukur 90; 8 fungsi di atas 10; 4 dari 50 dinilai batas atas |
+| Coverage TypeScript | lulus | 150/153 (98,0%) |
+| CRAP TypeScript | lulus | maksimum 9 |
+| Mutation Rust | **terbuka** | 45/71 tertangkap, 18 lolos, 8 gagal kompilasi |
+| Mutation TypeScript | **terbuka** | 395/502 tertangkap, 99 lolos, 7 timeout, 1 gagal kompilasi; daftar lolos sama dengan run pertama |
+| Duplikasi | **terbuka** | 1 temuan, sama dengan run pertama |
+| Tes database S0-04 | lulus | 17 tes |
+| Identitas bukti, build produksi api | lulus | |
+| Smoke E2E | lulus | pertama kali di Linux |
+
+Angka Rust sama dengan eksekusi lokal. Temuan CRAP, coverage dan mutation Rust berasal dari kode S0-07 dan **belum ditriase**; perlu pemilik.
+
+Laporan run ini mencatat `pohonKotor: true`. Salah satu penyebabnya pasti: `jalankan.mjs` menulis ulang `hasil-mentah.json` yang dikomit sebelum gate produksi mengukur. Pengikatan bukti memakai `hashPohon` per kelompok sehingga tidak terpengaruh, tetapi penanda itu jadi tidak bisa dipakai untuk mendeteksi perubahan lain. Belum diperbaiki.
+
+## Run pertama di GitHub (run 51043697325, commit `c978819`)
 
 Dicocokkan dengan artefak run (`typescript-mutasi.json`, `ringkasan-kandidat.json`, `duplikasi.json`; unduh dari halaman run). Tes kalibrasi PostgreSQL lulus (44,3 s), identitas bukti dan build produksi api lulus, smoke E2E belum didukung pada revisi itu.
 
