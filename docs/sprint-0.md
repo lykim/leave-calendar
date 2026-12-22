@@ -32,7 +32,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | F01 dan dua temuan rendah ditutup. | `1f3122f` → `9febd1a` |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Kalibrasi lokal berjalan. Eksekusi GitHub Actions menunggu repositori PO. | — |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F03 ditutup. | `ce09513` → `654652c` |
-| S0-07 | Demo E2E terintegrasi | Backlog | QA pra-Siap | — |
+| S0-07 | Demo E2E terintegrasi | Dikerjakan (pra-Siap) | Penyusunan rencana uji. Implementasi menunggu tinjauan independen QA-07. | — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-04 | Sonnet 5.6 · t12 · db-004 | QA-04 · t14 | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
 | S0-05 | Sonnet 5.6 · t13 · gate-005 | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
 | S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 · t10 | — | QA-06 mengonfirmasi 06-A–E lulus di Chrome dan WebView emulator, Vitest 37/37 lulus dan bukti Android memadai. |
-| S0-07 | — | — | — | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
+| S0-07 | Sonnet 5.6 · t15 · e2e-007 | — | QA-07 (pra-Siap) | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
 
@@ -180,6 +180,14 @@ T1 meneruskan lima revisi wajib berikut kepada db-004 sebelum verifikasi runtime
 **Pemeriksaan kandidat S0-05.** Crate `backend/calibration` berada di luar workspace utama. Jalankan seluruh tesnya secara eksplisit di `candidate.yml` dengan layanan PostgreSQL dan simpan hasil sebagai artefak. Pada `1f3122f` terdapat 17 tes (7 konkurensi dan 10 atomisitas). Jalankan `arch-check` terpisah untuk crate ini atau dokumentasikan pengecualiannya.
 
 **S0-05 · Kalibrasi lokal.** t13 mengalibrasi alat secara lokal dan menulis workflow GitHub Actions. Eksekusi di GitHub dan pengumpulan bukti CI menunggu PO membuat repositori.
+
+### Checkpoint gelombang 3 · S0-07 dibuka pra-Siap pada 22 Desember 2026
+
+T1 menugaskan t15 (`e2e-007`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-07`, branch `s0/S0-07` dari `9febd1a`. Revisi awal ini mencakup integrasi S0-02, S0-04 dan S0-06. Sesuai [rencana teknis](sprint-0-plan.md) revisi `ef3b3ab`, S0-07 berjalan paralel dengan S0-05.
+
+Pelaksana S0-07 menyusun `RENCANA-UJI.md` yang merinci pembuatan `backend/launchers/api-test`, perintah smoke dan artefak hasil uji. S0-05 mengelola workflow GitHub Actions yang menjalankan perintah tersebut dan menyimpan artefak.
+
+QA-07 meninjau isolasi fixture dan sesi uji secara independen. Catat hasil tinjauan dan selesaikan temuan yang menghambat sebelum memulai implementasi.
 
 ## Acceptance criteria
 
