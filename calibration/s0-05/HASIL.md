@@ -1,6 +1,6 @@
 # Hasil S0-05 · Kalibrasi CI, kualitas dan Lunox
 
-Pelaksana: gate-005 (Sonnet), 22 Desember 2026, branch `s0/S0-05` (`main` sampai `9febd1a` atau lebih baru sudah di-merge). **Belum ditinjau QA atas hasil.**
+Pelaksana: gate-005 (Sonnet), 22 Desember 2026, branch `s0/S0-05` (`main` sampai `2216308` sudah di-merge). **Belum ditinjau QA atas hasil.**
 
 Semua 12 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: tertunda** (lihat bagian 05-A..C).
 
@@ -125,6 +125,38 @@ Antarmuka mengikuti `calibration/s0-07/RENCANA-UJI.md` (branch `s0/S0-07`, `4870
 
 Penyatuan feature Cargo: `build`, `clippy` dan `test` memakai `--workspace --exclude launcher-api-test`, lalu crate itu dijalankan sendiri. Kandidat membangun artefak produksi dengan `cargo build -p launcher-api --locked`. Pengukuran coverage dan mutation masih `--workspace` (bukan artefak produksi). Setelah S0-07 terintegrasi, `launchers/api-test/src` akan ikut terhitung sebagai kelompok Rust kecuali reviewer menetapkannya sebagai kode fixture; kartu ini tidak menambah pengecualian.
 
-## Hasil pada kode produksi dan biaya waktu
+## Hasil pada kode produksi (terpisah dari kalibrasi)
 
-(diisi dari eksekusi pipeline lokal)
+Eksekusi lokal `pipeline.mjs`. Ambang tidak diturunkan dan tidak ada pengecualian ditambahkan untuk meloloskan kode.
+
+| Pemeriksaan | Awal (`main` 9febd1a + S0-05) | Terkini (`main` 2216308 sudah di-merge) |
+|---|---|---|
+| Rust coverage | **gagal 0/6** (fn main kedua launcher) | lulus 6/6 setelah uji proses `launchers/*/tests/proses.rs` |
+| Rust CRAP | lulus | lulus |
+| Rust mutation | 2 lolos (`replace main with ()`) | 2/2 tertangkap |
+| TS coverage | lulus 138/142 | lulus 150/153 |
+| TS CRAP | **gagal**: `DateGrid.tsx:87` CC 13, CRAP 13 | lulus setelah refactor S0-06 (`3c94e96`) |
+| TS mutation | terbuka | **terbuka**: 363/502 tertangkap, 84 lolos, 54 timeout, 1 gagal kompilasi. Belum ditriase |
+| Duplikasi | terbuka | **terbuka**: `backend/calibration/src/app_local.rs:3-12` ↔ `flow.rs:4-13` (kode kalibrasi S0-04, bukan produksi). Belum ditriase |
+| Tes database S0-04 | lulus (17 tes) | lulus |
+| Smoke E2E | belum didukung (S0-07) | belum didukung (S0-07) |
+
+Kedua temuan yang diminta dicatat T1 (`DateGrid.tsx:87` dan launcher 0/6) sudah tertangani. Uji proses launcher hanya untuk stub; setelah API hidup (S0-07) harus diganti dengan uji start/stop tertib. cargo-llvm-cov menggabungkan profil biner anak sendiri (`LLVM_PROFILE_FILE` per proses); laporan menyebut `revisi` git, `pohonKotor` dan `hashPohon`.
+
+**Karena mutation dan duplikasi masih terbuka, `candidate.yml` diperkirakan merah** sampai ada triase. Belum ada mekanisme menandai mutant ekuivalen atau duplikasi yang disengaja; itu perlu keputusan sebelum Sprint 1. Jumlah timeout Stryker berbeda antarrun (angka lolos dan tertangkap ikut bergeser), jadi bandingkan per mutant, bukan per total.
+
+## Biaya waktu (Windows 11, lokal, cache sudah hangat)
+
+| Langkah | Detik |
+|---|---|
+| Pipeline PR seluruhnya | sekitar 30 |
+| Kalibrasi alat (mutation Rust kalibrasi sekitar 290) | 339–394 |
+| Mutation TypeScript produksi | 239–251 |
+| Mutation Rust produksi (stub) | 12–18 |
+| Tes database (termasuk Compose) | 14–50 |
+| Coverage+CRAP Rust / TypeScript | 5–11 / 9–14 |
+| Duplikasi | 2–3 |
+| Pipeline kandidat seluruhnya | sekitar 12 menit |
+| Pasang rust-code-analysis-cli (sekali) | sekitar 150 |
+
+Runner GitHub tanpa cache akan lebih lama; belum diukur.
