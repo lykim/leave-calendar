@@ -1,0 +1,80 @@
+06-A: penanda 'Memuat jadwal…' (role=status), tanpa grid
+06-B: keterangan kosong, 0 sel berlabel Libur resmi (jawaban disisipkan di browser)
+06-C respons mock: {"month":"2027-03","items":[{"scheduleId":"sch-123","startDate":"2027-02-22","endDate":"2027-03-14"}]}
+06-C sel libur: 14 sel (1–14 Maret)
+font: Atkinson dimuat: true
+sentuh: tap 3 Maret membuka rincian tanggal itu
+Tab: Bulan sebelumnya, Februari 2027 | Bulan berikutnya, April 2027 | Rabu, 10 Maret 2027, hari ini, Libur resmi
+ArrowRight: Kamis, 11 Maret 2027, Libur resmi
+ArrowDown: Kamis, 18 Maret 2027
+Home: Senin, 15 Maret 2027
+End: Minggu, 21 Maret 2027
+ArrowUp: Minggu, 14 Maret 2027, Libur resmi
+Enter: Minggu, 14 Maret 2027, Libur resmi
+PageDown: judul April 2027; mock statis menjawab Maret, jadi 'Gagal memuat'
+fokus sesudah PageDown gagal: Coba lagi
+label untuk pembaca layar (ARIA): 
+- main:
+  - heading "Maret 2027" [level=1]
+  - button "Bulan sebelumnya, Februari 2027"
+  - button "Bulan berikutnya, April 2027"
+  - grid "Maret 2027":
+    - rowgroup:
+      - row "Senin Selasa Rabu Kamis Jumat Sabtu Minggu":
+        - columnheader "Senin": Sen
+        - columnheader "Selasa": Sel
+        - columnheader "Rabu": Rab
+        - columnheader "Kamis": Kam
+        - columnheader "Jumat": Jum
+        - columnheader "Sabtu": Sab
+        - columnheader "Minggu": Min
+    - rowgroup:
+      - row "Senin, 1 Maret 2027, Libur resmi Selasa, 2 Maret 2027, Libur resmi Rabu, 3 Maret 2027, Libur resmi Kamis, 4 Maret 2027, Libur resmi Jumat, 5 Maret 2027, Libur resmi Sabtu, 6 Maret 2027, Libur resmi Minggu, 7 Maret 2027, Libur resmi":
+        - gridcell "Senin, 1 Maret 2027, Libur resmi"
+        - gridcell "Selasa, 2 Maret 2027, Libur resmi"
+        - gridcell "Rabu, 3 Maret 2027, Libur resmi"
+        - gridcell "Kamis, 4 Maret 2027, Libur resmi"
+        - gridcell "Jumat, 5 Maret 2027, Libur resmi"
+        - gridcell "Sabtu, 6 Maret 2027, Libur resmi"
+        - gridcell "Minggu, 7 Maret 2027, Libur resmi"
+      - row "Senin, 8 Maret 2027, Libur resmi Selasa, 9 Maret 2027, Libur resmi Rabu, 10 Maret 2027, hari ini, Libur resmi Kamis, 11 Maret 2027, Libur resmi Jumat, 12 Maret 2027, Libur resmi Sabtu, 13 Maret 2027, Libur resmi Minggu, 14 Maret 2027, Libur resmi":
+        - gridcell "Senin, 8 Maret 2027, Libur resmi"
+        - gridcell "Selasa, 9 Maret 2027, Libur resmi"
+        - gridcell "Rabu, 10 Maret 2027, hari ini, Libur resmi" [selected]
+        - gridcell "Kamis, 11 Maret 2027, Libur resmi"
+        - gridcell "Jumat, 12 Maret 2027, Libur resmi"
+        - gridcell "Sabtu, 13 Maret 2027, Libur resmi"
+        - gridcell "Minggu, 14 Maret 2027, Libur resmi"
+      - row "Senin, 15 Maret 2027 Selasa, 16 Maret 2027 Rabu, 17 Maret 2027 Kamis, 18 Maret 2027 Jumat, 19 Maret 2027 Sabtu, 20 Maret 2027 Minggu, 21 Maret 2027":
+        - gridcell "Senin, 15 Maret 2027"
+        - gridcell "Selasa, 16 Maret 2027"
+        - gridcell "Rabu, 17 Maret 2027"
+        - gridcell "Kamis, 18 Maret 2027"
+        - gridcell "Jumat, 19 Maret 2027"
+        - gridcell "Sabtu, 20 Maret 2027"
+        - gridcell "Minggu, 21 Maret 2027"
+      - row "Senin, 22 Maret 2027 Selasa, 23 Maret 2027 Rabu, 24 Maret 2027 Kamis, 25 Maret 2027 Jumat, 26 Maret 2027 Sabtu, 27 Maret 2027 Minggu, 28 Maret 2027":
+        - gridcell "Senin, 22 Maret 2027"
+        - gridcell "Selasa, 23 Maret 2027"
+        - gridcell "Rabu, 24 Maret 2027"
+        - gridcell "Kamis, 25 Maret 2027"
+        - gridcell "Jumat, 26 Maret 2027"
+        - gridcell "Sabtu, 27 Maret 2027"
+        - gridcell "Minggu, 28 Maret 2027"
+      - row "Senin, 29 Maret 2027 Selasa, 30 Maret 2027 Rabu, 31 Maret 2027":
+        - gridcell "Senin, 29 Maret 2027"
+        - gridcell "Selasa, 30 Maret 2027"
+        - gridcell "Rabu, 31 Maret 2027"
+        - gridcell
+        - gridcell
+        - gridcell
+        - gridcell
+  - paragraph: Libur resmi
+  - region "Rabu, 10 Maret 2027 · Hari ini":
+    - heading "Rabu, 10 Maret 2027 · Hari ini" [level=2]
+    - paragraph: Libur resmi
+    - paragraph: 22 Februari 2027 sampai 14 Maret 2027 (termasuk kedua tanggal)
+    - paragraph: "Kembali bekerja: Senin, 15 Maret 2027"
+06-E: offline membuang grid dan rincian; 'Coba lagi' memuat ulang jadwal
+06-D: 401 dari mock; isi halaman: "Akses ditolak\n\nMasuk kembali untuk melihat jadwal Anda."
+320px: {"lebarMin":44,"tinggiMin":44,"gulirMendatar":false}
