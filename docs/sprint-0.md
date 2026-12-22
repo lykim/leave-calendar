@@ -31,7 +31,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
-| S0-06 | Fondasi visual kalender pribadi | Uji ulang QA | QA-06 memeriksa F01–F03 dan bukti emulator pada `ce09513`. | `00877d9` → — |
+| S0-06 | Fondasi visual kalender pribadi | Verifikasi · QA lulus | F01–F03 ditutup. Integrasi menunggu S0-02 final. | `ce09513` → — |
 | S0-07 | Demo E2E terintegrasi | Backlog | QA pra-Siap | — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
@@ -41,7 +41,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
-| S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 · t10 | — | QA-06 meluluskan 06-A–E di Chrome dengan mock, Vitest 21/21, build dan depcruise. t9 melaporkan Vitest 37/37 setelah perbaikan. Uji ulang t10 berlangsung. |
+| S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 · t10 | — | QA-06 mengonfirmasi 06-A–E lulus di Chrome dan WebView emulator, Vitest 37/37 lulus dan bukti Android memadai. |
 | S0-07 | — | — | — | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
@@ -113,13 +113,13 @@ Pelaksana t6 menyelesaikan lima commit pada `s0/S0-03` dari `8c078ca` hingga `7b
 | `npm audit` melaporkan 7 temuan high dan 2 moderate pada dependensi transitif Prism untuk pengembangan. | Evaluasi temuan dan kebijakan CI pada S0-05. |
 | Mock merespons 401 tanpa kredensial. | S0-06 perlu menyiapkan proxy pengembangan dengan cookie sintetis dan menguji jalur tersebut di browser. |
 
-### Checkpoint S0-06 · Uji ulang QA
+### Checkpoint S0-06 · QA lulus, menunggu integrasi
 
 PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-006`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-06`, branch `s0/S0-06` dari `997ff20`.
 
 **Serah terima.** Desain dan token tercatat pada `109cdf2`. Pelaksana menggabungkan kerangka Vite S0-02 (`0445e99`) melalui `e6e07dc` dan menyerahkan hasil pada `00877d9`. QA-06 (Sonnet 5.6, t10, `qa-06`, mode izin default) memulai verifikasi di `../calendar-wt-qa06` dengan HEAD terlepas pada `00877d9`. Penugasan reviewer dan hasil review desain UI/UX belum tercatat.
 
-**Hasil QA-06 pada `00877d9`.** Navigasi keyboard, fokus pada alur awal, tampilan selebar 320 piksel, penanda yang dapat dibedakan tanpa warna dan pemeriksaan privasi lulus di Chrome. T1 mengembalikan tiga temuan kepada ui-006 (t9). QA-06 perlu membandingkan revisi perbaikan dengan `00877d9`.
+**Hasil QA-06 pada `00877d9`.** Navigasi keyboard, fokus pada alur awal, tampilan selebar 320 piksel, penanda yang dapat dibedakan tanpa warna dan pemeriksaan privasi lulus di Chrome. T1 mengembalikan tiga temuan kepada ui-006 (t9).
 
 | Temuan | Bukti yang diperlukan saat uji ulang |
 |---|---|
@@ -129,11 +129,13 @@ PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-0
 
 **Bukti awal pelaksana.** Lihat `git show 00877d9:calibration/s0-06/HASIL.md`. Untuk 06-B, t9 menyisipkan respons kosong di Chrome karena mock statis selalu berisi data. Pemeriksaan aksesibilitas mencakup pohon aksesibilitas. Pada revisi awal ini TalkBack dan perangkat fisik belum diuji.
 
-**Uji ulang QA-06.** t9 melaporkan perbaikan F01–F03 dan 37/37 tes Vitest lulus. t10 memeriksa perubahan dari `00877d9` ke `ce09513`. Laporan tersedia melalui `git show ce09513:calibration/s0-06/HASIL.md`. Ketiga temuan menunggu keputusan QA.
+**Uji ulang QA-06 pada `ce09513` · Lulus.** t10 menjalankan ulang 06-A–E secara independen di Chrome dan WebView emulator, mengonfirmasi 37/37 tes Vitest lulus dan memeriksa TalkBack. QA-06 menutup F01–F03 dan mencabut blokir bukti Android. T1 menghentikan sesi qa-06 karena verifikasi selesai. T1 akan menggabungkan perubahan ke `main` setelah S0-02 final. Laporan pelaksana tersedia melalui `git show ce09513:calibration/s0-06/HASIL.md`.
 
 **Android.** Commit `f67c4fa` menambahkan izin `ACCESS_NETWORK_STATE` di manifest untuk integrasi melalui S0-06. Pelaksana menjalankan 06-A–E di WebView emulator Pixel 8 melalui dev server. APK dengan aset terbundel menampilkan “Gagal memuat”. Transport native Bearer sesuai ADR-008 masih menjadi pekerjaan Sprint 1.
 
-**TalkBack.** Bukti emulator mencakup navigasi tanggal lewat geser maju dan teks ucapan di layar. Panel detail, 06-A/B/D/E, pengumuman `aria-live`, ketuk dua kali dan verifikasi audio oleh manusia belum diuji dengan TalkBack. Perangkat fisik dan tablet juga belum diuji.
+**TalkBack.** Bukti pelaksana di emulator mencakup navigasi tanggal lewat geser maju dan teks ucapan di layar. Perangkat fisik dan tablet belum diuji.
+
+**Backlog S0-06 / Sprint 1 · Nonblokir.** Periksa label TalkBack untuk sel terpilih, uji pemilihan dengan ketuk dua kali, telusuri fokus yang berpindah ke `body` saat aplikasi kembali dari latar belakang dan periksa tata letak pada lebar 305 piksel.
 
 ## Acceptance criteria
 
