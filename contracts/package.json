@@ -12,7 +12,8 @@
     "contract:generate:check": "openapi-typescript openapi.json -o ../frontend/src/api/schema.d.ts --check",
     "contract:typecheck": "tsc -p tooling/tsconfig.json",
     "mock": "prism mock openapi.json -p 4010 --errors",
-    "test": "vitest run"
+    "test": "vitest run",
+    "contract:privacy": "node tooling/privacy.mjs"
   },
   "devDependencies": {
     "@oasdiff/oasdiff": "1.46.0",

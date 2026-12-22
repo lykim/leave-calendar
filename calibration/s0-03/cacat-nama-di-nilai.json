@@ -1,0 +1,10 @@
+{
+  "examples": {
+    "bernama": {
+      "value": {
+        "month": "2027-03",
+        "items": [{ "scheduleId": "Budi Santoso", "startDate": "2027-02-22", "endDate": "2027-03-14" }]
+      }
+    }
+  }
+}
