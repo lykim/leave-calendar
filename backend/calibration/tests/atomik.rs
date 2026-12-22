@@ -128,6 +128,16 @@ async fn peta_satu_konsumen_satu_tugas() {
 async fn benturan_tertunda_0_0_0() {
     let db = Db::new().await;
     let (mut c, mut observer) = (db.connect().await, db.connect().await);
+    // Sequence tidak ikut rollback: jejak bahwa tugas sempat disisipkan sebelum COMMIT gagal.
+    sqlx::raw_sql(
+        "CREATE SEQUENCE tugas_disisipkan;
+         CREATE FUNCTION catat_tugas() RETURNS trigger LANGUAGE plpgsql AS
+         $$ BEGIN PERFORM nextval('tugas_disisipkan'); RETURN NEW; END $$;
+         CREATE TRIGGER catat BEFORE INSERT ON outbox_task FOR EACH ROW EXECUTE FUNCTION catat_tugas();",
+    )
+    .execute(&mut observer)
+    .await
+    .unwrap();
     let before = Counts::of(&mut observer).await;
     let consumers = consumers();
     let mut uow = started(&mut c, &consumers).await;
@@ -143,6 +153,16 @@ async fn benturan_tertunda_0_0_0() {
     assert_eq!(db_error.code().as_deref(), Some("23P01"));
     assert_eq!(db_error.constraint(), Some("no_overlap"));
     println!("BUKTI COMMIT gagal: {db_error}");
+    let inserted = scalar(
+        &mut observer,
+        "SELECT CASE WHEN is_called THEN last_value ELSE 0 END FROM tugas_disisipkan",
+    )
+    .await;
+    assert_eq!(
+        inserted, 2,
+        "commit() harus menulis dua tugas sebelum COMMIT gagal"
+    );
+    println!("BUKTI tugas disisipkan lalu dibatalkan: {inserted}");
     assert_eq!(
         Counts::of(&mut observer).await.since(before),
         (0, 0, 0, 0, 0)
