@@ -36,7 +36,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Verifikasi · Dalam QA | QA-fix meninjau duplikasi pada `e81246e`. | `1f3122f` → `9febd1a` |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Perbaikan QA | 05-A–L lulus. Perbaikan P1–P6 ditindaklanjuti. | QA pada `6a8a773` → — |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Verifikasi · Uji ulang QA terbatas | P1–P4 dan P6 dalam verifikasi. P5 menunggu PO. | `6a8a773` → uji ulang `43092d2` |
 | S0-06 | Fondasi visual kalender pribadi | Verifikasi · Dalam QA | QA-fix meninjau `e81246e`. Mutasi menunggu CI penuh. | `7805af1` → `3c94e96` |
 | S0-07 | Demo E2E terintegrasi | Verifikasi · Dalam QA | QA-fix menguji `06793ed`. | `f78f69b` → `424a6c5` |
 
@@ -46,7 +46,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 82 pemeriksaan fixture lulus pada `8c2fb3e`. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | Sonnet 5.6 · t12 db-004 → t1b fix-ts | QA-04 · t14 → QA-fix · t1c | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
-| S0-05 | Sonnet 5.6 · t13 · gate-005 | QA-05 · t18 | — | Push dan PR #1 lulus. Smoke Linux lulus dalam 173 detik. QA-05 meluluskan 05-A–L pada `6a8a773` tanpa temuan pemblokir. |
+| S0-05 | Sonnet 5.6 · t13 · gate-005 | QA-05 · t18 | — | Pada `43092d2`, pelaksana melaporkan 46/46 tes unit gate, 15/15 kasus kalibrasi dan 39/39 pemeriksaan smoke terinstrumentasi lulus. Keputusan uji ulang masih ditunggu. |
 | S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b → t1b fix-ts | QA-06 · t10 → QA-fix · t1c | QA-07 (F04) | QA awal meluluskan 06-A–E. QA-07 menyatakan F04 layak pada `7805af1`, 57/57 tes lulus. |
 | S0-07 | Sonnet 5.6 · t15 e2e-007 → t19 fix-007 | QA-07 · t16 → QA-fix · t1c | QA-07 · t16 (pra-Siap) | QA-07 meluluskan 39/39 hasil pada `f78f69b` dan `424a6c5`. |
 
@@ -261,9 +261,13 @@ T1 memulai dua sesi Sonnet 5.6 secara paralel dari `15c7a56`. Revisi integrasi p
 
 | ID | Lingkup | Status |
 |---|---|---|
-| P1–P4 | Celah lint diff, penanda `pohonKotor`, identitas bukti dan tes yang menolak pelonggaran konfigurasi | Perbaikan lokal sudah di-commit. Verifikasi ulang masih diperlukan. |
-| P5 | Metode batas atas CRAP closure Rust untuk 05-L dan ADR-009 | Draf menunggu konfirmasi PO. |
-| P6 | Simpan keluaran Lunox dalam Git | Menunggu konfirmasi bukti commit. |
+| P1–P4 | Celah lint diff, penanda `pohonKotor`, identitas bukti dan tes yang menolak pelonggaran konfigurasi | QA-05 menguji ulang perbaikan pada `43092d2`. |
+| P5 | Metode batas atas CRAP closure Rust untuk 05-L dan ADR-009-E | Draf menunggu konfirmasi PO sebelum diterapkan bersama integrasi. |
+| P6 | Simpan keluaran Lunox dalam Git | Keluaran mentah di `calibration/s0-05/lunox/keluaran/` dan skrip pengulangan tersedia pada `43092d2`. |
+
+**Uji ulang terbatas.** t18 memeriksa perubahan dari `6a8a773` ke `43092d2` di `../calendar-wt-qa05`. Revisi ini juga mencakup profil proses anak, tes database dan pembaca berkas triase mutasi untuk ADR-009-F.
+
+**Rencana integrasi setelah QA.** T1 akan mengintegrasikan S0-05, lalu fix-007, kemudian fix-ts beserta triase. Setelah itu T1 akan membuat tag `kandidat-s0-uji3` untuk menjalankan seluruh pemeriksaan GitHub Actions pada satu revisi. Catat SHA, tautan run dan artefak sebelum menetapkan hasil.
 
 Menurut T1, smoke terinstrumentasi lulus 39/39. Profil gabungan Rust produksi mencakup 204/214 baris dengan CRAP maksimum 6. Angka ini memakai cakupan berbeda dari pengukuran lokal fix-007. Ukur ulang setelah integrasi pada satu SHA kandidat tanpa memberi kredit produksi untuk kode khusus uji.
 
