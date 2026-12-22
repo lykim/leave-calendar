@@ -4,5 +4,6 @@
 pub mod application;
 pub mod contracts;
 pub mod outport;
+pub mod wiring;
 
 pub(crate) mod domain;

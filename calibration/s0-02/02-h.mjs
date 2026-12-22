@@ -1,4 +1,4 @@
-// 02-H: application membocorkan port lewat tanda tangan publik. Jalankan: node calibration/s0-02/02-h.mjs
+// 02-H: application membocorkan port lewat item publik. Jalankan: node calibration/s0-02/02-h.mjs
 import { fixture } from "./lib.mjs";
 
 const app = "core/leave_management/src/application.rs";
@@ -17,9 +17,7 @@ fixture("02-H pub type di application dipakai flows", ({ append, addDep, arch, c
 for (const [name, text] of [
   ["use lalu pub type", `${imported}pub type Repo = dyn LeaveScheduleRepository;`],
   ["alias privat berantai", `type Dalam = dyn ${port};\npub type Repo = Dalam;`],
-  ["pub fn menerima port", `${imported}pub fn terima(_: &dyn LeaveScheduleRepository) {}`],
   ["pub fn mengembalikan port", `pub fn ambil() -> Option<Box<dyn ${port}>> {\n    None\n}`],
-  ["batas generik pub fn", `pub fn jalan<R>(_: R)\nwhere\n    R: ${port},\n{\n}`],
   ["field pub pada struct", `${imported}pub struct S {\n    pub repo: Box<dyn LeaveScheduleRepository>,\n}`],
   ["tuple struct", `pub struct S(pub Box<dyn ${port}>);`],
   ["varian enum", `pub enum E {\n    Repo(Box<dyn ${port}>),\n}`],
@@ -33,7 +31,7 @@ for (const [name, text] of [
   });
 }
 
-// Pemakaian port di dalam modul tetap sah.
+// Pemakaian port di dalam modul tetap sah. Menerima port sebagai parameter diuji di 02-I.
 fixture("02-H kontrol: port hanya di bagian privat", ({ append, arch, cargo }) => {
   append(
     app,
