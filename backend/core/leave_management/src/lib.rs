@@ -1,7 +1,8 @@
-//! Modul core `leave_management`. Hanya `contracts` dan `application` yang publik.
+//! Modul core `leave_management`. Modul lain memakai `application` dan `contracts`;
+//! `outport` publik hanya bagi adapter pelaksana port (ditegakkan arch-check).
 
 pub mod application;
 pub mod contracts;
+pub mod outport;
 
 pub(crate) mod domain;
-pub(crate) mod outport;

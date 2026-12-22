@@ -1,7 +1,8 @@
-//! Modul core `approval_workflow`. Hanya `contracts` dan `application` yang publik.
+//! Modul core `approval_workflow`. Modul lain memakai `application` dan `contracts`;
+//! `outport` publik hanya bagi adapter pelaksana port (ditegakkan arch-check).
 
 pub mod application;
 pub mod contracts;
+pub mod outport;
 
 pub(crate) mod domain;
-pub(crate) mod outport;

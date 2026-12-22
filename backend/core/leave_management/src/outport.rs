@@ -1,5 +1,4 @@
-//! Kebutuhan modul (penyimpanan, jam). Privat bagi modul.
+//! Kebutuhan modul (penyimpanan, jam). Privat bagi modul lain dan flows.
 
 /// Repository jadwal libur resmi. Metode ditambahkan bersama fitur pertamanya.
-#[allow(dead_code)]
 pub trait LeaveScheduleRepository {}
