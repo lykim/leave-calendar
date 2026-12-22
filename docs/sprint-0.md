@@ -7,7 +7,7 @@
 | Revisi awal | `main` pada `744267050ea139003130affd81b2fea4522724e8` |
 | Tujuan demo | Dari checkout bersih, tampilkan data sintetis dari PostgreSQL melalui API Rust di browser, tunjukkan perilaku gagal yang aman dan buktikan pemeriksaan kualitas bisa menolak contoh cacat. |
 | Penyusun dan perencana | T2 menyusun PBI dan AC. T1 memiliki rencana teknis `docs/sprint-0-plan.md`, dependensi dan urutan eksekusi. |
-| Kontrak acuan | [OpenAPI 0.2.0](../contracts/openapi.json) pada revisi awal, operasi `getMyOfficialCalendar` untuk uji kontrak. Catat revisi sebenarnya pada setiap bukti. |
+| Kontrak acuan | OpenAPI 0.2.0 pada revisi awal. [OpenAPI 0.2.1](../contracts/openapi.json) berlaku sejak `74fbbfa`. Catat versi dan revisi aktual pada setiap bukti. |
 | Jadwal dan kandidat | PO menyetujui periode 22 Desember 2026–4 Januari 2027. Kandidat pertama dijadwalkan pada 30 Desember 2026, perbaikan dan uji ulang pada 31 Desember 2026–3 Januari 2027, serta Sprint Review dan akhir sprint pada 4 Januari 2027. Catat SHA kandidat saat dipilih dan perbarui bukti setelah setiap perbaikan. |
 | Git dan CI | GitHub pada akun PO. S0-05 menggunakan GitHub Actions. Pengembangan lokal dahulu. VPS dan deployment ditunda ke sprint berikutnya. |
 | Lingkungan | Worktree terisolasi, PostgreSQL sementara, browser dan build Android uji. Gunakan tanggal perusahaan sintetis 2027-03-10 dan jam uji terkendali. Catat zona uji tanpa menetapkannya sebagai zona produksi. |
@@ -17,6 +17,12 @@
 Sprint 0 membuktikan jalur pengembangan. Undangan, aktivasi, login nyata, kalender bisnis lengkap, timeline, simulasi, rilis produksi dan pengujian beban penuh berada di luar lingkup. Pembuatan kontrak undangan dan login mengikuti AC Sprint 1. Contoh uji tidak mengubah hak pengguna atau kebijakan bisnis.
 
 T1 dan T2 menyelesaikan review silang AC dan [rencana teknis](sprint-0-plan.md) pada revisi `95f30e8` dan `18f8745`. Keputusan pembukaan tercatat di `5a158cc`. Sebelum kartu **Siap**, isi penugasan, rencana uji dan revisi kontrak terkait. Untuk perubahan sensitif ikuti [revisi 4](agent-collaboration.md). Tandai S0-04 dan S0-07 untuk QA independen sebelum Siap. Periksa kembali sensitivitas kartu lain bila cakupannya berubah, termasuk perubahan kontrak yang material. Reviewer tidak boleh menjadi pelaksana perubahan yang dinilainya.
+
+## Daftar perubahan kontrak sprint
+
+| Kartu / AC | Versi | Perubahan dan dampak | Review dan integrasi |
+|---|---|---|---|
+| S0-07 / 07-C | 0.2.0 → 0.2.1 | `getMyOfficialCalendar` menambahkan 503 `UNAVAILABLE` saat basis data tidak terjangkau, termasuk saat pemeriksaan sesi. Daftar kode yang diizinkan lint privasi dan tipe klien diperbarui. Respons 200, 400 dan 401 tetap. Respons 500 ditunda. | T2 menyetujui `ddb1dfc`. QA-07 menyatakan layak setelah 25/25 tes kontrak lulus. T1 mengintegrasikan perubahan ke `main` melalui `74fbbfa` dan memperbarui `origin/main`. |
 
 ## Kanban
 
@@ -32,7 +38,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | F01 dan dua temuan rendah ditutup. | `1f3122f` → `9febd1a` |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Repositori tersedia. Menunggu bukti GitHub Actions dari PR dan tag kandidat uji. | — |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F03 ditutup. | `ce09513` → `654652c` |
-| S0-07 | Demo E2E terintegrasi | Dikerjakan (pra-Siap) | QA-07 meninjau isolasi fixture dan sesi. Respons 503 menunggu review kontrak. | Rencana uji `4870e1a` → — |
+| S0-07 | Demo E2E terintegrasi | Dikerjakan | Rencana uji layak. Implementasi memakai OpenAPI 0.2.1. | Rencana uji `f6e833b` → — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
@@ -194,9 +200,9 @@ T1 menugaskan t15 (`e2e-007`, Sonnet 5.6, `--permission-mode default`) di worktr
 
 t15 menyerahkan `calibration/s0-07/RENCANA-UJI.md` pada `4870e1a`. QA-07 (Sonnet 5.6, t16, `qa-07`) memulai tinjauan independen di `../calendar-wt-qa07` dengan HEAD terlepas pada revisi tersebut. S0-07 menyiapkan `backend/launchers/api-test`, perintah smoke dan artefak. S0-05 mengelola workflow GitHub Actions.
 
-**07-C · Usulan perubahan kontrak sensitif.** OpenAPI 0.2.0 hanya mendokumentasikan 200, 400 dan 401. T2 mendukung usulan 0.2.1 untuk menambahkan 503 pada `getMyOfficialCalendar` saat basis data tidak terjangkau, termasuk saat pemeriksaan sesi. Respons 500 generik ditunda dalam usulan ini. Tinjau commit kontrak terpisah, tipe hasil regenerasi dan kompatibilitas sebelum integrasi.
+**Keputusan pra-Siap · Layak.** QA-07 menerima rencana uji `f6e833b` setelah t15 memasukkan enam revisi W1–W6. Kartu berpindah dari Siap ke Dikerjakan. t15 memulai implementasi penuh.
 
-QA-07 perlu memeriksa isolasi fixture dan sesi, respons 503 dengan isi persis `{"code":"UNAVAILABLE"}`, sesi tetap berlaku, tampilan “Gagal memuat” tanpa data lama dan keberhasilan coba lagi setelah basis data pulih. Catat keputusan pra-Siap dan selesaikan temuan yang menghambat sebelum implementasi.
+**07-C · OpenAPI 0.2.1 terintegrasi pada `74fbbfa`.** Verifikasi runtime masih diperlukan. Uji dengan dan tanpa muat ulang halaman. Saat basis data tidak terjangkau, periksa respons API 503 dengan isi persis `{"code":"UNAVAILABLE"}`, tampilan “Gagal memuat” tanpa data lama dan keberhasilan coba lagi dengan sesi yang sama setelah basis data pulih.
 
 ## Acceptance criteria
 
@@ -425,7 +431,7 @@ Feature: Satu jalur nyata dari browser ke PostgreSQL
       | id   | keadaan                     | hasil                                     |
       | 07-A | nilai sintetis unik pertama | nilai pertama tampil melalui respons API  |
       | 07-B | nilai diganti di database   | nilai baru tampil tanpa membangun ulang UI|
-      | 07-C | koneksi database gagal      | kegagalan terlihat tanpa sukses palsu     |
+      | 07-C | koneksi database gagal      | API 503 UNAVAILABLE, Gagal memuat tanpa data lama |
 
   Scenario: 07-D menolak fixture pada produksi
     Given build produksi terpisah tidak menyertakan feature Cargo "test-fixture" maupun kode fixture
