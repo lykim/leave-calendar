@@ -27,7 +27,7 @@ S0-03 kontrak + mock ── paralel dengan S0-02
 |---|---|---|---|
 | 1 | S0-02, S0-03, S0-01 | Ya, tiga pelaksana berbeda | Revisi awal, kontrak 0.2.0 |
 | 2 | S0-04, S0-05, S0-06 | Ya | S0-02 untuk 04 dan 05; S0-03 untuk 06 |
-| 3 | S0-07 | Tidak | S0-02, S0-04 (launcher uji), S0-06 (UI kalender) |
+| 3 | S0-07 | Ya, paralel dengan S0-05 setelah S0-02, S0-04 dan S0-06 terintegrasi (keputusan T1/T2 22 Des 2026) | S0-02, S0-04 (pola unit kerja), S0-06 (UI kalender); `launchers/api-test` dibuat di S0-07 |
 
 S0-01 berjalan di gelombang 1 karena hasilnya menentukan apakah gelombang 2 memakai sesi Herdr terpisah atau subagent. Jika S0-01 gagal, gelombang 2 tetap berjalan dengan subagent dalam sesi T1 dan dicatat sebagai keterbatasan.
 
