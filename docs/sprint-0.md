@@ -31,15 +31,15 @@ Satu PBI teknis per kartu. ID S0 juga berlaku sebagai ID cerita. Tanda “—”
 
 Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi Sonnet terpisah melalui Herdr sesuai nama pada tabel penugasan. Setelah sesi aktif, T1 melaporkan ID aktual dari `hc ls`, model, worktree dan revisi per kartu. QA-01 sampai QA-03 adalah penugasan QA independen per kartu untuk menjalankan kasus Gherkin di bawah dan meninjau bukti. T1 mengatur sesi QA terpisah dari pelaksana.
 
-| Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
+| Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → integrasi |
 |---|---|---|---|---|
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
-| S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
-| S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
-| S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | Duplikasi · fix-ts | `94b848e` → `bbe3c6a` |
+| S0-02 | Build dan pemeriksaan batas modul bekerja | Siap review | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
+| S0-03 | Satu kontrak untuk pengembangan paralel | Siap review | S0-03-F01 ditutup. Kontrak 0.2.1 lulus CI. | `a0302f9` → `347e53c` |
+| S0-04 | Bukti konkurensi dan rollback atomik | Siap review | Duplikasi ditutup. ACV-05 produksi tetap di backlog Sprint 1. | `94b848e` → `bbe3c6a` |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Siap review | CI lulus 31/31. Batas P4 tetap tercatat. P5 disetujui PO. | `e8c5d3c` → `147dc72` |
 | S0-06 | Fondasi visual kalender pribadi | Siap review | QA-fix menyetujui triase. CI memvalidasi 16 entri aktif, 2 usang. | `94b848e` → `bbe3c6a` |
-| S0-07 | Demo E2E terintegrasi | Menunggu pemeriksaan sprint | Tes Rust · fix-007 | `06793ed` → `e8fd654` |
+| S0-07 | Demo E2E terintegrasi | Siap review | QA-fix layak. Smoke penerimaan dan instrumentasi lulus. | `06793ed` → `e8fd654` |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
@@ -565,11 +565,18 @@ Jalankan 07-A lalu 07-B dalam demo yang sama dengan dua nilai berbeda. Setiap te
 
 ## Bukti per kartu dan review silang
 
+**Keputusan kesiapan 23 Desember 2026.** Sesuai [ADR-011](adr-011.md), S0-02 hingga S0-07 siap review. Seluruh revisi integrasi tercakup dalam `147dc72`. [Run 5](https://github.com/lykim/leave-calendar/actions/runs/51177396640) lulus 31/31 dan menyediakan bukti E2E bersama dalam `reports/smoke`. Demo dan keputusan Done per kartu tetap menunggu Sprint Review. S0-01 masih memerlukan 01-D.
+
 Isi satu baris per kasus saat eksekusi. Gunakan [format sprint](sprint-template.md) untuk detail tambahan. Jika sebuah pengujian tidak dapat dilakukan, tulis sebab dan tahap yang terhambat.
 
 | Kartu / AC | Revisi dasar → kandidat | Perubahan dan area terdampak | Tes / hasil aktual / artefak | Reviewer dan keputusan |
 |---|---|---|---|---|
+| S0-02 / 02-A–D | `d9122e0` → `147dc72` | Kerangka dan batas modul | QA awal mencakup assembleDebug dan 82 pemeriksaan fixture. Run 5 meluluskan build backend, frontend dan arch-check. | QA-02 lulus. Siap review. |
+| S0-03 / 03-A–D | `347e53c` → `147dc72` | OpenAPI 0.2.1 terintegrasi pada `74fbbfa` | Lint, diff, tipe, privasi dan tes kontrak lulus. Smoke mencakup respons 503. | QA-03 dan QA-07 lulus. Siap review. |
+| S0-04 / 04-A–G | `bbe3c6a` → `147dc72` | Kalibrasi transaksi dan perbaikan duplikasi | QA-fix melaporkan 17 tes lulus dan nol klon. Run 5 meluluskan kalibrasi PostgreSQL serta pemeriksaan duplikasi. | QA-04 dan QA-fix lulus. Siap review. |
 | S0-05 / 05-C | `6c2005d` → `147dc72` | Instrumentasi smoke dan identitas bukti | [Run 5](https://github.com/lykim/leave-calendar/actions/runs/51177396640) lulus 31/31, termasuk profil kedua biner | T2 meninjau perbaikan. T1 mengonfirmasi hasil CI. Siap review. |
+| S0-06 / 06-A–E | `bbe3c6a` → `147dc72` | Kalender dan triase TypeScript | Smoke dan gate TypeScript lulus. Batas bukti Android pascarefactor tercatat pada F04. | QA-06, QA-07 dan QA-fix lulus. Siap review. |
+| S0-07 / 07-A–D dan 07-S | `e8fd654` → `147dc72` | Jalur browser, API dan PostgreSQL | QA-fix melaporkan 39/39. Run 5 meluluskan smoke penerimaan dan pengumpulan profil kedua biner. | QA-07 dan QA-fix lulus. Siap review. |
 
 | Temuan dan kartu | Dampak dan cara reproduksi | Penanggung jawab | Perbaikan dan commit | Bukti verifikasi ulang |
 |---|---|---|---|---|
