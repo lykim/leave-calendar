@@ -1,13 +1,15 @@
 # Override atas e2e/compose.yml: biner terinstrumentasi; profil tiap launcher ke volume sendiri.
+# Dockerfile ada di e2e/, bukan di sini: bake Compose hanya boleh membaca berkas di direktori proyek compose (e2e/)
+# dan konteks build (backend/); jalur lain ditolak di CI ("additional privileges requested"). Isinya tetap ikut hashGate.
 services:
   api:
     build:
-      dockerfile: ../ci/instrumentasi/launchers.Dockerfile
+      dockerfile: ../e2e/launchers-instrumentasi.Dockerfile
     volumes:
       - cov-fixture:/cov
   api-prod:
     build:
-      dockerfile: ../ci/instrumentasi/launchers.Dockerfile
+      dockerfile: ../e2e/launchers-instrumentasi.Dockerfile
     volumes:
       - cov-produksi:/cov
 

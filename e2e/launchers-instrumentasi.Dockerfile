@@ -1,4 +1,5 @@
-# Build terinstrumentasi untuk mengumpulkan coverage dari smoke. Bukan artefak produksi.
+# Build terinstrumentasi untuk mengumpulkan coverage dari smoke (gate S0-05, dipakai ci/instrumentasi/compose.yml). Bukan artefak produksi.
+# Berkas ini ikut hashGate (ci/lib/bukti.mjs) walau di luar ci/: bake Compose hanya membaca dari e2e/ dan backend/.
 # Konteks: ../backend. `%c` + relocation = profil ditulis selagi proses jalan; API tidak menangani SIGTERM,
 # jadi tanpa ini profilnya kosong saat container dihentikan.
 FROM rust:1.100.1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d AS build

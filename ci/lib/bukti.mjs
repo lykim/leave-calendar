@@ -27,9 +27,12 @@ export function hashPohon(akar) {
 }
 
 const GATE = fileURLToPath(new URL("../", import.meta.url));
+/** Dockerfile instrumentasi smoke harus di e2e/ (bake Compose hanya membaca direktori proyek compose dan konteks build). */
+export const BERKAS_GATE_LUAR = [fileURLToPath(new URL("../../e2e/launchers-instrumentasi.Dockerfile", import.meta.url))];
 
-/** Skrip, ambang, pengecualian (groups.mjs), triase dan versi alat gate: seluruh folder ci/. */
-export const hashGate = (dir = GATE) => hashPohon(dir);
+/** Skrip, ambang, pengecualian (groups.mjs), triase dan versi alat gate: seluruh folder ci/, ditambah berkas gate di luar ci/. */
+export const hashGate = (dir = GATE, luar = BERKAS_GATE_LUAR) =>
+  createHash("sha256").update([dir, ...luar].map(hashPohon).join()).digest("hex");
 
 /** Satu akar, atau beberapa (duplikasi memindai lebih dari satu pohon). */
 export function hashSumberBukti(akar) {

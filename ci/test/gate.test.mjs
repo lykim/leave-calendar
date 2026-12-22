@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { daftarBerkas, hashGate, hashPohon, periksaBukti } from "../lib/bukti.mjs";
+import { BERKAS_GATE_LUAR, daftarBerkas, hashGate, hashPohon, periksaBukti } from "../lib/bukti.mjs";
 import { crap, gateCoverage, gateCrap, nilaiKelompok } from "../lib/gate.mjs";
 import { fungsiLlvm, padukan as padukanRust, rentangTes, gabungLlvm } from "../lib/rust.mjs";
 import { padukan as padukanTs, ukurBerkas } from "../lib/ts.mjs";
@@ -270,7 +270,15 @@ test("tidak ada berkas gate yang diabaikan git", () => {
 test("berkas instrumentasi ada dan ikut hashGate", () => {
   const ci = fileURLToPath(new URL("../", import.meta.url));
   const masuk = daftarBerkas(ci).map((f) => f.replaceAll("\\", "/"));
-  for (const nama of ["instrumentasi/compose.yml", "instrumentasi/launchers.Dockerfile"]) {
-    assert.ok(masuk.some((f) => f.endsWith(nama)), nama);
+  assert.ok(masuk.some((f) => f.endsWith("instrumentasi/compose.yml")), "compose.yml");
+  // Dockerfile-nya di e2e/ (syarat bake Compose), jadi dijamin lewat BERKAS_GATE_LUAR, bukan lewat pohon ci/.
+  for (const f of BERKAS_GATE_LUAR) {
+    assert.ok(existsSync(f), f);
+    assert.ok(f.replaceAll("\\", "/").endsWith("e2e/launchers-instrumentasi.Dockerfile"), f);
   }
+  assert.notEqual(hashGate(), hashGate(ci, []), "Dockerfile instrumentasi harus mengubah hashGate");
+  // Berkas gate di luar ci/ juga tidak boleh diabaikan git.
+  const akar = fileURLToPath(new URL("../../", import.meta.url));
+  const r = jalan("git", ["check-ignore", "-q", "--no-index", ...BERKAS_GATE_LUAR], { cwd: akar, diam: true, bolehGagal: true });
+  assert.equal(r.status, 1, "berkas gate luar diabaikan git");
 });
