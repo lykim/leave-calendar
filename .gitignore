@@ -28,3 +28,8 @@ coverage/
 mutants.out/
 *.lcov
 .claude/settings.local.json
+
+# Laporan gate dan artefak alat ukur
+reports/
+.stryker-tmp/
+mutants.out.old/
