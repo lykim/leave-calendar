@@ -35,20 +35,20 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
-| S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | F01 dan dua temuan rendah ditutup. | `1f3122f` → `9febd1a` |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Verifikasi · Dalam QA | 05-A/B/C terbukti. Kandidat uji 2 gagal pada coverage dan CRAP Rust, mutasi Rust dan TypeScript serta duplikasi. | QA pada `6a8a773` → — |
-| S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F04 ditutup. Smoke Chrome lulus setelah refactor. Android dan TalkBack belum diuji ulang. | `7805af1` → `3c94e96` |
-| S0-07 | Demo E2E terintegrasi | Menunggu pemeriksaan sprint | Smoke pascaintegrasi lulus pada `424a6c5`. | `f78f69b` → `424a6c5` |
+| S0-04 | Bukti konkurensi dan rollback atomik | Perbaikan | Duplikasi kalibrasi diperbaiki di cabang fix-ts. Verifikasi ulang tertunda. | `1f3122f` → `9febd1a` |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Verifikasi · Dalam QA | 05-A/B/C terbukti. Penggabungan profil Rust dijadwalkan setelah QA-05. | QA pada `6a8a773` → — |
+| S0-06 | Fondasi visual kalender pribadi | Perbaikan | F01–F04 ditutup. Triase mutasi TypeScript menunggu review dan uji penuh. | `7805af1` → `3c94e96` |
+| S0-07 | Demo E2E terintegrasi | Perbaikan | Coverage, CRAP dan mutasi Rust dari kandidat uji 2. | `f78f69b` → `424a6c5` |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
 | S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 82 pemeriksaan fixture lulus pada `8c2fb3e`. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
-| S0-04 | Sonnet 5.6 · t12 · db-004 | QA-04 · t14 | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
+| S0-04 | Sonnet 5.6 · t12 db-004 → t1b fix-ts | QA-04 · t14 | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
 | S0-05 | Sonnet 5.6 · t13 · gate-005 | QA-05 · t18 | — | Push dan PR #1 lulus. Smoke Linux lulus dalam 173 detik. Keputusan QA-05 masih ditunggu. |
-| S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b | QA-06 · t10 (awal) | QA-07 (F04) | QA awal meluluskan 06-A–E. QA-07 menyatakan F04 layak pada `7805af1`, 57/57 tes lulus. |
-| S0-07 | Sonnet 5.6 · t15 · e2e-007 | QA-07 · t16 | QA-07 · t16 (pra-Siap) | QA-07 meluluskan 39/39 hasil pada `f78f69b` dan `424a6c5`. |
+| S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b → t1b fix-ts | QA-06 · t10 (awal) | QA-07 (F04) | QA awal meluluskan 06-A–E. QA-07 menyatakan F04 layak pada `7805af1`, 57/57 tes lulus. |
+| S0-07 | Sonnet 5.6 · t15 e2e-007 → t19 fix-007 | QA-07 · t16 | QA-07 · t16 (pra-Siap) | QA-07 meluluskan 39/39 hasil pada `f78f69b` dan `424a6c5`. |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
 
@@ -239,6 +239,21 @@ t15 menyerahkan `calibration/s0-07/RENCANA-UJI.md` pada `4870e1a`. QA-07 (Sonnet
 **Backlog Sprint 1 · Tiga temuan rendah.** Tetapkan batas waktu pernyataan SQL, tambahkan pemeriksaan variabel lingkungan fixture pada worker dan koreksi kode keluar saat build produksi gagal dari 2 menjadi 1.
 
 **07-C · OpenAPI 0.2.1.** Uji dengan dan tanpa muat ulang halaman lulus. Saat basis data tidak terjangkau, API mengembalikan 503 `{"code":"UNAVAILABLE"}`. UI menampilkan “Gagal memuat” tanpa data lama. Setelah basis data pulih, percobaan ulang dengan sesi yang sama berhasil.
+
+### Perbaikan setelah kandidat uji 2
+
+T1 memulai dua sesi Sonnet 5.6 secara paralel dari `15c7a56`. Revisi integrasi pada kartu S0-04, S0-06 dan S0-07 tetap menjadi acuan awal sampai perbaikan diverifikasi ulang.
+
+| Kartu | Penanggung jawab | Lingkup dan bukti yang diperlukan |
+|---|---|---|
+| S0-07 | t19 · fix-007 · `../calendar-wt-fix007` · `s0/S0-07-gate` | Refactor fungsi Rust dengan CC > 10. Tambah tes unit untuk database, fixture dan launcher. Ukur ulang coverage Rust ≥ 95% serta CRAP ≤ 10 per fungsi. Triase 18 mutan lolos dengan tes regresi dan laporkan 8 kegagalan kompilasi terpisah. |
+| S0-06 | t1b · fix-ts · `../calendar-wt-fixts` · `s0/S0-06-mutan` | Triase 99 mutan TypeScript lolos, 7 timeout dan 1 kegagalan pada run CI. Tambah tes untuk celah nyata. |
+| S0-04 | t1b · fix-ts | Perubahan `78eb426` menyatukan parameter publikasi untuk menghilangkan duplikasi. Verifikasi ulang pemindaian dan 17 tes PostgreSQL pada revisi perbaikan. |
+| S0-05 | t13 · gate-005 | Setelah QA-05, gabungkan profil lintas proses pada SHA yang sama. Validasi pemetaan biner dan fitur serta pisahkan bukti fixture dari coverage produksi. |
+
+**Hasil sementara fix-ts.** Menurut `git show a8cd143:calibration/s0-06/HASIL-MUTAN.md`, tiga run parsial lokal menghasilkan 485 mutan tertangkap, 9 usulan ekuivalen, 8 timeout yang dikaitkan dengan loop dan 0 kegagalan lain dari 502 mutan. Identitas 7 timeout CI sebelumnya belum tersedia untuk dicocokkan. Uji penuh pada revisi kandidat baru dan review independen masih diperlukan.
+
+**Usulan triase S0-05 untuk ADR-009-F.** Lindungi perubahan `ci/triase-mutasi.json` lewat 05-K. Kaitkan identitas unik mutan, status aktual, alasan, bukti dan reviewer dengan revisi yang ditinjau. Pisahkan timeout dari mutan tertangkap. Status `timeout-loop` memerlukan bukti loop yang dapat direproduksi. Entri usang hanya memicu peringatan dan tidak meluluskan temuan baru. Tahan gate untuk temuan tanpa bukti yang cocok atau celah tes yang belum ditutup.
 
 ## Acceptance criteria
 
