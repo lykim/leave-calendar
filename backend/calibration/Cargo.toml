@@ -1,0 +1,18 @@
+# Kalibrasi S0-04. Workspace sendiri: tidak masuk Cargo.lock atau build produksi.
+[workspace]
+
+[package]
+name = "calibration-s0-04"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "uuid"] }
+uuid = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -29,24 +29,24 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
-| S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
+| S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | F01 dan dua temuan rendah ditutup. | `1f3122f` → `9febd1a` |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Kalibrasi lokal berjalan. Eksekusi GitHub Actions menunggu repositori PO. | — |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F03 ditutup. | `ce09513` → `654652c` |
-| S0-07 | Demo E2E terintegrasi | Backlog | QA pra-Siap | — |
+| S0-07 | Demo E2E terintegrasi | Dikerjakan (pra-Siap) | Penyusunan rencana uji. Implementasi menunggu tinjauan independen QA-07. | — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
 | S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 82 pemeriksaan fixture lulus pada `8c2fb3e`. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
-| S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
-| S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
+| S0-04 | Sonnet 5.6 · t12 · db-004 | QA-04 · t14 | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
+| S0-05 | Sonnet 5.6 · t13 · gate-005 | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
 | S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 · t10 | — | QA-06 mengonfirmasi 06-A–E lulus di Chrome dan WebView emulator, Vitest 37/37 lulus dan bukti Android memadai. |
-| S0-07 | — | — | — | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
+| S0-07 | Sonnet 5.6 · t15 · e2e-007 | — | QA-07 (pra-Siap) | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
 
-S0-02 dan S0-03 sudah terintegrasi. Uji 01-D masih menunggu restart T1. S0-06 dari gelombang 2 juga sudah terintegrasi. S0-04 dan S0-05 dapat disiapkan paralel setelah integrasi S0-02. Lengkapi penugasan keduanya dan QA independen pra-Siap untuk S0-04. Kalibrasi lokal S0-05 dapat dimulai setelah penugasan. Verifikasi GitHub Actions memerlukan repositori GitHub dari PO.
+S0-02 dan S0-03 sudah terintegrasi. Uji 01-D masih menunggu restart T1.
 
 | Kartu | Worktree | Branch | Revisi awal tugas |
 |---|---|---|---|
@@ -138,6 +138,56 @@ PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-0
 **TalkBack.** Bukti pelaksana di emulator mencakup navigasi tanggal lewat geser maju dan teks ucapan di layar. Perangkat fisik dan tablet belum diuji.
 
 **Backlog S0-06 / Sprint 1 · Nonblokir.** Periksa label TalkBack untuk sel terpilih, uji pemilihan dengan ketuk dua kali, telusuri fokus yang berpindah ke `body` saat aplikasi kembali dari latar belakang dan periksa tata letak pada lebar 305 piksel.
+
+### Checkpoint gelombang 2 · Dibuka 22 Desember 2026
+
+S0-06 sudah terintegrasi. T1 memulai S0-04 dan S0-05 secara paralel dari revisi yang sama.
+
+| Kartu | Worktree | Branch | Revisi awal tugas |
+|---|---|---|---|
+| S0-04 | `../calendar-wt-s0-04` | `s0/S0-04` | `9ea84a4` |
+| S0-05 | `../calendar-wt-s0-05` | `s0/S0-05` | `9ea84a4` |
+
+**S0-04 · Tinjauan independen pra-Siap.** t12 (`--permission-mode default`) menyerahkan rencana uji pada `ea88a54`. Baca dengan `git show ea88a54:calibration/s0-04/RENCANA-UJI.md`. QA-04 (Sonnet 5.6, t14, `qa-04`) memulai tinjauan di `../calendar-wt-qa04` dengan HEAD terlepas pada revisi tersebut.
+
+**Keputusan QA-04 · Perlu revisi kecil.** T1 memindahkan kartu dari Siap ke Dikerjakan. QA-04 menerima tiga pilihan desain berikut.
+
+- Tempatkan flow tiruan di crate `backend/calibration`, terpisah dari `core/flows`.
+- Gunakan Docker Compose untuk PostgreSQL uji sebagai pengganti Testcontainers.
+- Sertakan tabel `policy` dalam urutan penguncian dan baca ulang ambang dari basis data.
+
+T1 meneruskan lima revisi wajib berikut kepada db-004 sebelum verifikasi runtime.
+
+| ID | Bukti yang wajib disertakan |
+|---|---|
+| S0-04-R01 | Saat koneksi kedua menjalankan pernyataan penguncian `team`, tunjukkan melalui `pg_blocking_pids` bahwa koneksi pertama memblokirnya. |
+| S0-04-R02 | Untuk 04-E, pilih satu anggota dari ID 1–4 yang sudah memiliki jadwal. Buktikan `INSERT` berhasil dan `COMMIT` transaksi yang sama gagal dengan SQLSTATE `23P01`. Verifikasi rollback dari koneksi lain. |
+| S0-04-R03 | Untuk 04-D, buktikan peta konsumen menentukan penerima dan kedua modul memakai satu ID transaksi (`txid`). Kesamaan PID saja belum membuktikan satu transaksi. |
+| S0-04-R04 | Uji dua tim dengan urutan masukan berlawanan dan verifikasi urutan penguncian aktual tetap konsisten. |
+| S0-04-R05 | Jalankan kontrol negatif secara otomatis dan periksa hasil yang diharapkan untuk setiap kontrol. |
+
+**S0-04 · Verifikasi runtime.** t12 menyerahkan `c485950`. Menurut `git show c485950:calibration/s0-04/HASIL.md`, 7 tes konkurensi dan 8 tes atomisitas lulus pada PostgreSQL 16.15 dengan `btree_gist` 1.7. Cakupan meliputi 04-A–G dan kontrol negatif otomatis K1–K4. QA-04 (t14) menjalankan verifikasi penuh di `../calendar-wt-qa04` pada revisi yang sama.
+
+**QA awal pada `c485950`.** QA-04 mengonfirmasi 15/15 tes lulus, bukti tunggu dari log server dan 6/6 mutasi tertangkap. QA menemukan satu masalah sedang (S0-04-F01) dan dua masalah rendah. Pada F01, `commit()` melaporkan sukses ketika PostgreSQL menjawab `COMMIT` dengan `ROLLBACK` tanpa error karena transaksi sudah batal.
+
+**QA akhir dan integrasi.** Pada `1f3122f`, QA-04 meluluskan 04-A–G, mengonfirmasi mutasi tertangkap dan menutup ketiga temuan. T1 menggabungkan revisi itu melalui merge `9febd1a` dan menghentikan sesi t12 serta t14 setelah integrasi.
+
+**Backlog Sprint 1**
+
+- Buktikan ACV-05 pada `core/flows` produksi. Kalibrasi memakai flow tiruan. Untuk 04-G, pelaksana menyimulasikan hilangnya konfirmasi dengan membuang hasil commit.
+- Terapkan pola F01 pada unit kerja produksi dan usulkan sebagai catatan implementasi [ADR-006](adr-006.md). Periksa status transaksi sebelum `COMMIT`. Kalibrasi memakai `SELECT 1` pada transaksi yang sama. Uji regresi harus memastikan transaksi yang sudah batal menghasilkan `CommitError::Aborted` pada `25P02`, tanpa perubahan tersimpan, dan koneksi dapat dipakai kembali.
+
+**Pemeriksaan kandidat S0-05.** Crate `backend/calibration` berada di luar workspace utama. Jalankan seluruh tesnya secara eksplisit di `candidate.yml` dengan layanan PostgreSQL dan simpan hasil sebagai artefak. Pada `1f3122f` terdapat 17 tes (7 konkurensi dan 10 atomisitas). Jalankan `arch-check` terpisah untuk crate ini atau dokumentasikan pengecualiannya.
+
+**S0-05 · Kalibrasi lokal.** t13 mengalibrasi alat secara lokal dan menulis workflow GitHub Actions. Eksekusi di GitHub dan pengumpulan bukti CI menunggu PO membuat repositori.
+
+### Checkpoint gelombang 3 · S0-07 dibuka pra-Siap pada 22 Desember 2026
+
+T1 menugaskan t15 (`e2e-007`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-07`, branch `s0/S0-07` dari `9febd1a`. Revisi awal ini mencakup integrasi S0-02, S0-04 dan S0-06. Sesuai [rencana teknis](sprint-0-plan.md) revisi `ef3b3ab`, S0-07 berjalan paralel dengan S0-05.
+
+Pelaksana S0-07 menyusun `RENCANA-UJI.md` yang merinci pembuatan `backend/launchers/api-test`, perintah smoke dan artefak hasil uji. S0-05 mengelola workflow GitHub Actions yang menjalankan perintah tersebut dan menyimpan artefak.
+
+QA-07 meninjau isolasi fixture dan sesi uji secara independen. Catat hasil tinjauan dan selesaikan temuan yang menghambat sebelum memulai implementasi.
 
 ## Acceptance criteria
 
