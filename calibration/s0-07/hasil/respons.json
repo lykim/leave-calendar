@@ -1,0 +1,270 @@
+[
+  {
+    "id": "07-S uji: tanpa cookie",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S uji: token tak dikenal",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S uji: idle lewat 30 menit",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S uji: absolut lewat 12 jam",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S uji: anggota nonaktif",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S uji: sesi dicabut",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S produksi: tanpa cookie",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S produksi: token tak dikenal",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S produksi: idle lewat 30 menit",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S produksi: absolut lewat 12 jam",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S produksi: anggota nonaktif",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-S produksi: sesi dicabut",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHENTICATED"
+    }
+  },
+  {
+    "id": "07-A/B",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "month": "2027-03",
+      "items": [
+        {
+          "scheduleId": "sch-e4eb2b8c4ac5",
+          "startDate": "2027-02-01",
+          "endDate": "2027-03-14"
+        }
+      ]
+    }
+  },
+  {
+    "id": "07-A/B",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "month": "2027-03",
+      "items": [
+        {
+          "scheduleId": "sch-74e323292ee4",
+          "startDate": "2027-02-06",
+          "endDate": "2027-03-15"
+        }
+      ]
+    }
+  },
+  {
+    "id": "07-A",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "month": "2027-03",
+      "items": [
+        {
+          "scheduleId": "sch-474da8414e62",
+          "startDate": "2027-02-20",
+          "endDate": "2027-03-10"
+        }
+      ]
+    }
+  },
+  {
+    "id": "07-B",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "month": "2027-03",
+      "items": [
+        {
+          "scheduleId": "sch-faf545c58f00",
+          "startDate": "2027-02-16",
+          "endDate": "2027-03-12"
+        }
+      ]
+    }
+  },
+  {
+    "id": "07-B",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "month": "2027-03",
+      "items": [
+        {
+          "scheduleId": "sch-7680bab5e835",
+          "startDate": "2027-02-19",
+          "endDate": "2027-03-23"
+        }
+      ]
+    }
+  },
+  {
+    "id": "07-C muat ulang",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "month": "2027-03",
+      "items": [
+        {
+          "scheduleId": "sch-5155adf2781e",
+          "startDate": "2027-02-08",
+          "endDate": "2027-03-24"
+        }
+      ]
+    }
+  },
+  {
+    "id": "07-C muat ulang",
+    "status": 503,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "code": "UNAVAILABLE"
+    }
+  },
+  {
+    "id": "07-C muat ulang",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "month": "2027-03",
+      "items": [
+        {
+          "scheduleId": "sch-5155adf2781e",
+          "startDate": "2027-02-08",
+          "endDate": "2027-03-24"
+        }
+      ]
+    }
+  },
+  {
+    "id": "07-C tanpa muat ulang",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "month": "2027-03",
+      "items": [
+        {
+          "scheduleId": "sch-23ebf9b156c7",
+          "startDate": "2027-02-26",
+          "endDate": "2027-03-19"
+        }
+      ]
+    }
+  },
+  {
+    "id": "07-C tanpa muat ulang",
+    "status": 503,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "code": "UNAVAILABLE"
+    }
+  },
+  {
+    "id": "07-C tanpa muat ulang",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "month": "2027-03",
+      "items": [
+        {
+          "scheduleId": "sch-23ebf9b156c7",
+          "startDate": "2027-02-26",
+          "endDate": "2027-03-19"
+        }
+      ]
+    }
+  }
+]

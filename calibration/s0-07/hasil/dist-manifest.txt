@@ -1,0 +1,24 @@
+# sebelum
+07058291b6793d7f8d2c2e001d34c5479a46fc8a01a9170414a8129a89d6d520  1797938137229.7163  assets/atkinson-hyperlegible-latin-400-normal-BbWidj28.woff
+d64ba838ef5472bba248620ec4fd8b5aa7cf0db2908e0bb230600caf279ba7bc  1797938137231.7407  assets/atkinson-hyperlegible-latin-400-normal-BrHNak5F.woff2
+577513bf8ebccb89f1852481d87eecbf2e10f703fbdad5ff341dd6d12d4972bd  1797938137231.7407  assets/atkinson-hyperlegible-latin-700-normal-BK6Glc0m.woff
+140e2bd25a7315c8a062508391426b0d8c3297400c947b8d847be28f73a199f0  1797938137231.7407  assets/atkinson-hyperlegible-latin-700-normal-GZI4o3u0.woff2
+1508621ca1c54c1d6da73271b97ad811eccca0b71ca153c45d8979fb05d916c9  1797938137233.2603  assets/atkinson-hyperlegible-latin-ext-400-normal-Bbz-b3yf.woff
+61eeb0eb8b881a84d069e67be1723f5b353b0b9b866ad8e7ad9dba66cdc4dabd  1797938137233.2603  assets/atkinson-hyperlegible-latin-ext-400-normal-DRk46D-x.woff2
+840ced16f975d8abc2594b436d0206649e0c2a7327e36750ff849d3d37c3c02e  1797938137233.2603  assets/atkinson-hyperlegible-latin-ext-700-normal-BoVPHkS0.woff2
+a972ec9852f92856f15f3d07d340427906d0a1e33f5be740840ab43821f174a0  1797938137233.2603  assets/atkinson-hyperlegible-latin-ext-700-normal-CKkU2Dpt.woff
+a207fd01bcc3f679683a018367f8bcb1c63ffb9acfa20611ffd9b1396383de98  1797938137233.2603  assets/index--GIyFG9g.css
+96fec75086fd31d6d3737d8a12f78240a23d797a8f3560ec3e7d5303b4276453  1797938137229.7163  assets/index-oR2LKY1x.js
+31c88bc01c5a2a6ce83227e761c6dd87b425e50c64b094cd5ba364c286092842  1797938137233.2603  index.html
+# sesudah
+07058291b6793d7f8d2c2e001d34c5479a46fc8a01a9170414a8129a89d6d520  1797938137229.7163  assets/atkinson-hyperlegible-latin-400-normal-BbWidj28.woff
+d64ba838ef5472bba248620ec4fd8b5aa7cf0db2908e0bb230600caf279ba7bc  1797938137231.7407  assets/atkinson-hyperlegible-latin-400-normal-BrHNak5F.woff2
+577513bf8ebccb89f1852481d87eecbf2e10f703fbdad5ff341dd6d12d4972bd  1797938137231.7407  assets/atkinson-hyperlegible-latin-700-normal-BK6Glc0m.woff
+140e2bd25a7315c8a062508391426b0d8c3297400c947b8d847be28f73a199f0  1797938137231.7407  assets/atkinson-hyperlegible-latin-700-normal-GZI4o3u0.woff2
+1508621ca1c54c1d6da73271b97ad811eccca0b71ca153c45d8979fb05d916c9  1797938137233.2603  assets/atkinson-hyperlegible-latin-ext-400-normal-Bbz-b3yf.woff
+61eeb0eb8b881a84d069e67be1723f5b353b0b9b866ad8e7ad9dba66cdc4dabd  1797938137233.2603  assets/atkinson-hyperlegible-latin-ext-400-normal-DRk46D-x.woff2
+840ced16f975d8abc2594b436d0206649e0c2a7327e36750ff849d3d37c3c02e  1797938137233.2603  assets/atkinson-hyperlegible-latin-ext-700-normal-BoVPHkS0.woff2
+a972ec9852f92856f15f3d07d340427906d0a1e33f5be740840ab43821f174a0  1797938137233.2603  assets/atkinson-hyperlegible-latin-ext-700-normal-CKkU2Dpt.woff
+a207fd01bcc3f679683a018367f8bcb1c63ffb9acfa20611ffd9b1396383de98  1797938137233.2603  assets/index--GIyFG9g.css
+96fec75086fd31d6d3737d8a12f78240a23d797a8f3560ec3e7d5303b4276453  1797938137229.7163  assets/index-oR2LKY1x.js
+31c88bc01c5a2a6ce83227e761c6dd87b425e50c64b094cd5ba364c286092842  1797938137233.2603  index.html

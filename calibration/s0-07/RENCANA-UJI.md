@@ -190,6 +190,8 @@ CI **tidak** memasang `CALENDAR_TEST_FIXTURE`; skrip memasangnya sendiri hanya d
 
 Exit: `0` lulus, `1` kasus uji gagal, `2` lingkungan tidak bisa disiapkan.
 
+**Satu smoke per mesin:** nama proyek compose tetap `calendar-s0-07`, dengan `down -v` di awal dan akhir run. Bila proyek itu sedang berjalan, atau run lain memegang kunci port `127.0.0.1:47007`, skrip langsung keluar dengan exit `2` tanpa menyentuh apa pun.
+
 `npm run smoke` exit `0` **hanya** bila semua ID (kontrol negatif CA, D1–D6, 07-A/B demo, 07-A, 07-B, kedua 07-C, 07-S pada kedua biner) benar-benar dijalankan dan lulus. Daftar ID wajib dicocokkan dengan laporan; `skip`, `only` (`forbidOnly`), atau ID yang hilang = gagal. Artefak lama di folder keluaran (hanya berkas yang namanya ada di tabel di bawah) dihapus di awal run.
 
 | Artefak | Isi |
@@ -199,7 +201,7 @@ Exit: `0` lulus, `1` kasus uji gagal, `2` lingkungan tidak bisa disiapkan.
 | `respons.json` | status, badan, dan header daftar-izin (`content-type`, `cache-control`); tanpa `cookie`/`set-cookie` |
 | `07d.txt` | keluaran D1–D6 |
 | `dist-manifest.txt` | sidik `dist/` sebelum dan sesudah |
-| `log/{api,caddy,postgres,runner}.log` | log, ditulis juga saat gagal |
+| `log/{api,api-prod,caddy,postgres,browser}.log` | log, ditulis juga saat gagal; keluaran runner di stdout |
 
 Sebelum selesai, skrip memindai semua artefak teks untuk token dan digestnya; temuan = gagal dan berkasnya dihapus. Playwright trace dimatikan karena memuat cookie. `bukti/` diabaikan git; bukti terpilih disalin ke `calibration/s0-07/` bersama HASIL.md. S0-05 cukup mengunggah folder `CALENDAR_SMOKE_OUT`.
 
