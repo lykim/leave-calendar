@@ -2,7 +2,7 @@
 
 Pelaksana: skeleton-002 (Sonnet). Dikerjakan 22 Desember 2026 di branch `s0/S0-02`, dasar `8c078ca`. QA-02 menguji `7ee07f7`: 02-A..D lulus tanpa blokir, dengan dua perbaikan yang sudah dikerjakan di bawah. Perbaikannya belum diuji ulang QA.
 
-Verifikasi clone bersih: seluruh build (backend, web, APK) pada `9f92a23`; setelah perbaikan QA, backend (build, clippy, fmt, arch-check) dan fixture 02-B..H pada `a215268` (aturan final wiring, 02-B..J). Commit setelahnya hanya mengubah laporan ini.
+Verifikasi clone bersih: seluruh build (backend, web, APK) pada `9f92a23`; setelah perbaikan QA dan aturan final, backend (build debug dan release, clippy, fmt, arch-check) dan fixture 02-B..J pada `a215268`. Commit setelahnya hanya mengubah laporan ini.
 
 ## Toolchain
 
