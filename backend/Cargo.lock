@@ -27,6 +27,7 @@ dependencies = [
  "leave_calendar",
  "sha2",
  "sqlx",
+ "tokio",
 ]
 
 [[package]]
@@ -711,6 +712,7 @@ dependencies = [
  "axum",
  "identity_access",
  "leave_calendar",
+ "sqlx",
  "tokio",
 ]
 
@@ -720,6 +722,7 @@ version = "0.1.0"
 dependencies = [
  "adapters-persistence",
  "launcher-api",
+ "sqlx",
  "tokio",
 ]
 
