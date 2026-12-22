@@ -38,3 +38,21 @@ pub async fn serve(config: Config) -> Result<(), Box<dyn std::error::Error + Sen
     axum::serve(listener, adapters_http::router(sessions, calendar)).await?;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn system_clock_reads_the_current_epoch_second() {
+        let now = || {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .expect("sesudah epoch")
+                .as_secs() as i64
+        };
+        let before = now();
+        let read = SystemClock.now_epoch_seconds();
+        assert!((before..=now()).contains(&read), "{read}");
+    }
+}
