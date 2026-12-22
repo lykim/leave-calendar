@@ -2,7 +2,7 @@
 
 Pelaksana: skeleton-002 (Sonnet). Dikerjakan 22 Desember 2026 di branch `s0/S0-02`, dasar `8c078ca`. QA-02 menguji `7ee07f7`: 02-A..D lulus tanpa blokir, dengan dua perbaikan yang sudah dikerjakan di bawah. Perbaikannya belum diuji ulang QA.
 
-Verifikasi clone bersih: seluruh build (backend, web, APK) pada `9f92a23`; setelah perbaikan QA, backend (build, clippy, fmt, arch-check) dan fixture 02-B..H pada `03d7607`. Commit setelahnya hanya mengubah laporan ini.
+Verifikasi clone bersih: seluruh build (backend, web, APK) pada `9f92a23`; setelah perbaikan QA, backend (build, clippy, fmt, arch-check) dan fixture 02-B..H pada `a215268` (aturan final wiring, 02-B..J). Commit setelahnya hanya mengubah laporan ini.
 
 ## Toolchain
 
@@ -42,12 +42,12 @@ npm run android:apk    # build web, cap sync, gradlew assembleDebug
 
 APK: `frontend/android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Kalibrasi 02-A sampai 02-H
+## Kalibrasi 02-A sampai 02-J
 
 Fixture menerapkan cacat ke salinan sementara, memastikan salinan itu lulus sebelum cacat, lalu mencocokkan penolakan yang dimaksud. Sidik jari `backend/` dibandingkan sebelum dan sesudah.
 
 ```sh
-for f in b c d e f g h; do node calibration/s0-02/02-$f.mjs; done
+for f in b c d e f g h i j; do node calibration/s0-02/02-$f.mjs; done
 node calibration/s0-02/frontend-arah-impor.mjs   # setelah npm ci
 ```
 
@@ -75,7 +75,7 @@ PELANGGARAN [c] core/flows/src/lib.rs:3: `flows` memakai `leave_management::cont
 === 02-D varian: glob
 PELANGGARAN [c] core/flows/src/lib.rs:3: `flows` memakai `leave_management::*`; batasnya `leave_management::application`
 === 02-D varian: application membocorkan outport
-PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub use crate::outport::LeaveScheduleRepository;` mengekspor ulang domain atau outport
+PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub use crate::outport::LeaveScheduleRepository;` menyebut atau mengeluarkan domain atau outport
 === 02-E handler http memanggil repository: use outport
 PELANGGARAN [d] adapters/http/src/lib.rs:4: `adapters-http` memakai `leave_management::outport::LeaveScheduleRepository`; batasnya `leave_management::application` dan `leave_management::contracts`
 === 02-E handler http memanggil repository: lintasan penuh tanpa use
@@ -118,27 +118,75 @@ PELANGGARAN [d] adapters/http/src/lib.rs:2: `adapters-http` memakai `leave_manag
 === 02-G normalisasi: leading ::
 PELANGGARAN [d] adapters/http/src/lib.rs:2: `adapters-http` memakai `leave_management::outport`; batasnya `leave_management::application` dan `leave_management::contracts`
 === 02-H pub type di application dipakai flows
-PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub type Repo = dyn crate::outport::LeaveScheduleRepository;` mengekspor domain atau outport
+PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub type Repo = dyn crate::outport::LeaveScheduleRepository;` menyebut atau mengeluarkan domain atau outport
 === 02-H varian: use lalu pub type
-PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub type Repo = dyn LeaveScheduleRepository;` mengekspor domain atau outport
+PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub type Repo = dyn LeaveScheduleRepository;` menyebut atau mengeluarkan domain atau outport
 === 02-H varian: alias privat berantai
-PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub type Repo = Dalam;` mengekspor domain atau outport
-=== 02-H varian: pub fn menerima port
-PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub fn terima(_: &dyn LeaveScheduleRepository) {}` mengekspor domain atau outport
+PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub type Repo = Dalam;` menyebut atau mengeluarkan domain atau outport
 === 02-H varian: pub fn mengembalikan port
-PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub fn ambil() -> Option<Box<dyn crate::outport::LeaveScheduleRepository>> {` mengekspor domain atau outport
-=== 02-H varian: batas generik pub fn
-PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub fn jalan<R>(_: R)` mengekspor domain atau outport
+PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub fn ambil() -> Option<Box<dyn crate::outport::LeaveScheduleRepository>> {` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/application.rs:2: tanda tangan publik `ambil` memakai `crate::outport::LeaveScheduleRepository`; hanya contracts dan std
 === 02-H varian: field pub pada struct
-PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub struct S {` mengekspor domain atau outport
+PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub struct S {` menyebut atau mengeluarkan domain atau outport
 === 02-H varian: tuple struct
-PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub struct S(pub Box<dyn crate::outport::LeaveScheduleRepository>);` mengekspor domain atau outport
+PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub struct S(pub Box<dyn crate::outport::LeaveScheduleRepository>);` menyebut atau mengeluarkan domain atau outport
 === 02-H varian: varian enum
-PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub enum E {` mengekspor domain atau outport
+PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub enum E {` menyebut atau mengeluarkan domain atau outport
 === 02-H varian: supertrait publik
-PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub trait T: crate::outport::LeaveScheduleRepository {}` mengekspor domain atau outport
+PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub trait T: crate::outport::LeaveScheduleRepository {}` menyebut atau mengeluarkan domain atau outport
 === 02-H varian: glob lalu pub type
-PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub type Repo = dyn LeaveScheduleRepository;` mengekspor domain atau outport
+PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub type Repo = dyn LeaveScheduleRepository;` menyebut atau mengeluarkan domain atau outport
+=== 02-I pub fn execute menerima tipe domain
+PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub fn execute(_: crate::domain::DomainId) {}` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/application.rs:2: tanda tangan publik `execute` memakai `crate::domain::DomainId`; hanya contracts dan std
+=== 02-I application: parameter port
+PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub fn execute(_: &dyn Repo) {}` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/application.rs:3: tanda tangan publik `execute` memakai `Repo`; hanya contracts dan std
+=== 02-I application: batas generik port
+PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub fn execute<R: Repo>(_: R) {}` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/application.rs:3: tanda tangan publik `execute` memakai `Repo`; hanya contracts dan std
+=== 02-I application: konstruktor DI di luar wiring
+PELANGGARAN [e] core/leave_management/src/application.rs:5: `pub fn baru(repo: R) -> Self {` menyebut atau mengeluarkan domain atau outport
+=== 02-I application: mengembalikan referensi port
+PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub fn ambil() -> &'static dyn Repo {` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/application.rs:3: tanda tangan publik `ambil` memakai `Repo`; hanya contracts dan std
+=== 02-I application: mengembalikan Option Box
+PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub fn ambil() -> Option<Box<dyn Repo>> {` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/application.rs:3: tanda tangan publik `ambil` memakai `Repo`; hanya contracts dan std
+=== 02-I application: mengembalikan generik dari impl
+PELANGGARAN [e] core/leave_management/src/application.rs:5: `pub fn isi(&self) -> &R {` menyebut atau mengeluarkan domain atau outport
+=== 02-I application: alias privat
+PELANGGARAN [e] core/leave_management/src/application.rs:4: `pub fn ambil() -> Option<Kotak> {` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/application.rs:4: tanda tangan publik `ambil` memakai `Kotak`; hanya contracts dan std
+=== 02-I application: tipe application bukan contracts
+PELANGGARAN [f] core/leave_management/src/application.rs:3: tanda tangan publik `execute` memakai `Perintah`; hanya contracts dan std
+=== 02-I application: tipe application sebagai hasil
+PELANGGARAN [f] core/leave_management/src/application.rs:3: tanda tangan publik `execute` memakai `Hasil`; hanya contracts dan std
+=== 02-I application: method trait publik
+PELANGGARAN [f] core/leave_management/src/application.rs:3: tanda tangan publik `Kasus` memakai `Perintah`; hanya contracts dan std
+=== 02-I wiring mengembalikan port
+PELANGGARAN [e] core/leave_management/src/wiring.rs:4: `pub fn bocor() -> Option<Box<dyn Repo>> {` mengeluarkan domain atau outport
+=== 02-I adapter mengeluarkan port: pub fn mengembalikan trait object
+PELANGGARAN [e] adapters/persistence/src/lib.rs:9: `pub fn bocor() -> Box<dyn leave_management::outport::LeaveScheduleRepository> {` mengeluarkan port dari adapter
+=== 02-I adapter mengeluarkan port: pub fn mengembalikan impl Trait
+PELANGGARAN [e] adapters/persistence/src/lib.rs:9: `pub fn bocor() -> impl leave_management::outport::LeaveScheduleRepository {` mengeluarkan port dari adapter
+=== 02-I adapter mengeluarkan port: field pub
+PELANGGARAN [e] adapters/persistence/src/lib.rs:9: `pub struct Wadah {` mengeluarkan port dari adapter
+=== 02-J flows memanggil wiring
+PELANGGARAN [d] core/flows/src/lib.rs:3: `flows` memakai `leave_management::wiring`; batasnya `leave_management::application`
+=== 02-J flows lewat alias crate memanggil wiring
+PELANGGARAN [c] core/flows/src/lib.rs:2: `flows` memakai seluruh crate `leave_management`; batasnya `leave_management::application`
+PELANGGARAN [d] core/flows/src/lib.rs:4: `flows` memakai `lm::wiring`; batasnya `lm::application`
+=== 02-J adapters/http memanggil wiring
+PELANGGARAN [d] adapters/http/src/lib.rs:3: `adapters-http` memakai `leave_management::wiring`; batasnya `leave_management::application` dan `leave_management::contracts`
+=== 02-J modul core lain memanggil wiring
+PELANGGARAN [d] core/leave_calendar/src/application.rs:3: `leave_calendar` memakai `leave_management::wiring`; batasnya `leave_management::application` dan `leave_management::contracts`
+=== 02-J persistence memanggil wiring
+PELANGGARAN [d] adapters/persistence/src/lib.rs:3: `adapters-persistence` memakai `leave_management::wiring`; batasnya `wiring` hanya untuk launchers
+=== 02-J persistence lewat glob memanggil wiring
+PELANGGARAN [d] adapters/persistence/src/lib.rs:2: `adapters-persistence` memakai `leave_management::*`; batasnya `wiring` hanya untuk launchers
+=== 02-J application mengekspor ulang wiring
+PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub use crate::wiring::baru;` mengekspor ulang wiring
 ```
 
 | Kasus | Ditolak oleh |
@@ -149,7 +197,9 @@ PELANGGARAN [e] core/leave_management/src/application.rs:3: `pub type Repo = dyn
 | 02-E handler HTTP memanggil repository/outport | arch-check (d). Compiler menerima. |
 | 02-F flows lintasan penuh ke domain tanpa `use` | arch-check (d). |
 | 02-G port diekspor ulang lewat adapter lalu dipakai HTTP | arch-check (e) pada pengekspor dan (d) pada pemakai, juga lewat dua tingkat. Varian normalisasi ditolak (d). |
-| 02-H port bocor lewat tanda tangan publik modul | arch-check (e). Port di field dan fungsi privat tetap diterima. |
+| 02-H port bocor lewat item publik modul | arch-check (e). Port di field dan fungsi privat tetap diterima. |
+| 02-I port atau domain pada tanda tangan publik di luar `wiring` | arch-check (e) dan (f). Kontrol positif: launcher merakit lewat `wiring::new` dengan repo dari persistence, lulus. |
+| 02-J `wiring` dipakai selain oleh launchers | arch-check (d); re-export dari `application` ditolak (e). |
 
 ## Klarifikasi ADR-002 (bukan perubahan ADR)
 
@@ -159,11 +209,23 @@ Keputusan T1 setelah review T2, menggantikan bunyi tugas awal "`domain` dan `out
 - Hanya `adapters/persistence`, `adapters/messaging` dan `launchers/*` yang boleh memakai `<modul>::outport` atau `::domain`.
 - `adapters/http` dan modul lain hanya memakai `application` dan `contracts`; `flows` hanya `application`.
 - Batas ini kini ditegakkan arch-check, bukan compiler. **Gate CI harus menjalankan arch-check** (S0-05).
-- Aturan (e), diperluas setelah QA-02: di luar folder `domain` dan `outport`, modul tidak boleh membawa tipenya pada `pub use`, `pub type`, `pub fn`, field `pub`, `pub enum`, `pub trait`, `pub const` atau `pub static`. Crate lain (termasuk persistence, messaging, launchers) tidak boleh `use`, `type` atau `trait` publik maupun `pub(crate)` atas item itu.
-- Nama yang terlanjur diekspor ulang dilacak lintas crate; pemakainya yang tidak berhak ikut ditolak (d).
-- Sebelum dicocokkan, `r#ident` dan spasi di sekitar `::` dinormalisasi.
+- Nama yang terlanjur diekspor ulang dilacak lintas crate; pemakainya yang tidak berhak ikut ditolak (d). Sebelum dicocokkan, `r#ident` dan spasi di sekitar `::` dinormalisasi.
 
-**Perlu keputusan sebelum fitur pertama (Sprint 1):** karena (e) menolak port pada tanda tangan publik, `application` belum punya cara sah menerima implementasi port dari launcher (misalnya `pub fn new(repo: impl Repository)`). Injeksi dependensi memerlukan pengecualian yang disepakati.
+## Aturan final tanda tangan publik (T1 setelah review T2)
+
+Alasan: Rust bisa membangun nilai tanpa menyebut tipenya (`execute(42u64.into())`), jadi melarang flows dan http menyebut tipe domain tidak cukup.
+
+1. Tiap modul core punya `pub mod wiring` untuk konstruktor DI. Hanya di sana tanda tangan publik boleh menyebut tipe `outport`/`domain` atau batas trait port.
+2. `<modul>::wiring` hanya untuk `launchers`. Flows, http, persistence, messaging dan modul lain ditolak.
+3. `pub fn` dan method trait publik di `application` hanya memakai tipe `contracts` serta std/primitif, untuk parameter dan hasil. `Self` diterima.
+4. Tidak ada fungsi atau field publik yang mengeluarkan port atau tipe domain, termasuk di `wiring`, persistence dan messaging.
+
+Di luar `application` dan `wiring`, item publik modul juga tidak boleh menyebut `outport`/`domain`. Crate lain (termasuk persistence, messaging, launchers) tidak boleh `use`, `type` atau `trait` publik maupun `pub(crate)` atas item itu.
+
+Dampak bagi Sprint 1:
+
+- Perintah, hasil dan error sebuah kasus penggunaan harus didefinisikan di `contracts`, bukan di `application`.
+- Layanan sebaiknya struct tanpa generik dengan field privat `Box<dyn Port>`, dibuat di `wiring`. Layanan generik `Layanan<R>` tidak bisa dipanggil flows, karena flows tidak boleh menyebut batas `R: Port`.
 
 ## Keputusan pelaksana yang perlu diketahui reviewer
 
@@ -180,7 +242,9 @@ Keputusan T1 setelah review T2, menggantikan bunyi tugas awal "`domain` dan `out
 - Gradle memperingatkan fitur usang yang tidak kompatibel dengan Gradle 10 (dari proyek template Capacitor).
 - `npm audit`: 5 temuan tingkat tinggi, semuanya lewat `plist` yang dibawa `@capacitor/cli` (alat build, tidak ikut aset web). Perbaikan otomatis menurunkan CLI ke 0.0.113, jadi tidak diterapkan.
 - arch-check memeriksa teks sumber, bukan resolusi nama. Lintasan yang dibentuk makro tidak terlihat.
-- Di luar modul pemilik, hanya `use`, `type` dan `trait` yang diperiksa. Fungsi atau field publik adapter yang mengembalikan port belum ditolak.
-- Associated type dalam `impl Trait for` pada modul pemilik belum diperiksa.
+- Crate selain modul pemilik, persistence dan messaging hanya diperiksa pada `use`, `type` dan `trait`.
+- `impl Trait for Tipe` (termasuk associated type dan konversi `From`) belum diperiksa oleh (e) maupun (f).
+- Field `pub` bergenerik tanpa batas port (`pub struct K<T> { pub t: T }`) yang diisi port belum terdeteksi.
+- Parameter berupa callback atau `&mut` di `wiring` dapat menyerahkan port ke pemanggil; hanya launchers yang bisa memanggilnya.
 - Re-export glob ditandai menyeluruh: pemakai item lain dari crate pengekspor ikut dilaporkan.
 - Build di Linux belum diuji; workflow CI menyusul di S0-05.
