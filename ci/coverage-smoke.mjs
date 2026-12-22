@@ -34,7 +34,7 @@ function kumpulkan() {
     process.stdout.write(r.stdout ?? "");
     if (r.status !== 0) return r.status === 2 ? 2 : 1;
   }
-  docker(["build", "-q", "--target", "alat", "-t", ALAT, "-f", "ci/instrumentasi/launchers.Dockerfile", "backend"]);
+  docker(["build", "-q", "--target", "alat", "-t", ALAT, "-f", "e2e/launchers-instrumentasi.Dockerfile", "backend"]);
   for (const [nama, biner] of Object.entries(PROFIL)) {
     const skrip =
       'set -e; B=$(dirname $(rustc --print target-libdir))/bin; ' +
