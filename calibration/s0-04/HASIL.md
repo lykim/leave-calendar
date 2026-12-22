@@ -1,6 +1,6 @@
 # Hasil S0-04 · Konkurensi dan komit atomik
 
-Pelaksana: db-004 (Sonnet), 22 Desember 2026, branch `s0/S0-04`, dasar `9ea84a4`. Kode yang diuji: `f546b0c`. Rencana: [RENCANA-UJI.md](RENCANA-UJI.md), direvisi sesuai QA-04 (W1–W5). **Belum ditinjau QA atas hasil.**
+Pelaksana: db-004 (Sonnet), 22 Desember 2026, branch `s0/S0-04`, dasar `9ea84a4`. Kode yang diuji: `8f9bba9`. Rencana: [RENCANA-UJI.md](RENCANA-UJI.md), direvisi sesuai QA-04 (W1–W5). QA-04 menguji `c485950`: 04-A..G lulus, 15/15 stabil 10 ulangan, 6/6 mutasi tertangkap (dilaporkan T1). Perbaikan atas temuannya di `8f9bba9` **belum ditinjau QA**.
 
 04-A sampai 04-F lulus, 04-G (opsional) lulus, di crate kalibrasi.
 
@@ -34,7 +34,7 @@ URL bawaan `postgres://postgres@127.0.0.1:55433`, dapat diganti lewat `CALIBRATI
 
 ## Hasil per kasus
 
-15 tes: 7 di `tests/konkurensi.rs`, 8 di `tests/atomik.rs`. Semua lulus pada database yang baru dibuat. Selisih di bawah dibaca dari koneksi pengamat.
+17 tes: 7 di `tests/konkurensi.rs`, 10 di `tests/atomik.rs`. Semua lulus dalam 10 kali jalan berturut-turut. Selisih di bawah dibaca dari koneksi pengamat.
 
 | Kasus | Hasil | Bukti |
 |---|---|---|
@@ -45,6 +45,8 @@ URL bawaan `postgres://postgres@127.0.0.1:55433`, dapat diganti lewat `CALIBRATI
 | 04-E benturan tertunda | Lulus | `INSERT` berhasil, `commit()` gagal pada tahap `COMMIT` dengan `23P01` `no_overlap`; 2 tugas sempat disisipkan; selisih 0 untuk jadwal, event, tugas, command |
 | 04-F rollback | Lulus | Di dalam transaksi 1,1,2; sesudah `rollback` 0,0,0 dan command 0 |
 | 04-G | Lulus | Isi sama → hasil lama; isi beda → `CommandMismatch`; selisih 0 setelah keduanya |
+| F01 transaksi batal | Lulus | `publish` gagal `23P01`, `commit()` → `Aborted` (`25P02`), selisih 0 termasuk command; koneksi yang sama lalu komit 1,1,2 |
+| Replay tidak menulis | Lulus | Lewat kunci cakupan maupun langsung: `25006`, `commit()` → `Aborted`, selisih 0 |
 | Peta 1 konsumen | Lulus | Tepat 1 tugas untuk `C9` |
 | Urutan kunci (ACV-04) | Lulus | Saat tertahan di tim 1, tim 2 masih bisa dikunci `NOWAIT`; urutan akhir policy, tim 1, tim 2, anggota 5, 11 |
 | Cakupan berubah | Lulus | Anggota di luar tim terkunci → `ScopeChanged` |
@@ -81,10 +83,17 @@ Dijalankan manual dengan mengubah `src/uow.rs` sementara, lalu dipulihkan. Tidak
 | Konsumen ditanam `C1`/`C2` | peta 1 konsumen |
 | Outbox ditulis setelah `COMMIT` | 04-C, 04-D, 04-E |
 
+## Temuan QA-04 dan perbaikannya
+
+- **F01 (sedang).** `commit()` mengembalikan `Ok` padahal transaksi sudah batal, karena PostgreSQL menjawab `COMMIT` dengan `ROLLBACK` tanpa error. Kini `commit()` menjalankan `SELECT 1` lebih dulu dan mengembalikan `CommitError::Aborted`. Tes regresi gagal sebelum perbaikan (`commit harus Err: ()`). **Pola ini harus ikut ke unit kerja produksi.**
+- **04-G (rendah).** Setelah klaim menemukan perintah lama, transaksi dijadikan `READ ONLY`, sehingga database menolak penulisan termasuk lewat `conn()`. Berlaku juga untuk `CommandMismatch`, celah serupa yang ditemukan saat memperbaiki. `ulang_perintah` tidak lagi membuang hasil `commit`.
+
+Keempat cacat sengaja di atas diulang pada `8f9bba9` dan tetap tertangkap.
+
 ## Lain-lain
 
-- Database mati: 14 tes gagal dengan pesan "PostgreSQL kalibrasi tidak tersedia", `cargo test` keluar 101. Satu yang lulus adalah tes ambang, yang tidak memakai database.
-- Tahap RED: 15 tes gagal terhadap `todo!()` sebelum implementasi. Pemeriksaan sisipan tugas pada 04-E ditambahkan sesudahnya, karena cacat "outbox setelah `COMMIT`" semula lolos dari 04-E.
+- Database mati: 16 tes gagal dengan pesan "PostgreSQL kalibrasi tidak tersedia", `cargo test` keluar 101. Satu yang lulus adalah tes ambang, yang tidak memakai database.
+- Tahap RED awal: 15 tes gagal terhadap `todo!()` sebelum implementasi. Pemeriksaan sisipan tugas pada 04-E ditambahkan sesudahnya, karena cacat "outbox setelah `COMMIT`" semula lolos dari 04-E.
 - arch-check lulus. Workspace utama: `cargo fmt --check`, `clippy` dan `build` lulus; `Cargo.lock` utama tidak berubah.
 
 ## Hambatan dan batas pengukuran
