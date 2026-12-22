@@ -11,7 +11,8 @@ pub fn kontrol(x: u32) -> u32 {
     if x > 7 { n += 7; }
     if x > 8 { n += 8; }
     if x == 999 {
-        n += 999 }
+        n += 999;
+    }
     n = n.wrapping_add(1);
     n = n.wrapping_add(2);
     n = n.wrapping_add(3);
@@ -97,6 +98,5 @@ pub fn kontrol(x: u32) -> u32 {
     n = n.wrapping_add(83);
     n = n.wrapping_add(84);
     n = n.wrapping_add(85);
-    n = n.wrapping_add(86);
     n
 }

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { hashPohon, periksaBukti } from "../lib/bukti.mjs";
 import { crap, gateCoverage, gateCrap, nilaiKelompok } from "../lib/gate.mjs";
 import { fungsiLlvm, padukan as padukanRust } from "../lib/rust.mjs";
-import { ukurBerkas } from "../lib/ts.mjs";
+import { padukan as padukanTs, ukurBerkas } from "../lib/ts.mjs";
 import { LABEL_REVIEWER, periksaDiff } from "../lint-diff.mjs";
 
 test("05-D 95/100 lulus", () => assert.equal(gateCoverage(95, 100).status, "lulus"));
@@ -74,4 +74,16 @@ for (const nama of ["ignore", "skip", "xit", "only", "pragma-rust", "pragma-ts",
 test("05-K diff bersih lulus", () => {
   const diff = readFileSync(new URL("diffs/bersih.diff", import.meta.url), "utf8");
   assert.deepEqual(periksaDiff(diff), { temuan: [], lulus: true });
+});
+
+test("pencocokan CC ke fnMap: nama, arrow berbadan kurung, arrow bersarang", () => {
+  const r = (a, ak, b, bk) => ({ start: { line: a, column: ak }, end: { line: b, column: bk } });
+  const fungsi = [
+    { decl: r(1, 16, 1, 17), loc: r(1, 30, 3, null), baris: "nama" },
+    { decl: r(5, 13, 5, 24), loc: r(5, 24, 5, null), baris: "kurung" },
+    { decl: r(5, 50, 5, 54), loc: r(5, 60, 5, 70), baris: "dalam" },
+  ];
+  const pesan = (line, column, awal) => ({ line, column, message: `${awal} has a complexity of 1. Maximum allowed is 0.` });
+  const hasil = padukanTs([pesan(1, 8, "Function 'f'"), pesan(5, 39, "Arrow function"), pesan(5, 58, "Arrow function")], fungsi, "a.ts");
+  assert.deepEqual(hasil.map((h) => h.baris), ["nama", "kurung", "dalam"]);
 });

@@ -1,0 +1,21 @@
+name: pr
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+jobs:
+  rutin:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node ci/setup.mjs rutin
+      - run: node ci/pipeline.mjs --pemicu "$GITHUB_EVENT_NAME" --ref "$GITHUB_REF"
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}

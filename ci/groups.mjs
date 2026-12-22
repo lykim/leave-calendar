@@ -1,7 +1,10 @@
 // Kelompok yang diukur. Pengecualian terbatas dan beralasan (ADR-009).
 
 export const PRODUKSI = [
-  { nama: "rust", bahasa: "rust", akar: "backend", sumber: /^(adapters|core|launchers)\/.*\/src\/.*\.rs$/ },
+  { nama: "rust", bahasa: "rust", akar: "backend", sumber: /^(adapters|core|launchers)\/.*\/src\/.*\.rs$/,
+    // Kode tes unit ada di berkas/folder `tests`; modul tes inline ditolak agar tidak ikut terhitung.
+    kecuali: /\/tests(\.rs$|\/)/,
+  },
   {
     nama: "typescript",
     bahasa: "ts",

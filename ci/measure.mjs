@@ -22,10 +22,13 @@ export function sumberKelompok(g) {
 
 function ukurRust(g, berkas, tes) {
   const akar = join(repo, g.akar);
+  const inline = berkas.filter((f) => /#\[cfg\(test\)\]\s*(pub\s+)?mod\s+\w+\s*\{/.test(readFileSync(join(akar, f), "utf8")));
+  if (inline.length) throw new Error(`Modul tes inline tidak boleh ada di sumber produksi (pindahkan ke berkas tests): ${inline.join(", ")}`);
   const keluaran = join(akar, "target", "llvm-cov.json");
   mkdirSync(join(akar, "target"), { recursive: true });
   jalan("cargo", ["llvm-cov", "clean", "--workspace"], { cwd: akar });
-  const pilih = tes.length ? tes.flatMap((t) => ["--test", t]) : ["--workspace"];
+  // `--lib` wajib: modul yang tak dirujuk biner tes mana pun hilang dari laporan llvm-cov.
+  const pilih = tes.length ? ["--lib", ...tes.flatMap((t) => ["--test", t])] : ["--workspace"];
   jalan("cargo", ["llvm-cov", "--locked", ...pilih, "--json", "--output-path", keluaran], { cwd: akar });
   const cov = JSON.parse(readFileSync(keluaran, "utf8"));
   const set = new Set(berkas);

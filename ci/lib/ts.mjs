@@ -27,9 +27,15 @@ export function padukan(pesan, fungsi, file) {
     const hasil = /has a complexity of (\d+)/.exec(m.message);
     if (!hasil) throw new Error(`Pesan ESLint tak dikenal di ${file}:${m.line}: ${m.message}`);
     const pos = { line: m.line, column: m.column - 1 };
-    // Fungsi anonim/arrow: posisi pesan ada di antara decl dan badan. `function nama`: pesan mendahului decl.
     let calon = [...sisa].filter((f) => dalam(pos, { start: f.decl.start, end: f.loc.start }));
-    if (!calon.length) {
+    if (!calon.length && m.message.startsWith("Arrow")) {
+      // v8 kadang menaruh awal badan sebelum `=>` (badan berkurung): ambil arrow terdalam yang memuat posisi.
+      calon = [...sisa]
+        .filter((f) => dalam(pos, { start: f.decl.start, end: f.loc.end }))
+        .sort((a, b) => (sebelum(a.decl.start, b.decl.start) ? 1 : -1))
+        .slice(0, 1);
+    } else if (!calon.length) {
+      // `function nama`: posisi pesan mendahului decl (nama).
       calon = [...sisa]
         .filter((f) => f.decl.start.line === pos.line && sebelum(pos, f.decl.start))
         .sort((a, b) => a.decl.start.column - b.decl.start.column)
