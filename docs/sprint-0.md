@@ -8,7 +8,8 @@
 | Tujuan demo | Dari checkout bersih, tampilkan data sintetis dari PostgreSQL melalui API Rust di browser, tunjukkan perilaku gagal yang aman dan buktikan pemeriksaan kualitas bisa menolak contoh cacat. |
 | Penyusun dan perencana | T2 menyusun PBI dan AC. T1 memiliki rencana teknis `docs/sprint-0-plan.md`, dependensi dan urutan eksekusi. |
 | Kontrak acuan | OpenAPI 0.2.0 pada revisi awal. [OpenAPI 0.2.1](../contracts/openapi.json) berlaku sejak `74fbbfa`. Catat versi dan revisi aktual pada setiap bukti. |
-| Jadwal dan kandidat | PO menyetujui periode 22 Desember 2026–4 Januari 2027. Kandidat pertama dijadwalkan pada 30 Desember 2026, perbaikan dan uji ulang pada 31 Desember 2026–3 Januari 2027, serta Sprint Review dan akhir sprint pada 4 Januari 2027. Catat SHA kandidat saat dipilih dan perbarui bukti setelah setiap perbaikan. |
+| Jadwal | PO menyetujui periode 22 Desember 2026–4 Januari 2027. Target awal kandidat 30 Desember 2026, perbaikan dan uji ulang 31 Desember 2026–3 Januari 2027, serta Sprint Review dan akhir sprint 4 Januari 2027. |
+| Kandidat Sprint 0 yang sah | `kandidat-s0-uji5` pada `147dc7291e6780d361b7bf105fa89b1691a40c6b`. [Run 51177396640](https://github.com/lykim/leave-calendar/actions/runs/51177396640) menjadi yang pertama meluluskan seluruh 31 langkah CI. Gunakan revisi ini untuk demo dan perbarui bukti bila kandidat berubah. |
 | Git dan CI | GitHub pada akun PO. S0-05 menggunakan GitHub Actions. Pengembangan lokal dahulu. VPS dan deployment ditunda ke sprint berikutnya. |
 | Lingkungan | Worktree terisolasi, PostgreSQL sementara, browser dan build Android uji. Gunakan tanggal perusahaan sintetis 2027-03-10 dan jam uji terkendali. Catat zona uji tanpa menetapkannya sebagai zona produksi. |
 
@@ -36,8 +37,8 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | Duplikasi · fix-ts | `94b848e` → `bbe3c6a` |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Menunggu pemeriksaan sprint | P4 sebagian. P5 disetujui PO. Menunggu hasil kandidat uji 5. | `e8c5d3c` → `147dc72` |
-| S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | Triase 18 entri menunggu bukti CI dan review revisi akhir. | `94b848e` → `bbe3c6a` |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Siap review | CI lulus 31/31. Batas P4 tetap tercatat. P5 disetujui PO. | `e8c5d3c` → `147dc72` |
+| S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | CI lulus. Bukti review independen 18 entri triase pada revisi akhir belum tercatat. | `94b848e` → `bbe3c6a` |
 | S0-07 | Demo E2E terintegrasi | Menunggu pemeriksaan sprint | Tes Rust · fix-007 | `06793ed` → `e8fd654` |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
@@ -274,7 +275,16 @@ T1 memulai dua sesi Sonnet 5.6 secara paralel dari `15c7a56`. Revisi integrasi p
 
 T1 menggabungkan perbaikan melalui merge `--no-ff` pada `6c2005d`, memperbarui `origin/main` dan mendorong tag `kandidat-s0-uji4` pada revisi yang sama. T1 menghentikan sesi gate-005 dan qa-fix2 setelah tugas selesai. Menurut T1, [run 4](https://github.com/lykim/leave-calendar/actions/runs/51170437575) gagal hanya pada pengumpulan profil smoke karena Bake menolak lokasi Dockerfile. Sebanyak 30 langkah lain lulus, termasuk smoke E2E 39/39.
 
-**Kandidat uji 5.** T2 meninjau pemindahan Dockerfile instrumentasi ke `e2e/` dan cakupan `hashGate` pada `be9bc87`. T1 menambahkan `--no-index` pada `e8c5d3c`. Setelah [pr.yml lulus](https://github.com/lykim/leave-calendar/actions/runs/51175412823), T1 mengintegrasikan perbaikan pada `147dc72` dan mendorong tag `kandidat-s0-uji5`. Hasil CI dan bukti profil kedua biner pada SHA tersebut masih ditunggu.
+**Kandidat uji 5.** T2 meninjau pemindahan Dockerfile instrumentasi ke `e2e/` dan cakupan `hashGate` pada `be9bc87`. T1 menambahkan `--no-index` pada `e8c5d3c`. Setelah [pr.yml lulus](https://github.com/lykim/leave-calendar/actions/runs/51175412823), T1 mengintegrasikan perbaikan pada `147dc72` dan mendorong tag `kandidat-s0-uji5`.
+
+**Bukti kandidat sah.** T1 melaporkan 31/31 langkah lulus pada [run 51177396640](https://github.com/lykim/leave-calendar/actions/runs/51177396640). Langkah profil coverage smoke terinstrumentasi membangun `api` dan `api-prod` serta lulus dalam 180,9 detik. Artefak `bukti-147dc7291e6780d361b7bf105fa89b1691a40c6b` memuat direktori `profil-smoke` dan dua laporan yang terikat pada revisi kandidat.
+
+| Laporan | Revisi | Sumber profil | Coverage baris |
+|---|---|---|---|
+| `rust.json` | `147dc72` | `tes+db`, `smoke:launcher-api` | 213/214 (99,53%) |
+| `rust-fixture.json` | `147dc72` | `tes+db`, `smoke:launcher-api-test` | 81/82 (98,78%) |
+
+Kedua kelompok melampaui ambang 95% secara terpisah. T2 memverifikasi tag dan SHA di Git. Commit `88f286d` sesudah kandidat hanya mengubah ADR-009 dan dokumen sprint.
 
 **Perubahan triase setelah `e81246e`.** Revisi `94b848e` menambah satu entri `timeout-loop` untuk `addDays` dan memperbaiki alasan mutasi `push`. Daftar terintegrasi memuat 9 usulan setara dan 9 usulan `timeout-loop`. Cocokkan setiap entri dengan artefak kandidat dan catat review independen atas revisi akhir. Jumlah entri bukan hasil run penuh.
 
@@ -538,7 +548,7 @@ Isi satu baris per kasus saat eksekusi. Gunakan [format sprint](sprint-template.
 
 | Kartu / AC | Revisi dasar → kandidat | Perubahan dan area terdampak | Tes / hasil aktual / artefak | Reviewer dan keputusan |
 |---|---|---|---|---|
-| — | 7442670 → — | — | Belum dijalankan | — |
+| S0-05 / 05-C | `6c2005d` → `147dc72` | Instrumentasi smoke dan identitas bukti | [Run 5](https://github.com/lykim/leave-calendar/actions/runs/51177396640) lulus 31/31, termasuk profil kedua biner | T2 meninjau perbaikan. T1 mengonfirmasi hasil CI. Siap review. |
 
 | Temuan dan kartu | Dampak dan cara reproduksi | Penanggung jawab | Perbaikan dan commit | Bukti verifikasi ulang |
 |---|---|---|---|---|
@@ -556,8 +566,8 @@ Isi satu baris per kasus saat eksekusi. Gunakan [format sprint](sprint-template.
 
 | Hasil review | Catatan |
 |---|---|
-| Revisi, build, alat, konfigurasi dan perangkat | Belum ditetapkan |
-| Coverage per kelompok, CRAP maksimum dan fungsi tak terukur | Belum diukur |
-| Mutation, duplikasi dan keputusan pemakaian Lunox | Belum diukur |
-| Hasil E2E, artefak, durasi dan konsumsi sumber daya | Belum diuji |
+| Revisi, build, alat, konfigurasi dan perangkat | `kandidat-s0-uji5` · `147dc72` · OpenAPI 0.2.1 · GitHub Actions |
+| Coverage per kelompok, CRAP maksimum dan fungsi tak terukur | Rust 213/214, fixture Rust 81/82. Gate lulus. Rincian TypeScript dan CRAP run 5 belum tercatat. |
+| Mutation, duplikasi dan keputusan pemakaian Lunox | Gate lulus. Lengkapi bukti review triase untuk revisi kandidat. |
+| Hasil E2E, artefak, durasi dan konsumsi sumber daya | Smoke CI lulus. Langkah instrumentasi 180,9 detik. Demo Sprint Review masih dijadwalkan. |
 | Done / kembali ke backlog / keputusan PO | Belum ditinjau |
