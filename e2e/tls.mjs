@@ -6,15 +6,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 export class CaseFailure extends Error {}
 
 const composeFile = fileURLToPath(new URL("compose.yml", import.meta.url));
 
-export function compose(project, args, { env, allowFailure = false } = {}) {
+export function compose(project, args, { env, input, allowFailure = false } = {}) {
   const result = spawnSync("docker", ["compose", "-f", composeFile, "-p", project, ...args], {
     encoding: "utf8",
+    input,
+    maxBuffer: 64 * 1024 * 1024,
     env: { ...process.env, ...env },
   });
   if (result.status !== 0 && !allowFailure) {
@@ -40,7 +42,7 @@ export async function visit(endpoint, url) {
 }
 
 /** Menunggu server siap; kegagalan sertifikat adalah jawaban, bukan alasan mengulang. */
-async function settledVisit(endpoint, url, attempts = 30) {
+export async function settledVisit(endpoint, url, attempts = 30) {
   for (let i = 1; ; i++) {
     try {
       return await visit(endpoint, url);

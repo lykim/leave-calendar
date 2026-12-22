@@ -7,10 +7,12 @@
     "node": ">=26.7.0"
   },
   "scripts": {
+    "smoke": "node smoke.mjs",
     "tls-check": "node tls.mjs",
     "smoke:07d": "node check-07d.mjs"
   },
   "devDependencies": {
-    "playwright": "1.66.1"
+    "@playwright/test": "1.66.1",
+    "ajv": "8.20.0"
   }
 }
