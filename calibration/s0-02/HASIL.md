@@ -1,8 +1,8 @@
 # Hasil S0-02 · Kerangka aplikasi dan batas modul
 
-Pelaksana: skeleton-002 (Sonnet). Dikerjakan 22 Desember 2026 di branch `s0/S0-02`, dasar `8c078ca`. QA-02 menguji `7ee07f7`: 02-A..D lulus tanpa blokir, dengan dua perbaikan yang sudah dikerjakan di bawah. Perbaikannya belum diuji ulang QA.
+Pelaksana: skeleton-002 (Sonnet). Dikerjakan 22 Desember 2026 di branch `s0/S0-02`, dasar `8c078ca`. QA-02 menguji `7ee07f7` lalu `6681cb1`: 02-A..D lulus. Celah yang ditemukan sudah diperbaiki; perbaikan atas `6681cb1` belum diuji ulang QA.
 
-Verifikasi clone bersih: seluruh build (backend, web, APK) pada `9f92a23`; setelah perbaikan QA dan aturan final, backend (build debug dan release, clippy, fmt, arch-check) dan fixture 02-B..J pada `a215268`. Commit setelahnya hanya mengubah laporan ini.
+Verifikasi clone bersih: seluruh build (backend, web, APK) pada `9f92a23`; setelah perbaikan QA dan aturan final, backend (build debug dan release, clippy, fmt, arch-check) dan fixture 02-B..L (74 pemeriksaan) pada `92474be`. Commit setelahnya hanya mengubah laporan ini.
 
 ## Toolchain
 
@@ -42,12 +42,12 @@ npm run android:apk    # build web, cap sync, gradlew assembleDebug
 
 APK: `frontend/android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Kalibrasi 02-A sampai 02-J
+## Kalibrasi 02-A sampai 02-L
 
 Fixture menerapkan cacat ke salinan sementara, memastikan salinan itu lulus sebelum cacat, lalu mencocokkan penolakan yang dimaksud. Sidik jari `backend/` dibandingkan sebelum dan sesudah.
 
 ```sh
-for f in b c d e f g h i j; do node calibration/s0-02/02-$f.mjs; done
+for f in b c d e f g h i j k l; do node calibration/s0-02/02-$f.mjs; done
 node calibration/s0-02/frontend-arah-impor.mjs   # setelah npm ci
 ```
 
@@ -187,6 +187,38 @@ PELANGGARAN [d] adapters/persistence/src/lib.rs:3: `adapters-persistence` memaka
 PELANGGARAN [d] adapters/persistence/src/lib.rs:2: `adapters-persistence` memakai `leave_management::*`; batasnya `wiring` hanya untuk launchers
 === 02-J application mengekspor ulang wiring
 PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub use crate::wiring::baru;` mengekspor ulang wiring
+=== 02-K impl di outport.rs mengembalikan port, dipakai flows
+PELANGGARAN [e] core/leave_management/src/outport.rs:6: `pub fn repo(&self) -> &dyn LeaveScheduleRepository {` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/outport.rs:6: tanda tangan publik `repo` memakai `LeaveScheduleRepository`; hanya contracts dan std
+=== 02-K varian: impl di domain.rs mengembalikan port
+PELANGGARAN [e] core/leave_management/src/domain.rs:4: `pub fn repo(&self) -> &dyn crate::outport::LeaveScheduleRepository {` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/domain.rs:4: tanda tangan publik `repo` memakai `crate::outport::LeaveScheduleRepository`; hanya contracts dan std
+=== 02-K varian: impl di domain.rs menerima tipe domain
+PELANGGARAN [e] core/leave_management/src/domain.rs:4: `pub fn execute(&self, _: Saldo) {}` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/domain.rs:4: tanda tangan publik `execute` memakai `Saldo`; hanya contracts dan std
+=== 02-K varian: impl di wiring.rs menerima tipe domain
+PELANGGARAN [e] core/leave_management/src/wiring.rs:4: `pub fn execute(&self, _: crate::domain::Saldo) {}` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/wiring.rs:4: tanda tangan publik `execute` memakai `crate::domain::Saldo`; hanya contracts dan std
+=== 02-L impl Deref ke port di application.rs
+PELANGGARAN [e] core/leave_management/src/application.rs:5: `impl std::ops::Deref for crate::application::Layanan` mengeluarkan domain atau outport lewat trait
+=== 02-L impl Deref ke port di outport.rs
+PELANGGARAN [e] core/leave_management/src/outport.rs:5: `impl std::ops::Deref for crate::application::Layanan` mengeluarkan domain atau outport lewat trait
+=== 02-L varian: impl AsRef
+PELANGGARAN [e] core/leave_management/src/application.rs:5: `impl AsRef<dyn crate::outport::LeaveScheduleRepository> for Layanan` mengeluarkan domain atau outport lewat trait
+=== 02-L varian: impl Borrow
+PELANGGARAN [e] core/leave_management/src/application.rs:5: `impl std::borrow::Borrow<dyn crate::outport::LeaveScheduleRepository> for Layanan` mengeluarkan domain atau outport lewat trait
+=== 02-L varian: impl Into
+PELANGGARAN [e] core/leave_management/src/application.rs:5: `impl Into<Box<dyn crate::outport::LeaveScheduleRepository>> for Layanan` mengeluarkan domain atau outport lewat trait
+=== 02-L varian: impl From ke port
+PELANGGARAN [e] core/leave_management/src/application.rs:5: `impl From<Layanan> for Box<dyn crate::outport::LeaveScheduleRepository>` mengeluarkan domain atau outport lewat trait
+=== 02-L varian: impl IntoIterator
+PELANGGARAN [e] core/leave_management/src/application.rs:5: `impl IntoIterator for Layanan` mengeluarkan domain atau outport lewat trait
+=== 02-L varian: impl Iterator
+PELANGGARAN [e] core/leave_management/src/application.rs:5: `impl Iterator for Layanan` mengeluarkan domain atau outport lewat trait
+=== 02-L varian: From dari tipe contracts ke tipe domain
+PELANGGARAN [e] core/leave_management/src/domain.rs:3: `impl From<crate::contracts::Perintah> for Saldo` mengeluarkan domain atau outport lewat trait
+=== 02-L varian: Deref pada tipe adapter
+PELANGGARAN [e] adapters/persistence/src/lib.rs:5: `impl std::ops::Deref for Wadah` mengeluarkan domain atau outport lewat trait
 ```
 
 | Kasus | Ditolak oleh |
@@ -200,6 +232,8 @@ PELANGGARAN [e] core/leave_management/src/application.rs:2: `pub use crate::wiri
 | 02-H port bocor lewat item publik modul | arch-check (e). Port di field dan fungsi privat tetap diterima. |
 | 02-I port atau domain pada tanda tangan publik di luar `wiring` | arch-check (e) dan (f). Kontrol positif: launcher merakit lewat `wiring::new` dengan repo dari persistence, lulus. |
 | 02-J `wiring` dipakai selain oleh launchers | arch-check (d); re-export dari `application` ditolak (e). |
+| 02-K method tipe `application` ditulis di `outport`, `domain` atau `wiring` | arch-check (e) dan (f). Definisi port dan method tipe domain sendiri tetap diterima. |
+| 02-L trait konversi atau deref menyerahkan port | arch-check (e). |
 
 ## Klarifikasi ADR-002 (bukan perubahan ADR)
 
@@ -219,6 +253,8 @@ Alasan: Rust bisa membangun nilai tanpa menyebut tipenya (`execute(42u64.into())
 2. `<modul>::wiring` hanya untuk `launchers`. Flows, http, persistence, messaging dan modul lain ditolak.
 3. `pub fn` dan method trait publik di `application` hanya memakai tipe `contracts` serta std/primitif, untuk parameter dan hasil. `Self` diterima.
 4. Tidak ada fungsi atau field publik yang mengeluarkan port atau tipe domain, termasuk di `wiring`, persistence dan messaging.
+
+Penegasan setelah QA-02 atas `6681cb1`: aturan berlaku di semua file, dan yang dinilai adalah target `impl`, bukan lokasi file. Pengecualian `wiring` hanya untuk fungsi bebas dan tipe yang dideklarasikan di `wiring`. `impl` trait selain port pada tipe yang dapat dicapai dari luar tidak boleh mengeluarkan port lewat tipe asosiasi, hasil method atau argumen konversi (`Deref`, `AsRef`, `Borrow`, `Into`, `IntoIterator`, dan seterusnya). `From`/`TryFrom` menuju port atau domain ditolak bila sumbernya tipe crate; sumber std atau primitif diterima.
 
 Di luar `application` dan `wiring`, item publik modul juga tidak boleh menyebut `outport`/`domain`. Crate lain (termasuk persistence, messaging, launchers) tidak boleh `use`, `type` atau `trait` publik maupun `pub(crate)` atas item itu.
 
@@ -241,9 +277,9 @@ Dampak bagi Sprint 1:
 - Build Android pertama 23 menit 55 detik, termasuk unduhan Gradle. Waktu unduhan tidak diukur terpisah. Build dari clone bersih selesai 7 detik karena memakai cache Gradle, Cargo dan npm mesin ini; checkout bersih di sini berarti sumber bersih, bukan mesin bersih.
 - Gradle memperingatkan fitur usang yang tidak kompatibel dengan Gradle 10 (dari proyek template Capacitor).
 - `npm audit`: 5 temuan tingkat tinggi, semuanya lewat `plist` yang dibawa `@capacitor/cli` (alat build, tidak ikut aset web). Perbaikan otomatis menurunkan CLI ke 0.0.113, jadi tidak diterapkan.
-- arch-check memeriksa teks sumber, bukan resolusi nama. Lintasan yang dibentuk makro tidak terlihat.
+- arch-check memeriksa teks sumber, bukan resolusi nama. Lintasan yang dibentuk `macro_rules` tidak terlihat.
 - Crate selain modul pemilik, persistence dan messaging hanya diperiksa pada `use`, `type` dan `trait`.
-- `impl Trait for Tipe` (termasuk associated type dan konversi `From`) belum diperiksa oleh (e) maupun (f).
+- Aturan (f) tidak memeriksa tanda tangan pada `impl Trait for`; yang diperiksa hanya apakah port atau domain keluar.
 - Field `pub` bergenerik tanpa batas port (`pub struct K<T> { pub t: T }`) yang diisi port belum terdeteksi.
 - Parameter berupa callback atau `&mut` di `wiring` dapat menyerahkan port ke pemanggil; hanya launchers yang bisa memanggilnya.
 - Re-export glob ditandai menyeluruh: pemakai item lain dari crate pengekspor ikut dilaporkan.
