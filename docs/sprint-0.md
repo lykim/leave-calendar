@@ -36,7 +36,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | Duplikasi · fix-ts | `94b848e` → `bbe3c6a` |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Menunggu pemeriksaan sprint | 05-A–L lulus. P4 sebagian, P5 menunggu PO. | `43092d2` → `86c15bd` |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Menunggu pemeriksaan sprint | QA-fix2 layak. Menunggu hasil kandidat uji 4. P4 sebagian, P5 menunggu PO. | `a125fe1` → `6c2005d` |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | Triase 18 entri menunggu bukti CI dan review revisi akhir. | `94b848e` → `bbe3c6a` |
 | S0-07 | Demo E2E terintegrasi | Menunggu pemeriksaan sprint | Tes Rust · fix-007 | `06793ed` → `e8fd654` |
 
@@ -46,7 +46,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 82 pemeriksaan fixture lulus pada `8c2fb3e`. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | Sonnet 5.6 · t12 db-004 → t1b fix-ts | QA-04 · t14 → QA-fix · t1c | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
-| S0-05 | Sonnet 5.6 · t13 · gate-005 | QA-05 · t18 | — | Pada `43092d2`, pelaksana melaporkan 46/46 tes unit gate, 15/15 kasus kalibrasi dan 39/39 pemeriksaan smoke terinstrumentasi lulus. QA-05 meluluskan 05-A–L. |
+| S0-05 | Sonnet 5.6 · t13 · gate-005 | QA-05 · t18 | QA-fix2 | Pada `43092d2`, pelaksana melaporkan 46/46 tes unit gate, 15/15 kasus kalibrasi dan 39/39 pemeriksaan smoke terinstrumentasi lulus. QA-05 meluluskan 05-A–L. QA-fix2 menyatakan perbaikan `a125fe1` layak. |
 | S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b → t1b fix-ts | QA-06 · t10 → QA-fix · t1c | QA-07 (F04) | QA awal meluluskan 06-A–E. QA-07 menyatakan F04 layak pada `7805af1`, 57/57 tes lulus. |
 | S0-07 | Sonnet 5.6 · t15 e2e-007 → t19 fix-007 | QA-07 · t16 → QA-fix · t1c | QA-07 · t16 (pra-Siap) | QA-07 meluluskan 39/39 hasil pada `f78f69b` dan `424a6c5`. |
 
@@ -268,7 +268,11 @@ T1 memulai dua sesi Sonnet 5.6 secara paralel dari `15c7a56`. Revisi integrasi p
 
 **Uji ulang terbatas · Lulus 05-A–L.** t18 memeriksa perubahan dari `6a8a773` ke `43092d2` di `../calendar-wt-qa05`. Revisi ini juga mencakup profil proses anak, tes database dan pembaca berkas triase mutasi untuk ADR-009-F.
 
-**Integrasi dan kandidat uji 3.** T1 menggabungkan S0-05 (`43092d2` → `86c15bd`), fix-007 (`06793ed` → `e8fd654`) dan fix-ts (`94b848e` → `bbe3c6a`), lalu memperbarui `origin/main`. Tag `kandidat-s0-uji3` pada `bbe3c6a` memicu pemeriksaan penuh pertama untuk ketiga perubahan terintegrasi. Hasil dan artefak CI masih ditunggu.
+**Integrasi dan kandidat uji 3.** T1 menggabungkan S0-05 (`43092d2` → `86c15bd`), fix-007 (`06793ed` → `e8fd654`) dan fix-ts (`94b848e` → `bbe3c6a`), lalu memperbarui `origin/main`. Tag `kandidat-s0-uji3` pada `bbe3c6a` memicu pemeriksaan penuh pertama untuk ketiga perubahan terintegrasi. Hasil akhir run 3 belum tercatat.
+
+**S0-05 · QA-fix2 dan kandidat uji 4.** QA-fix2 menyatakan revisi `a125fe1` pada `s0/S0-05-fix` layak. Perbaikan memindahkan berkas Compose dan Dockerfile ke `ci/instrumentasi`, menambah tes untuk mendeteksi berkas CI yang diabaikan Git dan memeriksa bahwa berkas instrumentasi masuk dalam perhitungan `hashGate`. Kedua launcher API kini memakai dependensi bersama dari `workspace.dependencies`.
+
+T1 menggabungkan perbaikan melalui merge `--no-ff` pada `6c2005d`, memperbarui `origin/main` dan mendorong tag `kandidat-s0-uji4` pada revisi yang sama. T1 menghentikan sesi gate-005 dan qa-fix2 setelah tugas selesai. Hasil dan artefak run 4 masih ditunggu.
 
 **Perubahan triase setelah `e81246e`.** Revisi `94b848e` menambah satu entri `timeout-loop` untuk `addDays` dan memperbaiki alasan mutasi `push`. Daftar terintegrasi memuat 9 usulan setara dan 9 usulan `timeout-loop`. Cocokkan setiap entri dengan artefak kandidat dan catat review independen atas revisi akhir. Jumlah entri bukan hasil run penuh.
 
