@@ -13,9 +13,9 @@ const ATURAN = [
   ["ignore-rust", /#\[\s*(cfg_attr\s*\([^\]]*,\s*)?ignore\b/],
   ["skip", /\b(it|test|describe|suite|bench)(\.\w+)*\.(skip|skipIf|runIf|todo)\b|\b(xit|xtest|xdescribe)\s*\(|\bctx\.skip\s*\(|\bskip\s*:\s*true\b/],
   ["only", /\b(it|test|describe|suite|bench)(\.\w+)*\.only\b|\bonly\s*:\s*true\b/],
-  ["pragma-coverage", /\b(c8|v8|istanbul)\s+ignore\b|LCOV_EXCL|\bcoverage\s*\(\s*off\s*\)|\bcfg(_attr)?\s*\(\s*(not\s*\(\s*)?coverage(_nightly)?\b/],
+  ["pragma-coverage", /\b(c8|v8|istanbul)\s+ignore\b|LCOV_[E]XCL|\bcoverage\s*\(\s*off\s*\)|\bcfg(_attr)?\s*\(\s*(not\s*\(\s*)?coverage(_nightly)?\b/],
   ["pragma-mutation", /\bStryker\s+disable\b|#\[\s*mutants::skip\b/],
-  ["snapshot", /toMatch(File|Inline)Snapshot|toThrowErrorMatchingInlineSnapshot/],
+  ["snapshot", /toMatch(File|Inline)Snapshot|toThrowErrorMatchingInline[S]napshot/],
 ];
 
 export function periksaDiff(diff, label = []) {
