@@ -27,17 +27,17 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
 |---|---|---|---|---|
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
-| S0-02 | Build dan pemeriksaan batas modul bekerja | Perbaikan QA | F01–F02 ditutup. F03–F04 terbuka. | `6681cb1` → — |
+| S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
-| S0-06 | Fondasi visual kalender pribadi | Verifikasi · QA lulus | F01–F03 ditutup. Integrasi menunggu S0-02 final. | `ce09513` → — |
+| S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F03 ditutup. | `ce09513` → `654652c` |
 | S0-07 | Demo E2E terintegrasi | Backlog | QA pra-Siap | — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
 | S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
-| S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 59 kasus fixture lulus pada `6681cb1`. Dua temuan baru dikembalikan ke t5. |
+| S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 82 pemeriksaan fixture lulus pada `8c2fb3e`. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
@@ -45,6 +45,8 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-07 | — | — | — | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
+
+S0-02 dan S0-03 sudah terintegrasi. Uji 01-D masih menunggu restart T1. S0-06 dari gelombang 2 juga sudah terintegrasi. S0-04 dan S0-05 dapat disiapkan paralel setelah integrasi S0-02. Lengkapi penugasan keduanya dan QA independen pra-Siap untuk S0-04. Kalibrasi lokal S0-05 dapat dimulai setelah penugasan. Verifikasi GitHub Actions memerlukan repositori GitHub dari PO.
 
 | Kartu | Worktree | Branch | Revisi awal tugas |
 |---|---|---|---|
@@ -67,7 +69,7 @@ Untuk menampilkan permintaan izin, T1 harus meluncurkan pelaksana Herdr dengan `
 
 **01-D · Belum diuji.** T1 mempertahankan sesi t7 tetap aktif. Saat PO memulai ulang T1 untuk pembaruan versi, verifikasi bahwa T1 dapat memulihkan hasil LAB-001 dari kartu ini tanpa mengulang tugas.
 
-### Checkpoint S0-02 · Perbaikan QA
+### Checkpoint S0-02 · QA lulus dan terintegrasi
 
 **Keputusan PO · 22 Desember 2026.** PO menetapkan `id.rulysoft.calendar` sebagai `appId` Android untuk Calendar.
 
@@ -82,9 +84,9 @@ t5 menyerahkan `s0/S0-02` pada `7ee07f7`. QA-02 (Sonnet 5.6, t11, `qa-02`, mode 
 
 **Uji ulang QA-02.** t11 membandingkan `7ee07f7` dengan `6681cb1`. Cakupan meliputi F01–F02, fixture 02-G/H, pengenal Rust berawalan `r#` dan path tanpa spasi. Tanda tangan publik application hanya boleh memakai tipe contracts dan std. Hanya `wiring` boleh menerima tipe internal atau bound port untuk injeksi dependensi, dan hanya launcher boleh memanggilnya. Larangan mengekspos tipe internal melalui nilai balik atau field publik tetap berlaku. Uji 02-I menolak parameter domain di `execute`, 02-J menolak akses wiring dari flows, dan kontrol positif mengizinkan launcher memanggil `wiring::new`. QA-02 mengonfirmasi bahwa arch-check kini menolak kedua contoh pelanggaran terdahulu. F01 dan F02 ditutup.
 
-**Temuan baru pada `6681cb1`.** T1 menugaskan perbaikan kepada skeleton-002 (t5). QA-02 akan membandingkan revisi berikutnya dengan `6681cb1` dan menguji ulang kedua jalur berikut.
+**Hasil akhir QA-02.** Setelah 59 kasus fixture lulus pada `6681cb1`, t11 menemukan F03 dan F04. Pada `8c2fb3e`, QA-02 meluluskan 82 pemeriksaan fixture dan menutup kedua temuan. [Laporan pelaksana](../calibration/s0-02/HASIL.md) juga mencakup penelusuran alias tipe pada 02-M. T1 menggabungkan `8c2fb3e` melalui merge `d9122e0` dan menghentikan sesi t5 serta t11 setelah integrasi.
 
-| Temuan terbuka | Kriteria uji ulang |
+| Temuan ditutup | Kriteria uji ulang |
 |---|---|
 | S0-02-F03 · `impl` untuk tipe application di berkas domain atau outport lolos dari pemeriksaan (e) dan (f). | 02-K · Terapkan aturan berdasarkan tipe target `impl`. Pastikan pelanggaran yang sama ditolak di berkas application, domain maupun outport. |
 | S0-02-F04 · `Deref` atau `AsRef` dapat mengekspos port. | 02-L · Tolak implementasi trait konversi atau dereferensi standar yang mengekspos port. Uji kedua jalur dan gunakan konversi sah ke tipe publik sebagai kontrol positif. |
@@ -95,7 +97,7 @@ Menurut laporan pelaksana (`git show 7ee07f7:calibration/s0-02/HASIL.md`), build
 |---|---|
 | Compiler menerima sebagian akses terlarang lintas modul. | S0-05 wajib menjalankan `arch-check` di CI. Pemeriksaan teks sumber ini belum mendeteksi path yang dibentuk makro. |
 | `npm audit` melaporkan 5 temuan high melalui `plist` dari `@capacitor/cli`. | Evaluasi dependensi alat build di S0-05. |
-| APK debug berhasil dibangun. Instalasi dan eksekusi belum diuji. | Verifikasi di emulator atau perangkat. |
+| Pada `7ee07f7`, APK debug baru diuji sampai tahap build. | Lihat checkpoint S0-06 untuk hasil emulator dan batas pengujian APK terbundel. |
 
 ### Checkpoint S0-03 · Implementasi dan QA selesai
 
@@ -113,7 +115,7 @@ Pelaksana t6 menyelesaikan lima commit pada `s0/S0-03` dari `8c078ca` hingga `7b
 | `npm audit` melaporkan 7 temuan high dan 2 moderate pada dependensi transitif Prism untuk pengembangan. | Evaluasi temuan dan kebijakan CI pada S0-05. |
 | Mock merespons 401 tanpa kredensial. | S0-06 perlu menyiapkan proxy pengembangan dengan cookie sintetis dan menguji jalur tersebut di browser. |
 
-### Checkpoint S0-06 · QA lulus, menunggu integrasi
+### Checkpoint S0-06 · QA lulus dan terintegrasi
 
 PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-006`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-06`, branch `s0/S0-06` dari `997ff20`.
 
@@ -129,7 +131,7 @@ PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-0
 
 **Bukti awal pelaksana.** Lihat `git show 00877d9:calibration/s0-06/HASIL.md`. Untuk 06-B, t9 menyisipkan respons kosong di Chrome karena mock statis selalu berisi data. Pemeriksaan aksesibilitas mencakup pohon aksesibilitas. Pada revisi awal ini TalkBack dan perangkat fisik belum diuji.
 
-**Uji ulang QA-06 pada `ce09513` · Lulus.** t10 menjalankan ulang 06-A–E secara independen di Chrome dan WebView emulator, mengonfirmasi 37/37 tes Vitest lulus dan memeriksa TalkBack. QA-06 menutup F01–F03 dan mencabut blokir bukti Android. T1 menghentikan sesi qa-06 karena verifikasi selesai. T1 akan menggabungkan perubahan ke `main` setelah S0-02 final. Laporan pelaksana tersedia melalui `git show ce09513:calibration/s0-06/HASIL.md`.
+**Uji ulang QA-06 pada `ce09513` · Lulus.** t10 menjalankan ulang 06-A–E secara independen di Chrome dan WebView emulator, mengonfirmasi 37/37 tes Vitest lulus dan memeriksa TalkBack. QA-06 menutup F01–F03 dan mencabut blokir bukti Android. T1 menghentikan sesi qa-06 karena verifikasi selesai. T1 menggabungkan `ce09513` melalui merge `654652c` setelah integrasi S0-02, lalu menghentikan sesi ui-006 (t9). Laporan pelaksana tersedia melalui `git show ce09513:calibration/s0-06/HASIL.md`.
 
 **Android.** Commit `f67c4fa` menambahkan izin `ACCESS_NETWORK_STATE` di manifest untuk integrasi melalui S0-06. Pelaksana menjalankan 06-A–E di WebView emulator Pixel 8 melalui dev server. APK dengan aset terbundel menampilkan “Gagal memuat”. Transport native Bearer sesuai ADR-008 masih menjadi pekerjaan Sprint 1.
 
