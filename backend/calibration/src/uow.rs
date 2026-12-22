@@ -41,9 +41,11 @@ impl From<sqlx::Error> for Error {
     }
 }
 
-/// Tahap kegagalan `commit`: saat menulis outbox, atau saat `COMMIT` itu sendiri.
+/// Tahap kegagalan `commit`: pemeriksaan transaksi, menulis outbox, atau `COMMIT` itu sendiri.
 #[derive(Debug)]
 pub enum CommitError {
+    /// Pemeriksaan sebelum `COMMIT` gagal (biasanya transaksi sudah batal); tidak ada yang dikomit.
+    Aborted(sqlx::Error),
     Outbox(sqlx::Error),
     Commit(sqlx::Error),
 }
@@ -94,6 +96,11 @@ impl<'c> UnitOfWork<'c> {
             self.command = Some((actor, command_id));
             return Ok(Claim::New);
         }
+        // Perintah lama: transaksi dijadikan read-only agar database menolak efek apa pun,
+        // termasuk lewat `conn()`, baik pada isi sama maupun isi beda.
+        sqlx::query("SET TRANSACTION READ ONLY")
+            .execute(&mut *self.tx)
+            .await?;
         let (stored_hash, result): (String, Option<String>) = sqlx::query_as(
             "SELECT payload_hash, result FROM command WHERE actor = $1 AND command_id = $2",
         )
@@ -202,6 +209,12 @@ impl<'c> UnitOfWork<'c> {
     }
 
     pub async fn commit(mut self) -> Result<(), CommitError> {
+        // PostgreSQL menjawab `COMMIT` pada transaksi batal dengan `ROLLBACK` tanpa error,
+        // jadi statusnya diperiksa dulu (gagal 25P02 bila batal).
+        sqlx::query("SELECT 1")
+            .execute(&mut *self.tx)
+            .await
+            .map_err(CommitError::Aborted)?;
         self.write_outbox().await.map_err(CommitError::Outbox)?;
         self.tx.commit().await.map_err(CommitError::Commit)
     }

@@ -203,7 +203,7 @@ async fn ulang_perintah() {
         .unwrap();
     uow.set_result("terbit").await.unwrap();
     // Komit berhasil; konfirmasinya dianggap hilang dan pemanggil mengirim ulang.
-    let _ = uow.commit().await;
+    uow.commit().await.unwrap();
     let committed = Counts::of(&mut observer).await;
 
     let mut retry = db.connect().await;
@@ -227,6 +227,11 @@ async fn ulang_perintah() {
     assert!(
         matches!(different, Err(Error::CommandMismatch)),
         "{different:?}"
+    );
+    let write = leave::publish(&mut uow, 6, DAY, DAY).await;
+    assert!(
+        write.is_err(),
+        "penulisan setelah CommandMismatch harus ditolak"
     );
     uow.rollback().await.unwrap();
     assert_eq!(
@@ -270,5 +275,79 @@ async fn k4_tanpa_irisan_komit_berhasil() {
         Counts::of(&mut observer).await.since(before),
         (1, 1, 2, 1, 1)
     );
+    db.drop().await;
+}
+
+/// F01: `COMMIT` pada transaksi batal dijawab `ROLLBACK` tanpa error; `commit()` tidak boleh `Ok`.
+#[tokio::test]
+async fn commit_pada_transaksi_batal_adalah_error() {
+    let db = Db::new().await;
+    let (mut c, mut observer) = (db.connect().await, db.connect().await);
+    let before = Counts::of(&mut observer).await;
+    let consumers = consumers();
+    let mut uow = started(&mut c, &consumers).await;
+    leave::publish(&mut uow, 1, "2027-03-12", "2027-03-14")
+        .await
+        .err()
+        .expect("publish harus gagal 23P01");
+    let error = uow.commit().await.expect_err("commit harus Err");
+    let CommitError::Aborted(sqlx::Error::Database(db_error)) = error else {
+        panic!("harus Aborted, bukan: {error:?}");
+    };
+    assert_eq!(db_error.code().as_deref(), Some("25P02"));
+    assert_eq!(
+        Counts::of(&mut observer).await.since(before),
+        (0, 0, 0, 0, 0)
+    );
+
+    // Koneksi yang sama tetap bisa dipakai dan komit normal tidak terpengaruh.
+    let mut uow = started(&mut c, &consumers).await;
+    app_local::publish(&mut uow, ALPHA, 5, DAY, DAY)
+        .await
+        .unwrap();
+    uow.commit().await.unwrap();
+    assert_eq!(
+        Counts::of(&mut observer).await.since(before),
+        (1, 1, 2, 1, 1)
+    );
+    db.drop().await;
+}
+
+/// Setelah `Replay`, unit kerja tidak boleh menimbulkan efek apa pun.
+#[tokio::test]
+async fn replay_menolak_menulis() {
+    let db = Db::new().await;
+    let (mut c, mut observer) = (db.connect().await, db.connect().await);
+    let consumers = consumers();
+    let mut uow = started(&mut c, &consumers).await;
+    app_local::publish(&mut uow, ALPHA, 5, DAY, DAY)
+        .await
+        .unwrap();
+    uow.set_result("terbit").await.unwrap();
+    uow.commit().await.unwrap();
+    let committed = Counts::of(&mut observer).await;
+
+    // Dua jalur: lewat kunci cakupan, dan langsung menulis tanpa kunci.
+    for lewat_kunci in [true, false] {
+        let mut uow = UnitOfWork::begin(&mut c, &consumers, DUE_AT).await.unwrap();
+        assert_eq!(
+            uow.claim(ACTOR, command(7), "isi").await.unwrap(),
+            Claim::Replay("terbit".into())
+        );
+        let result = if lewat_kunci {
+            app_local::publish(&mut uow, ALPHA, 6, DAY, DAY).await
+        } else {
+            leave::publish(&mut uow, 6, DAY, DAY).await
+        };
+        let Err(Error::Database(sqlx::Error::Database(db_error))) = result else {
+            panic!("penulisan setelah Replay harus ditolak (lewat_kunci={lewat_kunci})");
+        };
+        assert_eq!(db_error.code().as_deref(), Some("25006"));
+        assert!(matches!(uow.commit().await, Err(CommitError::Aborted(_))));
+        assert_eq!(
+            Counts::of(&mut observer).await.since(committed),
+            (0, 0, 0, 0, 0)
+        );
+    }
     db.drop().await;
 }
