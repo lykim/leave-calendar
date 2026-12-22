@@ -112,6 +112,20 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description Basis data tidak terjangkau, termasuk saat pemeriksaan sesi tidak dapat dilakukan. Tanpa detail basis data, sesi tidak dihapus; klien menampilkan keadaan gagal memuat tanpa data lama dan boleh mencoba lagi. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
 }

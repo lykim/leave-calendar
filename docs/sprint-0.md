@@ -7,7 +7,7 @@
 | Revisi awal | `main` pada `744267050ea139003130affd81b2fea4522724e8` |
 | Tujuan demo | Dari checkout bersih, tampilkan data sintetis dari PostgreSQL melalui API Rust di browser, tunjukkan perilaku gagal yang aman dan buktikan pemeriksaan kualitas bisa menolak contoh cacat. |
 | Penyusun dan perencana | T2 menyusun PBI dan AC. T1 memiliki rencana teknis `docs/sprint-0-plan.md`, dependensi dan urutan eksekusi. |
-| Kontrak acuan | [OpenAPI 0.2.0](../contracts/openapi.json) pada revisi awal, operasi `getMyOfficialCalendar` untuk uji kontrak. Catat revisi sebenarnya pada setiap bukti. |
+| Kontrak acuan | OpenAPI 0.2.0 pada revisi awal. [OpenAPI 0.2.1](../contracts/openapi.json) berlaku sejak `74fbbfa`. Catat versi dan revisi aktual pada setiap bukti. |
 | Jadwal dan kandidat | PO menyetujui periode 22 Desember 2026–4 Januari 2027. Kandidat pertama dijadwalkan pada 30 Desember 2026, perbaikan dan uji ulang pada 31 Desember 2026–3 Januari 2027, serta Sprint Review dan akhir sprint pada 4 Januari 2027. Catat SHA kandidat saat dipilih dan perbarui bukti setelah setiap perbaikan. |
 | Git dan CI | GitHub pada akun PO. S0-05 menggunakan GitHub Actions. Pengembangan lokal dahulu. VPS dan deployment ditunda ke sprint berikutnya. |
 | Lingkungan | Worktree terisolasi, PostgreSQL sementara, browser dan build Android uji. Gunakan tanggal perusahaan sintetis 2027-03-10 dan jam uji terkendali. Catat zona uji tanpa menetapkannya sebagai zona produksi. |
@@ -17,6 +17,12 @@
 Sprint 0 membuktikan jalur pengembangan. Undangan, aktivasi, login nyata, kalender bisnis lengkap, timeline, simulasi, rilis produksi dan pengujian beban penuh berada di luar lingkup. Pembuatan kontrak undangan dan login mengikuti AC Sprint 1. Contoh uji tidak mengubah hak pengguna atau kebijakan bisnis.
 
 T1 dan T2 menyelesaikan review silang AC dan [rencana teknis](sprint-0-plan.md) pada revisi `95f30e8` dan `18f8745`. Keputusan pembukaan tercatat di `5a158cc`. Sebelum kartu **Siap**, isi penugasan, rencana uji dan revisi kontrak terkait. Untuk perubahan sensitif ikuti [revisi 4](agent-collaboration.md). Tandai S0-04 dan S0-07 untuk QA independen sebelum Siap. Periksa kembali sensitivitas kartu lain bila cakupannya berubah, termasuk perubahan kontrak yang material. Reviewer tidak boleh menjadi pelaksana perubahan yang dinilainya.
+
+## Daftar perubahan kontrak sprint
+
+| Kartu / AC | Versi | Perubahan dan dampak | Review dan integrasi |
+|---|---|---|---|
+| S0-07 / 07-C | 0.2.0 → 0.2.1 | `getMyOfficialCalendar` menambahkan 503 `UNAVAILABLE` saat basis data tidak terjangkau, termasuk saat pemeriksaan sesi. Daftar kode yang diizinkan lint privasi dan tipe klien diperbarui. Respons 200, 400 dan 401 tetap. Respons 500 ditunda. | T2 menyetujui `ddb1dfc`. QA-07 menyatakan layak setelah 25/25 tes kontrak lulus. T1 mengintegrasikan perubahan ke `main` melalui `74fbbfa` dan memperbarui `origin/main`. |
 
 ## Kanban
 
@@ -30,9 +36,9 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | F01 dan dua temuan rendah ditutup. | `1f3122f` → `9febd1a` |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Kalibrasi lokal berjalan. Eksekusi GitHub Actions menunggu repositori PO. | — |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Repositori tersedia. Menunggu bukti GitHub Actions dari PR dan tag kandidat uji. | — |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F03 ditutup. | `ce09513` → `654652c` |
-| S0-07 | Demo E2E terintegrasi | Dikerjakan (pra-Siap) | Penyusunan rencana uji. Implementasi menunggu tinjauan independen QA-07. | — |
+| S0-07 | Demo E2E terintegrasi | Dikerjakan | Rencana uji layak. Implementasi memakai OpenAPI 0.2.1. | Rencana uji `f6e833b` → — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
@@ -42,7 +48,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-04 | Sonnet 5.6 · t12 · db-004 | QA-04 · t14 | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
 | S0-05 | Sonnet 5.6 · t13 · gate-005 | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
 | S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 · t10 | — | QA-06 mengonfirmasi 06-A–E lulus di Chrome dan WebView emulator, Vitest 37/37 lulus dan bukti Android memadai. |
-| S0-07 | Sonnet 5.6 · t15 · e2e-007 | — | QA-07 (pra-Siap) | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
+| S0-07 | Sonnet 5.6 · t15 · e2e-007 | — | QA-07 · t16 (pra-Siap) | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
 
@@ -179,15 +185,24 @@ T1 meneruskan lima revisi wajib berikut kepada db-004 sebelum verifikasi runtime
 
 **Pemeriksaan kandidat S0-05.** Crate `backend/calibration` berada di luar workspace utama. Jalankan seluruh tesnya secara eksplisit di `candidate.yml` dengan layanan PostgreSQL dan simpan hasil sebagai artefak. Pada `1f3122f` terdapat 17 tes (7 konkurensi dan 10 atomisitas). Jalankan `arch-check` terpisah untuk crate ini atau dokumentasikan pengecualiannya.
 
-**S0-05 · Kalibrasi lokal.** t13 mengalibrasi alat secara lokal dan menulis workflow GitHub Actions. Eksekusi di GitHub dan pengumpulan bukti CI menunggu PO membuat repositori.
+**S0-05 · Keputusan PO pada 22 Desember 2026.** PO membuat repositori [lykim/leave-calendar](https://github.com/lykim/leave-calendar). T1 menambahkan remote `origin` dan mendorong `main`. Saat verifikasi awal, `main` dan `origin/main` sama-sama menunjuk `eef1a9a`, revisi yang mencatat keputusan ini di rencana teknis.
+
+**Verifikasi GitHub Actions.** T1 akan mendorong branch untuk PR uji dan tag kandidat uji. Setelah kalibrasi lokal, gate-005 (t13) akan memverifikasi `pr.yml` melalui PR tersebut dan `candidate.yml` melalui tag tersebut. Catat tautan eksekusi, SHA yang diuji, hasil dan artefak masing-masing workflow. Bukti kedua eksekusi masih ditunggu.
+
+**Temuan kalibrasi S0-05 sebelum kandidat 30 Desember.** T1 melaporkan dua kegagalan pada kode produksi. Usulan T2 berikut menunggu verifikasi ulang pada revisi perbaikan.
+
+- S0-06 · `DateGrid.tsx` memiliki CC 13 sehingga CRAP minimal 13. Pisahkan logika navigasi dan penyajian sel berdasarkan tanggung jawab. Uji ulang keyboard, fokus dan aksesibilitas, lalu verifikasi CRAP ≤ 10 per fungsi.
+- S0-02 · Coverage launcher 0/6 baris. [ADR-009](adr-009.md) menyertakan launcher tulisan tim. Pertahankan `main` dalam pengukuran. Uji kedua biner dengan memeriksa keluaran dan status keluar untuk stub, serta startup dan penghentian tertib untuk layanan aktif. Gabungkan profil proses anak pada revisi yang sama.
 
 ### Checkpoint gelombang 3 · S0-07 dibuka pra-Siap pada 22 Desember 2026
 
 T1 menugaskan t15 (`e2e-007`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-07`, branch `s0/S0-07` dari `9febd1a`. Revisi awal ini mencakup integrasi S0-02, S0-04 dan S0-06. Sesuai [rencana teknis](sprint-0-plan.md) revisi `ef3b3ab`, S0-07 berjalan paralel dengan S0-05.
 
-Pelaksana S0-07 menyusun `RENCANA-UJI.md` yang merinci pembuatan `backend/launchers/api-test`, perintah smoke dan artefak hasil uji. S0-05 mengelola workflow GitHub Actions yang menjalankan perintah tersebut dan menyimpan artefak.
+t15 menyerahkan `calibration/s0-07/RENCANA-UJI.md` pada `4870e1a`. QA-07 (Sonnet 5.6, t16, `qa-07`) memulai tinjauan independen di `../calendar-wt-qa07` dengan HEAD terlepas pada revisi tersebut. S0-07 menyiapkan `backend/launchers/api-test`, perintah smoke dan artefak. S0-05 mengelola workflow GitHub Actions.
 
-QA-07 meninjau isolasi fixture dan sesi uji secara independen. Catat hasil tinjauan dan selesaikan temuan yang menghambat sebelum memulai implementasi.
+**Keputusan pra-Siap · Layak.** QA-07 menerima rencana uji `f6e833b` setelah t15 memasukkan enam revisi W1–W6. Kartu berpindah dari Siap ke Dikerjakan. t15 memulai implementasi penuh.
+
+**07-C · OpenAPI 0.2.1 terintegrasi pada `74fbbfa`.** Verifikasi runtime masih diperlukan. Uji dengan dan tanpa muat ulang halaman. Saat basis data tidak terjangkau, periksa respons API 503 dengan isi persis `{"code":"UNAVAILABLE"}`, tampilan “Gagal memuat” tanpa data lama dan keberhasilan coba lagi dengan sesi yang sama setelah basis data pulih.
 
 ## Acceptance criteria
 
@@ -416,7 +431,7 @@ Feature: Satu jalur nyata dari browser ke PostgreSQL
       | id   | keadaan                     | hasil                                     |
       | 07-A | nilai sintetis unik pertama | nilai pertama tampil melalui respons API  |
       | 07-B | nilai diganti di database   | nilai baru tampil tanpa membangun ulang UI|
-      | 07-C | koneksi database gagal      | kegagalan terlihat tanpa sukses palsu     |
+      | 07-C | koneksi database gagal      | API 503 UNAVAILABLE, Gagal memuat tanpa data lama |
 
   Scenario: 07-D menolak fixture pada produksi
     Given build produksi terpisah tidak menyertakan feature Cargo "test-fixture" maupun kode fixture
