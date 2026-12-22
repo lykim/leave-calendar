@@ -1,0 +1,237 @@
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font: var(--font-detail);
+}
+
+.calendar {
+  box-sizing: border-box;
+  max-width: var(--page-max);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--space-3) var(--grid-inline);
+  background: var(--color-surface);
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+button {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  border-radius: var(--selected-radius);
+  background: var(--color-surface);
+  color: inherit;
+  font: var(--font-detail);
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+}
+
+.month-nav h1 {
+  flex: 1;
+  margin: 0;
+  font: var(--font-month);
+}
+
+/* Tanpa jarak antarsel agar pita menyambung. */
+.date-grid {
+  width: 100%;
+  margin-top: var(--space-3);
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.date-grid th {
+  padding: var(--space-2) 0;
+  font: var(--font-weekday);
+  color: var(--color-text-muted);
+}
+
+.date-grid td {
+  height: var(--cell-height);
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.date-cell {
+  position: relative;
+  font: var(--font-date);
+  font-variant-numeric: var(--numeric);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Pita libur resmi: arsir diagonal dengan garis atas-bawah. */
+.date-cell.is-leave::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--cell-height) - var(--band-height)) / 2) 0;
+  border: solid var(--color-leave-fg);
+  border-width: var(--band-border) 0;
+  background: var(--pattern-leave);
+}
+
+/* Ujung membulat hanya pada awal/akhir libur yang sebenarnya. */
+.date-cell.is-start::before {
+  left: var(--space-1);
+  border-left-width: var(--band-border);
+  border-radius: var(--band-radius) 0 0 var(--band-radius);
+}
+
+.date-cell.is-end::before {
+  right: var(--space-1);
+  border-right-width: var(--band-border);
+  border-radius: 0 var(--band-radius) var(--band-radius) 0;
+}
+
+.date-cell.is-start.is-end::before {
+  border-radius: var(--band-radius);
+}
+
+.date-number {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--selected-size);
+  height: var(--selected-size);
+}
+
+.is-today .date-number {
+  border: var(--today-ring-width) solid var(--color-today-ring);
+  border-radius: 50%;
+  font: var(--font-date-strong);
+}
+
+.is-selected .date-number {
+  border-radius: var(--selected-radius);
+  background: var(--color-selected-bg);
+  color: var(--color-selected-fg);
+  font: var(--font-date-strong);
+}
+
+/* Hari ini yang terpilih tetap bercincin. */
+.is-today.is-selected .date-number {
+  border: var(--today-ring-width) solid var(--color-selected-fg);
+  box-shadow: 0 0 0 var(--today-ring-width) var(--color-today-ring);
+}
+
+/* Di dalam sel agar tidak tertutup sel tetangga. */
+.date-cell:focus {
+  outline: none;
+}
+
+.date-cell:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.status-marker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  color: var(--color-leave-fg);
+  font: var(--font-detail-title);
+}
+
+.status-swatch {
+  width: 32px;
+  height: 16px;
+  border: var(--band-border) solid var(--color-leave-fg);
+  border-radius: 8px;
+  background: var(--pattern-leave);
+}
+
+.legend,
+.empty-note,
+.day-detail {
+  margin: var(--space-3);
+}
+
+.day-detail {
+  border-top: 1px solid var(--color-line);
+  padding-top: var(--space-3);
+}
+
+.day-detail h2 {
+  margin: 0 0 var(--space-2);
+  font: var(--font-detail-title);
+}
+
+.day-detail p:not(.status-marker) {
+  margin: var(--space-1) 0;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-5) var(--space-3);
+}
+
+.state h2,
+.state p {
+  margin: 0;
+}
+
+.state-problem {
+  padding: var(--space-4);
+  border-left: var(--space-1) solid var(--color-danger-fg);
+  background: var(--color-danger-bg);
+}
+
+.state-problem .icon,
+.state-problem h2 {
+  color: var(--color-danger-fg);
+}
+
+.action {
+  padding: 0 var(--space-5);
+  border-color: var(--color-action-bg);
+  background: var(--color-action-bg);
+  color: var(--color-action-fg);
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--color-leave-bg);
+  border-top-color: var(--color-leave-fg);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
