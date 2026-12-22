@@ -4,6 +4,7 @@ mod support;
 
 use std::time::{Duration, Instant};
 
+use calibration_s0_04::leave::Publication;
 use calibration_s0_04::planning::{self, Impact};
 use calibration_s0_04::uow::{Claim, LOCK_TEAM, Lock, UnitOfWork};
 use calibration_s0_04::{app_local, leave};
@@ -85,9 +86,17 @@ async fn race(first: i32, second: i32) {
         !second_task.is_finished(),
         "koneksi kedua harus masih menunggu"
     );
-    app_local::publish(&mut t1, ALPHA, first, DAY, DAY)
-        .await
-        .unwrap();
+    app_local::publish(
+        &mut t1,
+        Publication {
+            team: ALPHA,
+            member: first,
+            starts: DAY,
+            ends: DAY,
+        },
+    )
+    .await
+    .unwrap();
     t1.commit().await.unwrap();
 
     let (after, waited) = second_task.await.unwrap();

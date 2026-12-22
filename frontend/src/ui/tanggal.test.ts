@@ -33,3 +33,18 @@ describe("tanggal perusahaan", () => {
     expect(returnDate(first, [first, next])).toBe("2027-03-17");
   });
 });
+
+describe("nama bulan dan hari", () => {
+  it("dua belas bulan", () => {
+    const titles = Array.from({ length: 12 }, (_, i) => monthTitle(addMonths("2027-01", i)));
+    expect(titles.join(", ")).toBe(
+      "Januari 2027, Februari 2027, Maret 2027, April 2027, Mei 2027, Juni 2027, " +
+        "Juli 2027, Agustus 2027, September 2027, Oktober 2027, November 2027, Desember 2027",
+    );
+  });
+
+  it("tujuh hari, mulai Senin", () => {
+    const days = Array.from({ length: 7 }, (_, i) => formatLong(addDays("2027-03-01", i)).split(",")[0]);
+    expect(days.join(" ")).toBe("Senin Selasa Rabu Kamis Jumat Sabtu Minggu");
+  });
+});
