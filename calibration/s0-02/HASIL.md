@@ -1,8 +1,8 @@
 # Hasil S0-02 · Kerangka aplikasi dan batas modul
 
-Pelaksana: skeleton-002 (Sonnet). Dikerjakan 22 Desember 2026 di branch `s0/S0-02`, dasar `8c078ca`. QA-02 menguji `7ee07f7` lalu `6681cb1`: 02-A..D lulus. Celah yang ditemukan sudah diperbaiki; perbaikan atas `6681cb1` belum diuji ulang QA.
+Pelaksana: skeleton-002 (Sonnet). Dikerjakan 22 Desember 2026 di branch `s0/S0-02`, dasar `8c078ca`. QA-02 menguji `7ee07f7` lalu `6681cb1`: 02-A..D lulus. Celah yang ditemukan sudah diperbaiki; QA-02 lulus pada `2e170f2` dengan satu celah alias tipe, ditutup di `3e48875` dan belum diuji ulang QA.
 
-Verifikasi clone bersih: seluruh build (backend, web, APK) pada `9f92a23`; setelah perbaikan QA dan aturan final, backend (build debug dan release, clippy, fmt, arch-check) dan fixture 02-B..L (74 pemeriksaan) pada `92474be`. Commit setelahnya hanya mengubah laporan ini.
+Verifikasi clone bersih: seluruh build (backend, web, APK) pada `9f92a23`; setelah perbaikan QA dan aturan final, backend (build debug dan release, clippy, fmt, arch-check) dan fixture 02-B..M (82 pemeriksaan) pada `3e48875`. Commit setelahnya hanya mengubah laporan ini.
 
 ## Toolchain
 
@@ -42,12 +42,12 @@ npm run android:apk    # build web, cap sync, gradlew assembleDebug
 
 APK: `frontend/android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Kalibrasi 02-A sampai 02-L
+## Kalibrasi 02-A sampai 02-M
 
 Fixture menerapkan cacat ke salinan sementara, memastikan salinan itu lulus sebelum cacat, lalu mencocokkan penolakan yang dimaksud. Sidik jari `backend/` dibandingkan sebelum dan sesudah.
 
 ```sh
-for f in b c d e f g h i j k l; do node calibration/s0-02/02-$f.mjs; done
+for f in b c d e f g h i j k l m; do node calibration/s0-02/02-$f.mjs; done
 node calibration/s0-02/frontend-arah-impor.mjs   # setelah npm ci
 ```
 
@@ -219,6 +219,24 @@ PELANGGARAN [e] core/leave_management/src/application.rs:5: `impl Iterator for L
 PELANGGARAN [e] core/leave_management/src/domain.rs:3: `impl From<crate::contracts::Perintah> for Saldo` mengeluarkan domain atau outport lewat trait
 === 02-L varian: Deref pada tipe adapter
 PELANGGARAN [e] adapters/persistence/src/lib.rs:5: `impl std::ops::Deref for Wadah` mengeluarkan domain atau outport lewat trait
+=== 02-M method di outport.rs
+PELANGGARAN [e] core/leave_management/src/outport.rs:7: `pub fn repo(&self) -> &dyn crate::outport::LeaveScheduleRepository {` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/outport.rs:7: tanda tangan publik `repo` memakai `crate::outport::LeaveScheduleRepository`; hanya contracts dan std
+=== 02-M method di domain.rs
+PELANGGARAN [e] core/leave_management/src/domain.rs:4: `pub fn repo(&self) -> &dyn crate::outport::LeaveScheduleRepository {` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/domain.rs:4: tanda tangan publik `repo` memakai `crate::outport::LeaveScheduleRepository`; hanya contracts dan std
+=== 02-M Deref di outport.rs
+PELANGGARAN [e] core/leave_management/src/outport.rs:6: `impl std::ops::Deref for Isi` mengeluarkan domain atau outport lewat trait
+=== 02-M Deref di domain.rs
+PELANGGARAN [e] core/leave_management/src/domain.rs:3: `impl std::ops::Deref for Isi` mengeluarkan domain atau outport lewat trait
+=== 02-M alias berantai
+PELANGGARAN [e] core/leave_management/src/outport.rs:8: `pub fn repo(&self) -> &dyn crate::outport::LeaveScheduleRepository {` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/outport.rs:8: tanda tangan publik `repo` memakai `crate::outport::LeaveScheduleRepository`; hanya contracts dan std
+=== 02-M alias generik
+PELANGGARAN [e] core/leave_management/src/outport.rs:7: `pub fn repo(&self) -> &dyn crate::outport::LeaveScheduleRepository {` menyebut atau mengeluarkan domain atau outport
+=== 02-M alias domain disebut dari application
+PELANGGARAN [e] core/leave_management/src/application.rs:6: `pub fn repo(&self) -> &dyn crate::outport::LeaveScheduleRepository {` menyebut atau mengeluarkan domain atau outport
+PELANGGARAN [f] core/leave_management/src/application.rs:6: tanda tangan publik `repo` memakai `crate::outport::LeaveScheduleRepository`; hanya contracts dan std
 ```
 
 | Kasus | Ditolak oleh |
@@ -234,6 +252,7 @@ PELANGGARAN [e] adapters/persistence/src/lib.rs:5: `impl std::ops::Deref for Wad
 | 02-J `wiring` dipakai selain oleh launchers | arch-check (d); re-export dari `application` ditolak (e). |
 | 02-K method tipe `application` ditulis di `outport`, `domain` atau `wiring` | arch-check (e) dan (f). Definisi port dan method tipe domain sendiri tetap diterima. |
 | 02-L trait konversi atau deref menyerahkan port | arch-check (e). |
+| 02-M alias tipe di `domain`/`outport` yang menunjuk tipe `application` | arch-check (e). Alias diurai ke targetnya; alias ke tipe domain tetap diterima. |
 
 ## Klarifikasi ADR-002 (bukan perubahan ADR)
 
@@ -271,8 +290,13 @@ Dampak bagi Sprint 1:
 - `src/api` hanya berisi `.gitkeep`; isinya milik S0-03.
 - `appId` Android `id.rulysoft.calendar`: ditetapkan PO 22 Des 2026.
 
+## Pembekuan arch-check (keputusan T1)
+
+arch-check dibekukan untuk Sprint 0 setelah `3e48875`. Celah berikutnya hanya dicatat di sini, tidak diperbaiki dalam kartu ini. Batas yang tercatat di bawah ditinjau ulang di S0-05 atau Sprint 1.
+
 ## Hambatan dan batas pengukuran
 
+- Pada verifikasi clone bersih `3e48875`, satu build salinan bersih di 02-I gagal (`rustc` keluar 1 untuk `launcher-api`, tanpa diagnostik, sebelum cacat diterapkan). Dua pengulangan 02-I dari clone yang sama lulus 16/16. Penyebab tidak diketahui.
 - APK debug terbangun tetapi **belum dipasang atau dijalankan** di perangkat atau emulator.
 - Build Android pertama 23 menit 55 detik, termasuk unduhan Gradle. Waktu unduhan tidak diukur terpisah. Build dari clone bersih selesai 7 detik karena memakai cache Gradle, Cargo dan npm mesin ini; checkout bersih di sini berarti sumber bersih, bukan mesin bersih.
 - Gradle memperingatkan fitur usang yang tidak kompatibel dengan Gradle 10 (dari proyek template Capacitor).
