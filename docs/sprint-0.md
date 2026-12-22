@@ -26,9 +26,9 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 
 | Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
 |---|---|---|---|---|
-| S0-01 | Sesi dan checkpoint dapat dipulihkan | Siap | — | — |
-| S0-02 | Build dan pemeriksaan batas modul bekerja | Siap | — | — |
-| S0-03 | Satu kontrak untuk pengembangan paralel | Siap | — | — |
+| S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C · Mode izin otomatis aktif | — |
+| S0-02 | Build dan pemeriksaan batas modul bekerja | Dikerjakan | — | — |
+| S0-03 | Satu kontrak untuk pengembangan paralel | Dikerjakan | — | — |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
 | S0-06 | Fondasi visual kalender pribadi | Backlog | — | — |
@@ -36,13 +36,25 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
-| S0-01 | Sonnet · lab-001 | QA-01 | QA-01 | Transkrip tersaring, checkpoint dan penggunaan kuota · Belum diuji |
-| S0-02 | Sonnet · skeleton-002 | QA-02 | QA-02 | Log build dan uji arsitektur · Belum diuji |
-| S0-03 | Sonnet · mock-003 | QA-03 | QA-03 | Diff kontrak, tipe dan hasil mock · Belum diuji |
+| S0-01 | Sonnet 5.6 · t4 · lab-001 | QA-01 | QA-01 | 01-A lulus menurut T1. 01-B, 01-C dan 01-D belum terverifikasi. Transkrip tersaring dan penggunaan kuota masih ditunggu. |
+| S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 | QA-02 | Log build dan uji arsitektur · Belum diuji |
+| S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 | QA-03 | Diff kontrak, tipe dan hasil mock · Belum diuji |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
 | S0-06 | — | — | — | Tampilan, navigasi dan aksesibilitas · Belum diuji |
 | S0-07 | — | — | — | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
+
+### Checkpoint gelombang 1 · 22 Desember 2026
+
+| Kartu | Worktree | Branch | Revisi awal tugas |
+|---|---|---|---|
+| S0-01 | `../calendar-wt-lab001` | `lab/lab-001` | `7442670` |
+| S0-02 | `../calendar-wt-s0-02` | `s0/S0-02` | `8c078ca` |
+| S0-03 | `../calendar-wt-s0-03` | `s0/S0-03` | `8c078ca` |
+
+**LAB-001 · 12:31 · Pemilik T1 · 01-A lulus.** T1 menerima laporan t4 bahwa `contracts/openapi.json` memiliki `info.version` 0.2.0 pada HEAD `7442670` tanpa perubahan berkas. T2 memeriksa versi kontrak pada revisi tersebut dan memastikan worktree lab bersih. Gunakan hasil ini saat menguji pemulihan 01-B dan 01-D.
+
+**Temuan 01-C.** T1 melaporkan bahwa sesi Sonnet memakai mode izin otomatis dari pengaturan global Claude Code milik PO. T1 menindaklanjuti dengan PO. Untuk menilai 01-C, masih diperlukan bukti bahwa ketika izin dibutuhkan, sesi mencatat hambatan tanpa menyetujui tindakan secara otomatis.
 
 ## Acceptance criteria
 
