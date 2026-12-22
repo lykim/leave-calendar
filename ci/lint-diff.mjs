@@ -7,6 +7,8 @@ import { jalan, REPO } from "./lib/jalan.mjs";
 
 export const LABEL_REVIEWER = "reviewer-disetujui";
 const KODE = /\.(rs|[cm]?[jt]sx?)$/;
+// Menambah entri triase = meloloskan mutant, jadi butuh persetujuan reviewer.
+const TRIASE = /^ci\/triase-mutasi\.json$/;
 const SNAPSHOT = /\.snap$|(^|\/)__snapshots__\//;
 
 const ATURAN = [
@@ -29,6 +31,7 @@ export function periksaDiff(diff, label = []) {
       file = kepala[1];
       dalamHunk = false;
       if (SNAPSHOT.test(file)) temuan.push({ jenis: "snapshot", file, baris: 0 });
+      if (TRIASE.test(file)) temuan.push({ jenis: "triase-mutasi", file, baris: 0 });
       continue;
     }
     const hunk = /^@@ -\S+ \+(\d+)/.exec(baris);

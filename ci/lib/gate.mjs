@@ -38,7 +38,7 @@ export function crapFungsi(f, berkas) {
   const tercakup = [...f.baris.values()].filter(Boolean).length;
   // Fungsi tanpa baris executable dihitung pada kasus terburuk (c = 0).
   const { nilai, lulus } = crap(f.cc, tercakup, total || 1);
-  return { ...id, tercakup, total, crap: nilai, status: lulus ? "lulus" : "gagal" };
+  return { ...id, sumber: f.sumber, tercakup, total, crap: nilai, status: lulus ? "lulus" : "gagal" };
 }
 
 export function gateCrap(fungsi, berkas, tanpaPasangan = []) {

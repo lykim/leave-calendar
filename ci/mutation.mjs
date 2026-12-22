@@ -5,10 +5,18 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KALIBRASI, PRODUKSI } from "./groups.mjs";
 import { hashPohon } from "./lib/bukti.mjs";
+import { denganDatabase, fiturDb } from "./lib/db.mjs";
+import { bacaTriase, hashSumber, nilaiTriase } from "./lib/triase.mjs";
 import { jalan, REPO } from "./lib/jalan.mjs";
 import { simpan, sumberKelompok } from "./measure.mjs";
 
 const repo = fileURLToPath(REPO);
+export const TRIASE = join(repo, "ci", "triase-mutasi.json");
+// Selain yang dipetakan (mis. RuntimeError, Ignored, Failure) = "error", menahan gate.
+const HASIL_RUST = { MissedMutant: "lolos", Timeout: "timeout", CaughtMutant: "tertangkap", Unviable: "tak-valid" };
+const HASIL_TS = { Survived: "lolos", NoCoverage: "tanpa-tes", Timeout: "timeout", Killed: "tertangkap", CompileError: "tak-valid" };
+const posisi = (s) => ({ baris: s.start.line, kolom: s.start.column, barisAkhir: s.end.line, kolomAkhir: s.end.column });
+const kosong = { total: 0, tertangkap: 0, lolos: [], timeout: 0, gagalKompilasi: 0, mutan: [] };
 
 function rust(g, akar, kuat) {
   const tes = [...(g.tes ?? []), ...(kuat ? ["kuat"] : [])].flatMap((t) => ["--test", t]);
@@ -16,11 +24,17 @@ function rust(g, akar, kuat) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   // exit 0 = semua tertangkap, 2 = ada lolos, 3 = timeout; lainnya = alat gagal.
-  const r = jalan("cargo", ["mutants", "--colors", "never", "--output", out, "--", ...(tes.length ? tes : ["--workspace"])], { cwd: akar, bolehGagal: true });
+  // Tanpa feature db-tests, mutant di adapter database selalu lolos.
+  const fitur = tes.length ? [] : fiturDb(akar);
+  const opsi = fitur.length ? ["--features", fitur.join(",")] : [];
+  const mutants = () =>
+    jalan("cargo", // --test-workspace: tanpanya paket yang tak punya feature db-tests jadi unviable semua.
+    ["mutants", "--colors", "never", "--output", out, ...(tes.length ? [] : ["--test-workspace=true"]), ...opsi, "--", ...(tes.length ? tes : ["--workspace"])], { cwd: akar, bolehGagal: true });
+  const r = fitur.length ? denganDatabase(mutants) : mutants();
   if (![0, 2, 3].includes(r.status)) throw new Error(`cargo mutants gagal (exit ${r.status})\n${r.stdout}`);
   const berkas = join(out, "mutants.out", "outcomes.json");
   if (!existsSync(berkas)) {
-    if (/No mutants|Found 0 mutants/i.test(r.stdout)) return { total: 0, tertangkap: 0, lolos: [], timeout: 0, gagalKompilasi: 0 };
+    if (/No mutants|Found 0 mutants/i.test(r.stdout)) return kosong;
     throw new Error(`outcomes.json tidak ada\n${r.stdout}`);
   }
   const o = JSON.parse(readFileSync(berkas, "utf8"));
@@ -30,6 +44,14 @@ function rust(g, akar, kuat) {
     lolos: o.outcomes.filter((x) => x.summary === "MissedMutant").map((x) => x.scenario.Mutant.name),
     timeout: o.timeout,
     gagalKompilasi: o.unviable,
+    mutan: o.outcomes
+      .filter((x) => x.scenario.Mutant)
+      .map((x) => {
+        const m = x.scenario.Mutant;
+        const p = posisi(m.span);
+        const teks = m.name.slice(`${m.file}:${p.baris}:${p.kolom}: `.length);
+        return { berkas: m.file.replaceAll("\\", "/"), ...p, mutator: m.genre, mutan: teks, hasil: HASIL_RUST[x.summary] ?? "error" };
+      }),
   };
 }
 
@@ -47,17 +69,52 @@ function ts(g, akar, kuat) {
     lolos: semua.filter((m) => m.status === "Survived" || m.status === "NoCoverage").map(nama),
     timeout: semua.filter((m) => m.status === "Timeout").length,
     gagalKompilasi: semua.filter((m) => m.status === "CompileError" || m.status === "RuntimeError").length,
+    mutan: semua.map((m) => ({
+      berkas: m.file.replaceAll("\\", "/"),
+      ...posisi(m.location),
+      mutator: m.mutatorName,
+      mutan: m.replacement,
+      hasil: HASIL_TS[m.status] ?? "error",
+      bukti: m.statusReason,
+    })),
   };
 }
 
-export function mutasi(g, { kuat = false } = {}) {
+export function statusMutasi({ cacat, tahan, kategori }) {
+  if (cacat.length) return "gagal";
+  if (tahan.length) return "tertahan";
+  // Semua mutant gagal kompilasi = tidak ada yang diuji, bukan lulus.
+  if (kategori.total && !kategori.terbunuh) return "bukti tidak lengkap";
+  return kategori.total ? "lulus" : "tanpa baris produksi";
+}
+
+/** Verdict hanya dari run penuh di CI pada commit kandidat; hasil lokal tidak digabung dan bukan verdict. */
+const verdikSah = (kuat) =>
+  !kuat && process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_SHA === jalan("git", ["rev-parse", "HEAD"], { cwd: repo, diam: true }).stdout.trim();
+
+export function mutasi(g, { kuat = false, triase = TRIASE } = {}) {
   const akar = join(repo, g.akar);
   const hash = hashPohon(akar);
   const hasil = !sumberKelompok(g).length
-    ? { total: 0, tertangkap: 0, lolos: [], timeout: 0, gagalKompilasi: 0 }
+    ? kosong
     : (g.bahasa === "rust" ? rust : ts)(g, akar, kuat);
-  const status = hasil.lolos.length || hasil.timeout ? "terbuka" : hasil.total ? "lulus" : "tanpa baris produksi";
-  return { kelompok: `${g.nama}-mutasi`, hashPohon: hash, status, ...hasil };
+  // Hash berkas diambil setelah alat selesai; hashPohon di atas menolak sumber yang berubah di tengah run.
+  const sha256Sumber = new Map();
+  const mutan = hasil.mutan.map((m) => {
+    if (!sha256Sumber.has(m.berkas)) sha256Sumber.set(m.berkas, hashSumber(readFileSync(join(akar, m.berkas), "utf8")));
+    return { ...m, sha256Sumber: sha256Sumber.get(m.berkas) };
+  });
+  const periksa = nilaiTriase(g.nama, mutan, bacaTriase(triase));
+  return { kelompok: `${g.nama}-mutasi`, hashPohon: hash, status: statusMutasi(periksa), verdikSah: verdikSah(kuat), triase: periksa, ...hasil, mutan };
+}
+
+export function ringkasTriase({ triase: t, verdikSah: sah }) {
+  const k = t.kategori;
+  console.log(`  terbunuh ${k.terbunuh}, setara-tertriase ${k.setara}, timeout-loop-tertriase ${k.timeoutLoop}, terbuka ${k.terbuka}, tak valid ${k.takValid} (total ${k.total})`);
+  if (!sah) console.log("  bukan verdict: hanya run penuh di CI pada commit kandidat yang dihitung");
+  t.tahan.forEach((m) => console.log(`  ${m}`));
+  t.cacat.forEach((m) => console.log(`  triase cacat: ${m}`));
+  t.usang.forEach((m) => console.log(`  PERINGATAN triase usang: ${m}`));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -65,6 +122,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!g) throw new Error("Pemakaian: node ci/mutation.mjs <kelompok> [--kuat]");
   const l = mutasi(g, { kuat: process.argv.includes("--kuat") });
   simpan(l);
-  console.log(`[${l.kelompok}] ${l.status}: ${l.tertangkap}/${l.total} tertangkap, ${l.lolos.length} lolos, ${l.timeout} timeout, ${l.gagalKompilasi} gagal kompilasi`);
-  for (const m of l.lolos) console.log(`  lolos: ${m}`);
+  console.log(`[${l.kelompok}] ${l.status}`);
+  ringkasTriase(l);
 }

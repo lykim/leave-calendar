@@ -7,9 +7,10 @@ import { fileURLToPath } from "node:url";
 import { duplikasi } from "./duplication.mjs";
 import { PRODUKSI } from "./groups.mjs";
 import { periksaBukti } from "./lib/bukti.mjs";
+import { denganDatabase, fiturDb } from "./lib/db.mjs";
 import { jalan, REPO } from "./lib/jalan.mjs";
 import { ringkas, simpan, ukur } from "./measure.mjs";
-import { mutasi } from "./mutation.mjs";
+import { mutasi, ringkasTriase } from "./mutation.mjs";
 
 const repo = fileURLToPath(REPO);
 const COMPOSE_DB = "backend/calibration-db/compose.yml";
@@ -35,8 +36,11 @@ const perintah = (nama, dir, ...cmd) => ({
 /** `cargo <sub>` atas workspace tanpa crate fixture, lalu crate fixture sendiri bila ada. */
 function cargoTerpisah(nama, sub, opsi = [], sesudah = []) {
   const ada = existsSync(join(repo, "backend", "launchers", "api-test", "Cargo.toml"));
+  // Kode di balik db-tests ikut dikompilasi dan di-lint di semua pemicu; hanya `test` yang butuh server.
+  const fitur = sub === "test" ? [] : fiturDb(join(repo, "backend")).filter((f) => !f.startsWith(`${CRATE_FIXTURE}/`));
+  const denganFitur = fitur.length ? ["--features", fitur.join(",")] : [];
   return [
-    perintah(nama, "backend", "cargo", sub, "--workspace", "--exclude", CRATE_FIXTURE, ...opsi, "--locked", ...sesudah),
+    perintah(nama, "backend", "cargo", sub, "--workspace", "--exclude", CRATE_FIXTURE, ...opsi, ...denganFitur, "--locked", ...sesudah),
     ...(ada ? [perintah(`${nama} fixture`, "backend", "cargo", sub, "-p", CRATE_FIXTURE, ...opsi, "--locked", ...sesudah)] : []),
   ];
 }
@@ -104,6 +108,31 @@ const tesDatabase = {
   },
 };
 
+const tesIntegrasiDb = {
+  nama: "tes integrasi database (feature db-tests)",
+  jalankan: () => {
+    const fitur = fiturDb(join(repo, "backend"));
+    if (!fitur.length) return "belum didukung (feature db-tests belum ada)";
+    return denganDatabase(() => {
+      const paket = fitur.flatMap((f) => ["-p", f.split("/")[0]]);
+      const r = jalan("cargo", ["test", "--locked", ...paket, "--features", fitur.join(",")], { cwd: join(repo, "backend"), bolehGagal: true });
+      process.stdout.write(r.stdout ?? "");
+      return r.status === 0 ? "lulus" : "gagal";
+    });
+  },
+};
+
+/** Smoke dengan biner terinstrumentasi; profilnya dipakai langkah coverage sesudahnya. */
+const profilSmoke = {
+  nama: "profil coverage smoke (instrumentasi)",
+  jalankan: () => {
+    if (!existsSync(join(repo, "e2e", "package.json"))) return "belum didukung (S0-07)";
+    const r = jalan("node", ["ci/coverage-smoke.mjs"], { cwd: repo, bolehGagal: true });
+    process.stdout.write(r.stdout ?? "");
+    return r.status === 0 ? "lulus" : r.status === 2 ? "prasyarat tidak terpenuhi" : "gagal";
+  },
+};
+
 /** Antarmuka S0-07: exit 0 lulus, 1 gagal, 2 prasyarat; artefak di CALENDAR_SMOKE_OUT. */
 const smokeE2e = {
   nama: "smoke E2E",
@@ -125,14 +154,15 @@ function kandidat() {
   return [
     ...rutin("push"),
     perintah("kalibrasi alat", ".", "node", "calibration/s0-05/jalankan.mjs"),
+    tesIntegrasiDb,
+    profilSmoke,
     ...PRODUKSI.map(ukurLangkah),
-    ...PRODUKSI.map((g) => ({
+    ...PRODUKSI.filter((g) => g.mutasi !== false).map((g) => ({
       nama: `mutation ${g.nama}`,
       jalankan: () => {
         const l = mutasi(g);
         simpan(l);
-        console.log(`  ${l.tertangkap}/${l.total} tertangkap, ${l.lolos.length} lolos, ${l.timeout} timeout, ${l.gagalKompilasi} gagal kompilasi/runtime`);
-        l.lolos.forEach((m) => console.log(`  lolos: ${m}`));
+        ringkasTriase(l);
         return l.status === "tanpa baris produksi" ? "lulus" : l.status;
       },
     })),

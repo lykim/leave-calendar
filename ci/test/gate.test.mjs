@@ -6,8 +6,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { hashPohon, periksaBukti } from "../lib/bukti.mjs";
 import { crap, gateCoverage, gateCrap, nilaiKelompok } from "../lib/gate.mjs";
-import { fungsiLlvm, padukan as padukanRust, rentangTes } from "../lib/rust.mjs";
+import { fungsiLlvm, padukan as padukanRust, rentangTes, gabungLlvm } from "../lib/rust.mjs";
 import { padukan as padukanTs, ukurBerkas } from "../lib/ts.mjs";
+import { bacaProfil } from "../lib/profil.mjs";
+import { statusMutasi } from "../mutation.mjs";
+import { nilaiTriase } from "../lib/triase.mjs";
 import { LABEL_REVIEWER, periksaDiff } from "../lint-diff.mjs";
 
 test("05-D 95/100 lulus", () => assert.equal(gateCoverage(95, 100).status, "lulus"));
@@ -64,7 +67,7 @@ test("05-J asersi dihapus membuat bukti lama usang", () => {
   }
 });
 
-for (const nama of ["ignore", "skip", "xit", "only", "pragma-rust", "pragma-ts", "snapshot"]) {
+for (const nama of ["ignore", "skip", "xit", "only", "pragma-rust", "pragma-ts", "snapshot", "triase"]) {
   test(`05-K diff ${nama} gagal tanpa label, lulus dengan label`, () => {
     const diff = readFileSync(new URL(`diffs/${nama}.diff`, import.meta.url), "utf8");
     assert.equal(periksaDiff(diff).lulus, false);
@@ -139,4 +142,64 @@ test("pemetaan gagal atau inventaris tidak lengkap tidak lolos lewat batas atas"
   const luar = padukanRust(cc, [rekaman(1, 9), rekaman(20, 21)]);
   assert.equal(luar.tanpaPasangan.length, 1);
   assert.match(gateCrap([], new Map(), luar.tanpaPasangan).status, /inventaris/);
+});
+
+test("gabungan sumber: baris dari proses lain menambah coverage dan sumbernya tercatat", () => {
+  const cov = (hit) => ({ data: [{ functions: [{ filenames: ["a.rs"], regions: [[1, 1, 3, 2, hit, 0, 0, 0]] }] }] });
+  const sumber = (label, hit) => ({ label, cov: cov(hit), keRelatif: (f) => f });
+  const [f] = gabungLlvm([sumber("tes", 0), sumber("smoke:api", 5)]);
+  assert.deepEqual([[...f.baris.values()], f.sumber], [[true, true, true], ["smoke:api"]]);
+});
+
+test("profil dari revisi atau isi pohon lain ditolak", () => {
+  const dir = mkdtempSync(join(tmpdir(), "profil-"));
+  try {
+    writeFileSync(join(dir, "produksi.json"), JSON.stringify({ revisi: "a", hashPohon: "h", biner: "x", awalan: "/src/", data: [] }));
+    assert.equal(bacaProfil(dir, "produksi", { revisi: "a", hashPohon: "h" }).keRelatif("/src/b.rs"), "b.rs");
+    assert.equal(bacaProfil(dir, "fixture", { revisi: "a", hashPohon: "h" }), null);
+    for (const kini of [{ revisi: "b", hashPohon: "h" }, { revisi: "a", hashPohon: "i" }]) {
+      assert.throws(() => bacaProfil(dir, "produksi", kini), /bukti usang/);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+const mut = (baris, hasil, isi = {}) => ({ berkas: "a.ts", baris, kolom: 1, barisAkhir: baris, kolomAkhir: 5, mutator: "X", mutan: "", sha256Sumber: "h", hasil, ...isi });
+const ent = (baris, status, isi = {}) => ({ ...mut(baris), hasil: undefined, kelompok: "g", status, alasan: "sebab", ...isi });
+const LOOP = { bukti: "Hit limit reached (101/100)" };
+
+test("triase: kategori terpisah; setara hanya survivor, timeout-loop hanya Hit limit reached", () => {
+  const mutan = [mut(1, "lolos"), mut(2, "timeout", LOOP), mut(3, "tertangkap"), mut(4, "tak-valid")];
+  const r = nilaiTriase("g", mutan, [ent(1, "setara"), ent(2, "timeout-loop")]);
+  assert.deepEqual(r.kategori, { total: 4, terbunuh: 1, setara: 1, timeoutLoop: 1, takValid: 1, terbuka: 0 });
+  assert.equal(statusMutasi(r), "lulus");
+});
+
+test("triase negatif: identitas berubah, timeout biasa, survivor baru, error, ganda, ambigu", () => {
+  const tertahan = (mutan, entri) => statusMutasi(nilaiTriase("g", [mut(9, "tertangkap"), ...mutan], entri));
+  for (const isi of [{ kolomAkhir: 6 }, { mutan: "x" }, { mutator: "Y" }, { sha256Sumber: "i" }]) {
+    const r = nilaiTriase("g", [mut(1, "lolos", isi)], [ent(1, "setara")]);
+    assert.deepEqual([r.kategori.terbuka, r.kategori.setara, r.usang.length], [1, 0, 1], JSON.stringify(isi));
+  }
+  assert.equal(tertahan([mut(2, "timeout")], [ent(2, "timeout-loop")]), "tertahan");
+  assert.equal(tertahan([mut(2, "timeout", LOOP)], [ent(2, "setara")]), "tertahan");
+  assert.equal(tertahan([mut(1, "lolos")], []), "tertahan");
+  assert.equal(tertahan([mut(1, "tanpa-tes")], [ent(1, "setara")]), "tertahan");
+  assert.equal(tertahan([mut(1, "error")], []), "tertahan");
+  assert.equal(tertahan([mut(1, "lolos")], [ent(1, "setara"), ent(1, "setara")]), "tertahan");
+  assert.equal(tertahan([mut(1, "lolos"), mut(1, "tertangkap")], [ent(1, "setara")]), "tertahan");
+});
+
+test("triase: entri pada mutant tertangkap atau tak terpakai hanya peringatan, tanpa kredit", () => {
+  const r = nilaiTriase("g", [mut(1, "tertangkap")], [ent(1, "setara"), ent(7, "timeout-loop")]);
+  assert.deepEqual([r.kategori.setara, r.usang.length, statusMutasi(r)], [0, 2, "lulus"]);
+});
+
+test("triase cacat gagal; semua mutant tak valid bukan lulus", () => {
+  for (const buruk of [ent(1, "setara", { alasan: "" }), ent(1, "diabaikan"), ent(1, "setara", { sha256Sumber: undefined })]) {
+    assert.equal(statusMutasi(nilaiTriase("g", [mut(1, "lolos")], [buruk])), "gagal", JSON.stringify(buruk));
+  }
+  assert.equal(statusMutasi(nilaiTriase("g", [mut(1, "tak-valid")], [])), "bukti tidak lengkap");
+  assert.equal(statusMutasi(nilaiTriase("g", [], [])), "tanpa baris produksi");
 });

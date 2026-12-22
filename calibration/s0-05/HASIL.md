@@ -14,7 +14,7 @@ node ci/pipeline.mjs --pemicu pull_request --ref refs/pull/1/merge
 node ci/pipeline.mjs --pemicu push --ref refs/tags/kandidat-s0
 ```
 
-Hasil mentah kalibrasi: [hasil-mentah.json](hasil-mentah.json). Laporan gate ditulis ke `reports/` (tidak dikomit; diunggah sebagai artefak di CI).
+Hasil mentah kalibrasi ditulis ke `reports/kalibrasi-hasil-mentah.json`; [hasil-mentah.json](hasil-mentah.json) adalah cuplikan yang dikomit. Laporan gate ditulis ke `reports/` (tidak dikomit; diunggah sebagai artefak di CI).
 
 ## Pemisahan kalibrasi dan produksi
 
@@ -129,6 +129,13 @@ Lunox tidak dipasang di CI.
 Antarmuka S0-07 sudah ada (`e2e/`), jadi langkah ini aktif. Smoke lokal pada `30657b4`: exit 0, 39 hasil lulus. Antarmuka mengikuti `calibration/s0-07/RENCANA-UJI.md` (branch `s0/S0-07`, `4870e1a`): `candidate.yml` menjalankan `cd e2e && npm ci && npm run smoke` dengan `CALENDAR_SMOKE_OUT=reports/smoke`; exit 1 = gagal, 2 = prasyarat tidak terpenuhi. Di GitHub (Linux, run uji2) smoke **lulus**, 173 s.
 
 Penyatuan feature Cargo: `build`, `clippy` dan `test` memakai `--workspace --exclude launcher-api-test`, lalu crate itu dijalankan sendiri. Kandidat membangun artefak produksi dengan `cargo build -p launcher-api --locked`. Pengukuran coverage dan mutation masih `--workspace` (bukan artefak produksi). `launchers/api-test/src` dan `adapters/persistence/src/fixture.rs` terhitung sebagai kelompok Rust produksi kecuali reviewer menetapkannya sebagai kode fixture; kartu ini tidak menambah pengecualian.
+
+## Coverage lintas proses dan tes database
+
+- `ci/coverage-smoke.mjs` menjalankan smoke sekali lagi dengan biner terinstrumentasi (`ci/coverage/`), terpisah dari smoke penerimaan. Profil ditulis selagi proses jalan (`%c`): API tidak menangani SIGTERM, dan tanpa mode ini profilnya kosong (diuji di container).
+- Kelompok `rust` memakai tes tanpa crate fixture dan profil `launcher-api`. Kelompok `rust-fixture` (`fixture.rs`, `launchers/api-test`) memakai profil `launcher-api-test`, dengan ambang yang sama. Jadi penyebut kelompok produksi berkurang; tidak ada berkas yang lolos dari gate.
+- Profil terikat revisi git dan `hashPohon`; yang lain ditolak sebagai bukti usang. Laporan mencatat `sumber` per fungsi.
+- Feature `db-tests` (fix-007) dinyalakan otomatis untuk tes dan llvm-cov kandidat, mutation, serta build dan clippy. Server: `backend/calibration-db`, port 55433. `pr.yml` tidak menjalankan tes database.
 
 ## Hasil pada kode produksi (terpisah dari kalibrasi)
 

@@ -63,6 +63,24 @@ export function fungsiLlvm(cov, keRelatif) {
   return [...peta.values()];
 }
 
+/**
+ * Gabungkan coverage dari beberapa sumber (tes, proses smoke) atas sumber kode yang sama.
+ * `sumber` per fungsi = sumber yang mengeksekusi setidaknya satu barisnya.
+ */
+export function gabungLlvm(daftar) {
+  const peta = new Map();
+  for (const { label, cov, keRelatif } of daftar) {
+    for (const f of fungsiLlvm(cov, keRelatif)) {
+      const kunci = `${f.file}:${f.awal}:${f.kolom}:${f.akhir}`;
+      const fn = peta.get(kunci) ?? { ...f, baris: new Map(), sumber: [] };
+      for (const [l, hit] of f.baris) fn.baris.set(l, hit || fn.baris.get(l) === true);
+      if ([...f.baris.values()].some(Boolean)) fn.sumber.push(label);
+      peta.set(kunci, fn);
+    }
+  }
+  return [...peta.values()];
+}
+
 /** CC milik fungsi itu sendiri: `sum` rca mencakup anak, jadi kurangi anak langsung. */
 export function fungsiRca(unit, file) {
   const hasil = [];
@@ -127,7 +145,8 @@ export function padukan(dariCc, dariCov) {
       sisa.delete(v);
       for (const [l, hit] of v.baris) baris.set(l, hit || baris.get(l) === true);
     }
-    return { ...id, baris };
+    const sumber = [...new Set(rekaman.flatMap((v) => v.sumber ?? []))];
+    return { ...id, baris, sumber };
   });
   for (const f of hasil) {
     if (f.baris !== null || f.nama !== "<anonymous>") continue;

@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { run07d } from "./check-07d.mjs";
-import { CaseFailure, browserEndpoint, compose, expectUntrusted, settledVisit, trustCaddyCa } from "./tls.mjs";
+import { CaseFailure, browserEndpoint, compose, composeFiles, expectUntrusted, settledVisit, trustCaddyCa } from "./tls.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const e2e = join(root, "e2e");
@@ -131,7 +131,8 @@ async function smoke(results, scratch) {
   const before = distManifest();
 
   compose(PROJECT, ["down", "-v", "--remove-orphans"]);
-  run(`docker compose -f compose.yml -p ${PROJECT} build`, { cwd: e2e });
+  const build = spawnSync("docker", ["compose", ...composeFiles, "-p", PROJECT, "build"], { cwd: e2e, stdio: "inherit" });
+  if (build.status !== 0) throw new Error("docker compose build gagal");
   compose(PROJECT, ["up", "-d", "--wait", "postgres", "api", "api-prod", "caddy", "browser"]);
 
   // Biner produksi Linux yang benar-benar dilayankan juga bebas sentinel fixture.

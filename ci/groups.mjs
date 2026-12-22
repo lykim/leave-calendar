@@ -3,7 +3,15 @@
 export const PRODUKSI = [
   { nama: "rust", bahasa: "rust", akar: "backend", sumber: /^(adapters|core|launchers)\/.*\/src\/.*\.rs$/,
     // Kode tes unit ada di berkas/folder `tests`; modul tes inline ditolak agar tidak ikut terhitung.
-    kecuali: /\/tests(\.rs$|\/)/,
+    // Fixture (cfg test-fixture) tidak ada di biner produksi; dinilai di kelompok rust-fixture.
+    kecuali: /\/tests(\.rs$|\/)|^adapters\/persistence\/src\/fixture\.rs$|^launchers\/api-test\//,
+    tanpaPaket: ["launcher-api-test"],
+    profil: "produksi",
+  },
+  { nama: "rust-fixture", bahasa: "rust", akar: "backend", profil: "fixture",
+    sumber: /^(adapters\/persistence\/src\/fixture\.rs|launchers\/api-test\/src\/.*\.rs)$/,
+    // cargo mutants sudah mencakup seluruh workspace lewat kelompok rust.
+    mutasi: false,
   },
   {
     nama: "typescript",
