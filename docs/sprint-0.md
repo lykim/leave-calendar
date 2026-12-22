@@ -35,10 +35,10 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
-| S0-04 | Bukti konkurensi dan rollback atomik | Verifikasi · Dalam QA | QA-fix meninjau duplikasi pada `e81246e`. | `1f3122f` → `9febd1a` |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Verifikasi · Uji ulang QA terbatas | P1–P4 dan P6 dalam verifikasi. P5 menunggu PO. | `6a8a773` → uji ulang `43092d2` |
-| S0-06 | Fondasi visual kalender pribadi | Verifikasi · Dalam QA | QA-fix meninjau `e81246e`. Mutasi menunggu CI penuh. | `7805af1` → `3c94e96` |
-| S0-07 | Demo E2E terintegrasi | Verifikasi · Dalam QA | QA-fix menguji `06793ed`. | `f78f69b` → `424a6c5` |
+| S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | Duplikasi · fix-ts | `94b848e` → `bbe3c6a` |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Menunggu pemeriksaan sprint | 05-A–L lulus. P4 sebagian, P5 menunggu PO. | `43092d2` → `86c15bd` |
+| S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | Triase 18 entri menunggu bukti CI dan review revisi akhir. | `94b848e` → `bbe3c6a` |
+| S0-07 | Demo E2E terintegrasi | Menunggu pemeriksaan sprint | Tes Rust · fix-007 | `06793ed` → `e8fd654` |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 82 pemeriksaan fixture lulus pada `8c2fb3e`. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | Sonnet 5.6 · t12 db-004 → t1b fix-ts | QA-04 · t14 → QA-fix · t1c | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
-| S0-05 | Sonnet 5.6 · t13 · gate-005 | QA-05 · t18 | — | Pada `43092d2`, pelaksana melaporkan 46/46 tes unit gate, 15/15 kasus kalibrasi dan 39/39 pemeriksaan smoke terinstrumentasi lulus. Keputusan uji ulang masih ditunggu. |
+| S0-05 | Sonnet 5.6 · t13 · gate-005 | QA-05 · t18 | — | Pada `43092d2`, pelaksana melaporkan 46/46 tes unit gate, 15/15 kasus kalibrasi dan 39/39 pemeriksaan smoke terinstrumentasi lulus. QA-05 meluluskan 05-A–L. |
 | S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b → t1b fix-ts | QA-06 · t10 → QA-fix · t1c | QA-07 (F04) | QA awal meluluskan 06-A–E. QA-07 menyatakan F04 layak pada `7805af1`, 57/57 tes lulus. |
 | S0-07 | Sonnet 5.6 · t15 e2e-007 → t19 fix-007 | QA-07 · t16 → QA-fix · t1c | QA-07 · t16 (pra-Siap) | QA-07 meluluskan 39/39 hasil pada `f78f69b` dan `424a6c5`. |
 
@@ -251,23 +251,26 @@ T1 memulai dua sesi Sonnet 5.6 secara paralel dari `15c7a56`. Revisi integrasi p
 | S0-04 | t1b · fix-ts | Perubahan `78eb426` menyatukan parameter publikasi untuk menghilangkan duplikasi. Verifikasi ulang pemindaian dan 17 tes PostgreSQL pada revisi perbaikan. |
 | S0-05 | t13 · gate-005 | Uji ulang penggabungan profil lintas proses pada SHA yang sama. Validasi pemetaan biner dan fitur serta pisahkan bukti fixture dari coverage produksi. |
 
-**QA-fix gabungan.** t1c (`qa-fix`, Sonnet 5.6) memulai verifikasi independen di `../calendar-wt-qafix` dengan HEAD terlepas pada `06793ed`, dilanjutkan dengan `e81246e`. Hasil berikut berasal dari pelaksana dan masih menunggu keputusan QA-fix.
+**QA-fix gabungan.** t1c (`qa-fix`, Sonnet 5.6) memulai verifikasi independen di `../calendar-wt-qafix` dengan HEAD terlepas pada `06793ed`, dilanjutkan dengan `e81246e`. Hasil berikut berasal dari pelaksana sebelum integrasi.
 
 - **S0-07 · fix-007 · `06793ed`.** Cakupan lokal 293/296 baris termasuk 44/44 di `fixture.rs`, CRAP maksimum 9, seluruh 18 mutan Rust yang sebelumnya lolos tertangkap oleh tes, smoke 39/39. Menurut `calibration/s0-07/HASIL-GATE.md`, CC maksimum 9. CRAP awal 90 berasal dari coverage nol sehingga refactor untuk menurunkan CC tidak diperlukan.
 - **S0-04 · fix-ts · `e81246e`.** Pelaksana melaporkan jscpd tidak menemukan duplikasi, 17 tes PostgreSQL lulus dan urutan SQL tetap sama.
-- **S0-06 · fix-ts · `e81246e`.** Pelaksana melaporkan 106 tes Vitest lulus dan coverage frontend 100%. Berkas `ci/triase-mutasi.json` memuat 17 entri dengan rentang sumber dan SHA-256. Gabungan tiga run parsial lokal mencatat 485/502 mutan tertangkap, 9 usulan setara dan 8 timeout yang dikaitkan dengan loop. Putusan akhir memerlukan run penuh CI pada kandidat baru dan review independen atas setiap entri pada revisi tersebut.
+- **S0-06 · fix-ts · `e81246e`.** Pelaksana melaporkan 106 tes Vitest lulus dan coverage frontend 100%. Pada revisi ini, `ci/triase-mutasi.json` memuat 17 entri dengan rentang sumber dan SHA-256. Gabungan tiga run parsial lokal mencatat 485/502 mutan tertangkap, 9 usulan setara dan 8 timeout yang dikaitkan dengan loop. Putusan akhir memerlukan run penuh CI pada kandidat baru dan review independen atas setiap entri pada revisi tersebut.
 
 **S0-05 · Perbaikan setelah QA-05.** t18 meluluskan 05-A–L pada `6a8a773` tanpa blokir. T1 meneruskan enam tindak lanjut kepada gate-005.
 
 | ID | Lingkup | Status |
 |---|---|---|
-| P1–P4 | Celah lint diff, penanda `pohonKotor`, identitas bukti dan tes yang menolak pelonggaran konfigurasi | QA-05 menguji ulang perbaikan pada `43092d2`. |
-| P5 | Metode batas atas CRAP closure Rust untuk 05-L dan ADR-009-E | Draf menunggu konfirmasi PO sebelum diterapkan bersama integrasi. |
-| P6 | Simpan keluaran Lunox dalam Git | Keluaran mentah di `calibration/s0-05/lunox/keluaran/` dan skrip pengulangan tersedia pada `43092d2`. |
+| P1–P3 | Celah lint diff, penanda `pohonKotor` dan identitas bukti | Ditutup QA-05 pada `43092d2`. |
+| P4 | Tes gate untuk mendeteksi pelonggaran konfigurasi | Sebagian. Tes belum mendeteksi pemaksaan status di `measure.mjs` atau `pipeline.mjs`. Periksa perubahan keduanya saat review. |
+| P5 | Metode batas atas CRAP closure Rust untuk 05-L dan ADR-009-E | Menunggu konfirmasi PO untuk patch ADR-009-E/F dan 05-L. |
+| P6 | Simpan keluaran Lunox dalam Git | Ditutup QA-05. Keluaran mentah di `calibration/s0-05/lunox/keluaran/` dan skrip pengulangan tersedia pada `43092d2`. |
 
-**Uji ulang terbatas.** t18 memeriksa perubahan dari `6a8a773` ke `43092d2` di `../calendar-wt-qa05`. Revisi ini juga mencakup profil proses anak, tes database dan pembaca berkas triase mutasi untuk ADR-009-F.
+**Uji ulang terbatas · Lulus 05-A–L.** t18 memeriksa perubahan dari `6a8a773` ke `43092d2` di `../calendar-wt-qa05`. Revisi ini juga mencakup profil proses anak, tes database dan pembaca berkas triase mutasi untuk ADR-009-F.
 
-**Rencana integrasi setelah QA.** T1 akan mengintegrasikan S0-05, lalu fix-007, kemudian fix-ts beserta triase. Setelah itu T1 akan membuat tag `kandidat-s0-uji3` untuk menjalankan seluruh pemeriksaan GitHub Actions pada satu revisi. Catat SHA, tautan run dan artefak sebelum menetapkan hasil.
+**Integrasi dan kandidat uji 3.** T1 menggabungkan S0-05 (`43092d2` → `86c15bd`), fix-007 (`06793ed` → `e8fd654`) dan fix-ts (`94b848e` → `bbe3c6a`), lalu memperbarui `origin/main`. Tag `kandidat-s0-uji3` pada `bbe3c6a` memicu pemeriksaan penuh pertama untuk ketiga perubahan terintegrasi. Hasil dan artefak CI masih ditunggu.
+
+**Perubahan triase setelah `e81246e`.** Revisi `94b848e` menambah satu entri `timeout-loop` untuk `addDays` dan memperbaiki alasan mutasi `push`. Daftar terintegrasi memuat 9 usulan setara dan 9 usulan `timeout-loop`. Cocokkan setiap entri dengan artefak kandidat dan catat review independen atas revisi akhir. Jumlah entri bukan hasil run penuh.
 
 Menurut T1, smoke terinstrumentasi lulus 39/39. Profil gabungan Rust produksi mencakup 204/214 baris dengan CRAP maksimum 6. Angka ini memakai cakupan berbeda dari pengukuran lokal fix-007. Ukur ulang setelah integrasi pada satu SHA kandidat tanpa memberi kredit produksi untuk kode khusus uji.
 
