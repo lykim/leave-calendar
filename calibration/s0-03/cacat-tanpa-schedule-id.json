@@ -1,0 +1,9 @@
+{
+  "example": {
+    "month": "2027-03",
+    "items": [
+      { "scheduleId": "sch-123", "startDate": "2027-02-22", "endDate": "2027-03-14" },
+      { "startDate": "2027-03-08", "endDate": "2027-03-12" }
+    ]
+  }
+}

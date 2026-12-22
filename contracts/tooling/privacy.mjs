@@ -1,52 +1,63 @@
-// Lint privasi untuk example/examples kontrak. Pakai: node tooling/privacy.mjs [berkas.json...]
+// Lint privasi untuk example, examples, default dan enum kontrak. Pakai: node tooling/privacy.mjs [berkas.json...]
 // Berbasis daftar izin: field, bentuk nilai dan jadwal sintetis yang tidak terdaftar ditolak.
 // Menambah contoh baru berarti menambah daftar di bawah secara sadar dan ditinjau.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+// Jadwal milik "pengguna yang masuk" versi sintetis. Selain ini bisa jadi tanggal peer.
+const SCHEDULES = [{ scheduleId: 'sch-123', startDate: '2027-02-22', endDate: '2027-03-14' }];
+const RANGES = new Set(SCHEDULES.map((s) => `${s.scheduleId} ${s.startDate}..${s.endDate}`));
+const listed = (values) => {
+  const set = new Set(values);
+  return (value) => set.has(value);
+};
+
 const CONTAINERS = new Set(['items']);
 const VALUES = {
-  month: /^2027-(0[1-9]|1[0-2])$/,
-  scheduleId: /^sch-\d+$/,
-  startDate: /^\d{4}-\d{2}-\d{2}$/,
-  endDate: /^\d{4}-\d{2}-\d{2}$/,
-  code: /^[A-Z]+(_[A-Z]+)*$/,
+  month: (value) => /^2027-(0[1-9]|1[0-2])$/.test(value),
+  scheduleId: listed(SCHEDULES.map((s) => s.scheduleId)),
+  startDate: listed(SCHEDULES.map((s) => s.startDate)),
+  endDate: listed(SCHEDULES.map((s) => s.endDate)),
+  code: listed(['INVALID_MONTH', 'UNAUTHENTICATED']),
 };
-// Jadwal milik "pengguna yang masuk" versi sintetis. Selain ini bisa jadi tanggal peer.
-const SCHEDULES = new Set(['sch-123 2027-02-22..2027-03-14']);
 
-function examplesIn(node, path = '#') {
+// Mengumpulkan example, examples, default dan enum beserta nama field yang dinilainya.
+function valuesIn(node, path = '#', name, parent) {
   if (node === null || typeof node !== 'object') return [];
+  // Objek parameter membawa nama field untuk schema dan example-nya.
+  const own = typeof node.in === 'string' && typeof node.name === 'string' ? node.name : name;
   return Object.entries(node).flatMap(([key, value]) => {
     const here = `${path}/${key}`;
-    if (key === 'example') return [[here, value]];
-    // Di objek skema "properties", "example(s)" bisa berupa nama properti; kontrak ini tidak memakainya.
-    if (key === 'examples') {
-      return Object.entries(value).map(([name, entry]) => [`${here}/${name}`, entry?.value ?? entry]);
+    // Nama properti dan nama respons ("default") bukan kata kunci contoh.
+    if (parent === 'properties') return valuesIn(value, here, key, key);
+    if (parent !== 'responses') {
+      if (key === 'example' || key === 'default') return [[here, value, own]];
+      if (key === 'enum') return value.map((entry, i) => [`${here}/${i}`, entry, own]);
+      if (key === 'examples') {
+        return Object.entries(value).map(([label, entry]) => [`${here}/${label}`, entry?.value ?? entry, own]);
+      }
     }
-    return examplesIn(value, here);
+    return valuesIn(value, here, own, key);
   });
 }
 
-function check(value, path, key, report) {
+function check(value, path, name, report) {
   if (Array.isArray(value)) {
-    value.forEach((item, i) => check(item, `${path}/${i}`, key, report));
+    value.forEach((item, i) => check(item, `${path}/${i}`, name, report));
   } else if (value !== null && typeof value === 'object') {
-    for (const [name, child] of Object.entries(value)) {
-      if (!CONTAINERS.has(name) && !Object.hasOwn(VALUES, name)) {
-        report(`${path}: field "${name}" tidak diizinkan`);
+    for (const [field, child] of Object.entries(value)) {
+      if (!CONTAINERS.has(field) && !Object.hasOwn(VALUES, field)) {
+        report(`${path}: field "${field}" tidak diizinkan`);
       } else {
-        check(child, `${path}/${name}`, name, report);
+        check(child, `${path}/${field}`, field, report);
       }
     }
-    if ('scheduleId' in value) {
-      const schedule = `${value.scheduleId} ${value.startDate}..${value.endDate}`;
-      if (!SCHEDULES.has(schedule)) report(`${path}: jadwal ${schedule} tidak terdaftar`);
+    if ('startDate' in value || 'endDate' in value || 'scheduleId' in value) {
+      const schedule = `${value.scheduleId ?? '(tanpa scheduleId)'} ${value.startDate}..${value.endDate}`;
+      if (!RANGES.has(schedule)) report(`${path}: jadwal ${schedule} tidak terdaftar`);
     }
-  } else {
-    // Contoh parameter berupa nilai lepas; satu-satunya parameter saat ini adalah month.
-    const name = key ?? 'month';
-    if (!VALUES[name]?.test(String(value))) report(`${path}: nilai ${name} "${value}" bukan data sintetis`);
+  } else if (!Object.hasOwn(VALUES, name ?? '') || !VALUES[name](value)) {
+    report(`${path}: nilai ${name ?? '(tanpa nama)'} "${value}" tidak terdaftar`);
   }
 }
 
@@ -57,8 +68,8 @@ for (const file of files) {
     failed = true;
     console.error(`${file} ${message}`);
   };
-  const examples = examplesIn(JSON.parse(readFileSync(file, 'utf8')));
-  if (examples.length === 0) report('tidak ada example untuk diperiksa');
-  for (const [path, value] of examples) check(value, path, undefined, report);
+  const values = valuesIn(JSON.parse(readFileSync(file, 'utf8')));
+  if (values.length === 0) report('tidak ada example untuk diperiksa');
+  for (const [path, value, name] of values) check(value, path, name, report);
 }
 process.exitCode = failed ? 1 : 0;
