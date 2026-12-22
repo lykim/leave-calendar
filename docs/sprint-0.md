@@ -69,6 +69,8 @@ Untuk menampilkan permintaan izin, T1 harus meluncurkan pelaksana Herdr dengan `
 
 ### Checkpoint S0-02 · Dalam QA
 
+**Keputusan PO · 22 Desember 2026.** PO menetapkan `id.rulysoft.calendar` sebagai `appId` Android untuk Calendar.
+
 t5 menyerahkan `s0/S0-02` pada `7ee07f7`. QA-02 (Sonnet 5.6, `qa-02`, mode izin default) memulai verifikasi di `../calendar-wt-qa02` dengan HEAD terlepas pada revisi tersebut. ID terminal belum dilaporkan.
 
 Menurut laporan pelaksana (`git show 7ee07f7:calibration/s0-02/HASIL.md`), build Rust termasuk release, fmt, clippy, arch-check dengan fixture 02-B–F, depcruise dan assembleDebug lulus. Fixture tambahan menguji akses repository dari handler HTTP (02-E) dan akses domain lewat path penuh tanpa `use` dari flows (02-F).
@@ -77,7 +79,7 @@ Menurut laporan pelaksana (`git show 7ee07f7:calibration/s0-02/HASIL.md`), build
 |---|---|
 | Compiler menerima sebagian akses terlarang lintas modul. | S0-05 wajib menjalankan `arch-check` di CI. Pemeriksaan teks sumber ini belum mendeteksi path yang dibentuk makro. |
 | `npm audit` melaporkan 5 temuan high melalui `plist` dari `@capacitor/cli`. | Evaluasi dependensi alat build di S0-05. |
-| APK debug berhasil dibangun. Instalasi dan eksekusi belum diuji. | Verifikasi di emulator atau perangkat. PO perlu mengonfirmasi `appId` sementara `id.rulysoft.calendar` sebelum rilis. |
+| APK debug berhasil dibangun. Instalasi dan eksekusi belum diuji. | Verifikasi di emulator atau perangkat. |
 
 ### Checkpoint S0-03 · Implementasi dan QA selesai
 
