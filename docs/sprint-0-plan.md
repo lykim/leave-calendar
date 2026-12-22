@@ -96,7 +96,7 @@ S0-01 berjalan di gelombang 1 karena hasilnya menentukan apakah gelombang 2 mema
 ## Lingkungan dan CI
 
 - Penyedia Git dan CI: GitHub, keputusan PO 22 Desember 2026. Dua workflow GitHub Actions `.github/workflows/pr.yml` dan `candidate.yml`; skrip pemeriksaan tetap agnostik dan dipanggil dari workflow tipis. Runner berada di luar VPS sesuai ADR-010-B.
-- Lokal dahulu: tidak ada VPS, domain, atau deploy pada Sprint 0. Database memakai Docker PostgreSQL 16 lokal, HTTPS lokal memakai Caddy `tls internal` atau mkcert. Remote GitHub dibuat saat S0-05 dimulai, paling lambat sebelum workflow pertama; sampai saat itu `main` lokal adalah acuan.
+- Lokal dahulu: tidak ada VPS, domain, atau deploy pada Sprint 0. Database memakai Docker PostgreSQL 16 lokal, HTTPS lokal memakai Caddy `tls internal` atau mkcert. Remote GitHub: `https://github.com/lykim/leave-calendar` (repo PO, dibuat 22 Desember 2026, `main` didorong pada hari yang sama). Branch kartu didorong oleh T1 saat dibutuhkan CI; `main` lokal dan `origin/main` harus sama setiap kali T1 mencatat integrasi.
 - Toolchain dipin: Rust stable terbaru saat Sprint 0 dibuka, Node LTS, Java untuk build Android, PostgreSQL 16 Alpine, versi dicatat di `rust-toolchain.toml`, `.nvmrc` dan dokumen hasil.
 - Tanggal perusahaan sintetis 2027-03-10 dan jam uji terkendali lewat port `Clock` di core; tidak ada `Utc::now()` di domain.
 
