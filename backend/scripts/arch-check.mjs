@@ -491,9 +491,36 @@ const typePaths = (type) =>
     .map((p) => p.segments)
     .filter((s) => !["dyn", "mut", "impl"].includes(s[0]));
 
+// Alias tipe (di luar blok `impl`) beserta targetnya. Nama yang dipakai dua kali dicatat sebagai ambigu (null).
+function typeAliases(files) {
+  const aliases = new Map();
+  for (const { text } of files) {
+    const blocks = implBlocks(text);
+    for (const m of text.matchAll(/\btype\s+([A-Za-z_]\w*)\s*(?:<[^=;]*>)?\s*=([^;]*);/g)) {
+      if (blocks.some((b) => b.start < m.index && b.end > m.index)) continue;
+      aliases.set(m[1], aliases.has(m[1]) ? null : m[2].trim());
+    }
+  }
+  return aliases;
+}
+
+// Lintasan tipe setelah alias diurai; undefined bila tidak bisa dipastikan.
+function resolveType(type, aliases) {
+  const seen = new Set();
+  let [head] = typePaths(type);
+  while (head && aliases.has(head.at(-1))) {
+    const name = head.at(-1);
+    const target = aliases.get(name);
+    if (seen.has(name) || !target || target.startsWith("<")) return undefined;
+    seen.add(name);
+    [head] = typePaths(target);
+  }
+  return head;
+}
+
 // Apakah tipe ini bisa dipegang pemakai luar. Ragu berarti ya; hanya tipe milik domain/outport yang tidak.
-function reachable(type, block, portOnly) {
-  const [head] = typePaths(type);
+function reachable(type, block, portOnly, aliases) {
+  const head = resolveType(type, aliases);
   if (!head) return true;
   if (head.some(isPortSegment)) return false;
   if (block.generics.includes(head[0])) return true;
@@ -502,7 +529,7 @@ function reachable(type, block, portOnly) {
 
 // Trait std: tujuan konversi atau deref yang membawa port menyerahkannya tanpa pemakai menyebut tipenya.
 // `impl` trait selain port diperiksa pada tipe asosiasi dan hasil method-nya.
-function checkTraitImpls(file, text, isPort, names, portOnly, local) {
+function checkTraitImpls(file, text, isPort, names, portOnly, local, aliases) {
   for (const block of implBlocks(text)) {
     if (!block.trait) continue;
     const [trait] = typePaths(block.trait);
@@ -520,7 +547,7 @@ function checkTraitImpls(file, text, isPort, names, portOnly, local) {
       );
       leaks = carriesPort(block.self) && fromOwnType;
     }
-    if (reachable(block.self, block, portOnly)) {
+    if (reachable(block.self, block, portOnly, aliases)) {
       const outputs = [
         ...[...block.body.matchAll(/\btype\s+\w+(?:<[^=]*>)?\s*=([^;]*);/g)].map((m) => m[1]),
         ...[...block.body.matchAll(/\bfn\b/g)].map((m) =>
@@ -546,7 +573,9 @@ for (const pkg of modules) {
   const isPort = (segments, names) =>
     (segments.length > 1 && segments.some(isPortSegment)) || segments.some((s) => names.has(s));
   const local = declaredTypes(outside);
-  const portOnly = new Set(portTypes(pkg).filter((n) => !local.includes(n)));
+  // Alias bukan tipe milik port: `type Isi = application::Layanan` di domain.rs tetap menunjuk Layanan.
+  const aliases = typeAliases(files);
+  const portOnly = new Set(portTypes(pkg).filter((n) => !local.includes(n) && !aliases.has(n)));
   const outsideNames = taintedNames(outside, isPort, () => portTypes(pkg));
   // Di dalam domain/outport, tipe port disebut tanpa lintasan.
   const allNames = new Set([...taintedNames(files, isPort, () => portTypes(pkg)), ...portOnly]);
@@ -560,15 +589,15 @@ for (const pkg of modules) {
   for (const { file, text } of files) {
     const inPorts = insidePorts(file);
     const names = inPorts ? allNames : outsideNames;
-    checkTraitImpls(file, text, isPort, allNames, portOnly, local);
+    checkTraitImpls(file, text, isPort, allNames, portOnly, local, aliases);
     const blocks = implBlocks(text);
     const items = publicItems(text).filter((item) => !item.restricted);
     for (const item of items) {
       const block = blocks.findLast((b) => b.start < item.index && b.end > item.index);
-      const method = block && !block.trait && reachable(block.self, block, portOnly);
+      const method = block && !block.trait && reachable(block.self, block, portOnly, aliases);
       // Definisi port dan domain sendiri sah; hanya method pada tipe luar yang diperiksa di sana.
       if (inPorts && !method) continue;
-      const target = method ? typePaths(block.self)[0]?.at(-1) : undefined;
+      const target = method ? resolveType(block.self, aliases)?.at(-1) : undefined;
       const inWiring = /\/src\/wiring(\.rs$|\/)/.test(`/${rel(file)}`) && (!method || wiringTypes.has(target));
       if (leaksPort(text, item, isPort, names, { signature: !inWiring, local })) {
         const what = inWiring ? "mengeluarkan" : "menyebut atau mengeluarkan";
@@ -648,7 +677,7 @@ for (const pkg of packages.filter((p) => ["adapters/persistence", "adapters/mess
   const files = sources.get(pkg);
   const names = taintedNames(files, isPort, globTypesFor(pkg));
   for (const { file, text } of files) {
-    checkTraitImpls(file, text, isPort, names, new Set(), declaredTypes(files));
+    checkTraitImpls(file, text, isPort, names, new Set(), declaredTypes(files), typeAliases(files));
     for (const item of publicItems(text)) {
       if (item.restricted || ["use", "type", "trait"].includes(item.kind)) continue;
       if (leaksPort(text, item, isPort, names, { local: declaredTypes(files) })) {
