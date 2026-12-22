@@ -38,7 +38,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | Duplikasi · fix-ts | `94b848e` → `bbe3c6a` |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Siap review | CI lulus 31/31. Batas P4 tetap tercatat. P5 disetujui PO. | `e8c5d3c` → `147dc72` |
-| S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | CI lulus. Bukti review independen 18 entri triase pada revisi akhir belum tercatat. | `94b848e` → `bbe3c6a` |
+| S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | CI lulus. 16 entri triase aktif, 2 usang. Bukti review independen pada SHA kandidat belum tercatat. | `94b848e` → `bbe3c6a` |
 | S0-07 | Demo E2E terintegrasi | Menunggu pemeriksaan sprint | Tes Rust · fix-007 | `06793ed` → `e8fd654` |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
@@ -286,7 +286,18 @@ T1 menggabungkan perbaikan melalui merge `--no-ff` pada `6c2005d`, memperbarui `
 
 Kedua kelompok melampaui ambang 95% secara terpisah. T2 memverifikasi tag dan SHA di Git. Commit `88f286d` sesudah kandidat hanya mengubah ADR-009 dan dokumen sprint.
 
-**Perubahan triase setelah `e81246e`.** Revisi `94b848e` menambah satu entri `timeout-loop` untuk `addDays` dan memperbaiki alasan mutasi `push`. Daftar terintegrasi memuat 9 usulan setara dan 9 usulan `timeout-loop`. Cocokkan setiap entri dengan artefak kandidat dan catat review independen atas revisi akhir. Jumlah entri bukan hasil run penuh.
+**Metrik run 5.** Menurut pemeriksaan artefak oleh T1, seluruh laporan mencantumkan revisi `147dc72` dan `pohonKotor: false`. Coverage TypeScript mencapai 153/153 baris (100%). CRAP TypeScript lulus untuk 60 fungsi dengan maksimum 9. Dari 44 fungsi Rust, 40 memiliki skor terukur dengan maksimum 6. Empat lainnya memenuhi ambang melalui batas atas ADR-009-E dengan skor aktual `null`. Proporsi 4/44 memenuhi pengaman 10% karena 10 × 4 ≤ 44.
+
+**Mutasi run 5 · Kedua kelompok lulus.** T1 melaporkan hasil berikut dari eksekusi penuh pada SHA kandidat.
+
+| Kelompok | Total | Tertangkap tes | Gagal kompilasi | Setara | Timeout loop tertriase | Terbuka |
+|---|---:|---:|---:|---:|---:|---:|
+| Rust | 72 | 62 | 10 | 0 | 0 | 0 |
+| TypeScript | 502 | 486 | 0 | 9 | 7 | 0 |
+
+Rust mencatat nol survivor dan nol timeout tanpa menggunakan triase. Dari 18 entri TypeScript di `ci/triase-mutasi.json`, 16 terpakai. Dua entri `timeout-loop` usang karena tes kini menangkap kedua mutan. Gate memberi peringatan tanpa kredit tambahan sesuai ADR-009-F.
+
+**Tindak lanjut nonblokir.** Usulkan penghapusan dua entri usang pada jendela perbaikan melalui review 05-K. Keduanya berada di `src/ui/tanggal.ts`, yaitu `ArithmeticOperator` pada 23:20 dan `EqualityOperator` pada 58:50. Pertahankan bukti run 5 pada SHA asal. Catat reviewer independen dan bukti penilaian entri aktif pada revisi kandidat.
 
 Menurut T1, smoke terinstrumentasi lulus 39/39. Profil gabungan Rust produksi mencakup 204/214 baris dengan CRAP maksimum 6. Angka ini memakai cakupan berbeda dari pengukuran lokal fix-007. Ukur ulang setelah integrasi pada satu SHA kandidat tanpa memberi kredit produksi untuk kode khusus uji.
 
@@ -567,7 +578,7 @@ Isi satu baris per kasus saat eksekusi. Gunakan [format sprint](sprint-template.
 | Hasil review | Catatan |
 |---|---|
 | Revisi, build, alat, konfigurasi dan perangkat | `kandidat-s0-uji5` · `147dc72` · OpenAPI 0.2.1 · GitHub Actions |
-| Coverage per kelompok, CRAP maksimum dan fungsi tak terukur | Rust 213/214, fixture Rust 81/82. Gate lulus. Rincian TypeScript dan CRAP run 5 belum tercatat. |
-| Mutation, duplikasi dan keputusan pemakaian Lunox | Gate lulus. Lengkapi bukti review triase untuk revisi kandidat. |
+| Coverage per kelompok, CRAP maksimum dan fungsi tak terukur | Rust 213/214, fixture Rust 81/82, TypeScript 153/153. CRAP maksimum terukur Rust 6 dan TypeScript 9. Batas atas dipakai untuk 4/44 fungsi Rust. |
+| Mutation, duplikasi dan keputusan pemakaian Lunox | Gate lulus. Nol mutan terbuka. Triase TypeScript memakai 16 entri, 2 usang. Bukti review independen masih perlu dicatat. |
 | Hasil E2E, artefak, durasi dan konsumsi sumber daya | Smoke CI lulus. Langkah instrumentasi 180,9 detik. Demo Sprint Review masih dijadwalkan. |
 | Done / kembali ke backlog / keputusan PO | Belum ditinjau |
