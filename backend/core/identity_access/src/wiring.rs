@@ -13,9 +13,15 @@ struct Service<S, C> {
 
 impl<S: SessionStore, C: Clock> WebSessions for Service<S, C> {
     async fn authenticate(&self, token: &str) -> Result<String, AccessError> {
-        let found = self.store.find_web_session(token).await.map_err(|_| AccessError::Unavailable)?;
+        let found = self
+            .store
+            .find_web_session(token)
+            .await
+            .map_err(|_| AccessError::Unavailable)?;
         match found {
-            Some(session) if domain::usable(&session, self.clock.now_epoch_seconds()) => Ok(session.member_id),
+            Some(session) if domain::usable(&session, self.clock.now_epoch_seconds()) => {
+                Ok(session.member_id)
+            }
             _ => Err(AccessError::Unauthenticated),
         }
     }
@@ -42,7 +48,10 @@ mod tests {
 
     struct Store(Result<Option<i64>, ()>);
     impl SessionStore for Store {
-        async fn find_web_session(&self, _: &str) -> Result<Option<SessionRecord>, StoreUnavailable> {
+        async fn find_web_session(
+            &self,
+            _: &str,
+        ) -> Result<Option<SessionRecord>, StoreUnavailable> {
             let found = self.0.map_err(|_| StoreUnavailable)?;
             Ok(found.map(|at| SessionRecord {
                 member_id: "anggota".into(),
@@ -67,13 +76,25 @@ mod tests {
 
     #[test]
     fn uses_the_injected_clock() {
-        assert_eq!(authenticate(Store(Ok(Some(100))), 160), Ok("anggota".into()));
-        assert_eq!(authenticate(Store(Ok(Some(100))), 100_000), Err(AccessError::Unauthenticated));
+        assert_eq!(
+            authenticate(Store(Ok(Some(100))), 160),
+            Ok("anggota".into())
+        );
+        assert_eq!(
+            authenticate(Store(Ok(Some(100))), 100_000),
+            Err(AccessError::Unauthenticated)
+        );
     }
 
     #[test]
     fn unknown_token_and_store_failure_differ() {
-        assert_eq!(authenticate(Store(Ok(None)), 0), Err(AccessError::Unauthenticated));
-        assert_eq!(authenticate(Store(Err(())), 0), Err(AccessError::Unavailable));
+        assert_eq!(
+            authenticate(Store(Ok(None)), 0),
+            Err(AccessError::Unauthenticated)
+        );
+        assert_eq!(
+            authenticate(Store(Err(())), 0),
+            Err(AccessError::Unavailable)
+        );
     }
 }

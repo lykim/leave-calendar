@@ -35,7 +35,11 @@ struct PersonalScheduleDto {
 
 impl From<PersonalSchedule> for PersonalScheduleDto {
     fn from(s: PersonalSchedule) -> Self {
-        Self { schedule_id: s.schedule_id, start_date: s.start_date, end_date: s.end_date }
+        Self {
+            schedule_id: s.schedule_id,
+            start_date: s.start_date,
+            end_date: s.end_date,
+        }
     }
 }
 
@@ -80,7 +84,9 @@ fn web_token(headers: &HeaderMap) -> Option<&str> {
 
 /// Tepat satu `month=YYYY-MM` dengan bulan 01-12.
 fn month_param(query: &str) -> Option<&str> {
-    let mut months = query.split('&').filter_map(|pair| pair.strip_prefix("month="));
+    let mut months = query
+        .split('&')
+        .filter_map(|pair| pair.strip_prefix("month="));
     let month = months.next().filter(|_| months.next().is_none())?;
     let (year, number) = month.split_once('-')?;
     let digits = |text: &str, len| text.len() == len && text.bytes().all(|b| b.is_ascii_digit());
@@ -94,14 +100,24 @@ async fn official<S: WebSessions, C: OfficialCalendar>(
     query: &str,
 ) -> Result<Response, Problem> {
     let token = web_token(headers).ok_or(Problem::Unauthenticated)?;
-    let member = services.sessions.authenticate(token).await.map_err(|error| match error {
-        AccessError::Unauthenticated => Problem::Unauthenticated,
-        AccessError::Unavailable => Problem::Unavailable,
-    })?;
+    let member = services
+        .sessions
+        .authenticate(token)
+        .await
+        .map_err(|error| match error {
+            AccessError::Unauthenticated => Problem::Unauthenticated,
+            AccessError::Unavailable => Problem::Unavailable,
+        })?;
     let month = month_param(query).ok_or(Problem::InvalidMonth)?;
-    let schedules =
-        services.calendar.my_official_schedules(&member, month).await.map_err(|_| Problem::Unavailable)?;
-    let items = schedules.into_iter().map(PersonalScheduleDto::from).collect();
+    let schedules = services
+        .calendar
+        .my_official_schedules(&member, month)
+        .await
+        .map_err(|_| Problem::Unavailable)?;
+    let items = schedules
+        .into_iter()
+        .map(PersonalScheduleDto::from)
+        .collect();
     Ok(Json(PersonalMonthDto { month, items }).into_response())
 }
 
@@ -169,9 +185,18 @@ mod tests {
         for (name, value) in headers {
             request = request.header(*name, *value);
         }
-        let response = router(Sessions, Calendar).oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
+        let response = router(Sessions, Calendar)
+            .oneshot(request.body(Body::empty()).unwrap())
+            .await
+            .unwrap();
         let status = response.status();
-        assert_eq!(response.headers().get(header::CACHE_CONTROL).map(|v| v.as_bytes()), Some(&b"no-store"[..]));
+        assert_eq!(
+            response
+                .headers()
+                .get(header::CACHE_CONTROL)
+                .map(|v| v.as_bytes()),
+            Some(&b"no-store"[..])
+        );
         let bytes = to_bytes(response.into_body(), 4096).await.unwrap();
         (status, serde_json::from_slice(&bytes).unwrap())
     }
@@ -204,15 +229,27 @@ mod tests {
         ];
         for headers in cases {
             let (status, body) = get(MARCH, headers).await;
-            assert_eq!((status, body), (StatusCode::UNAUTHORIZED, json!({"code": "UNAUTHENTICATED"})), "{headers:?}");
+            assert_eq!(
+                (status, body),
+                (StatusCode::UNAUTHORIZED, json!({"code": "UNAUTHENTICATED"})),
+                "{headers:?}"
+            );
         }
     }
 
     #[tokio::test]
     async fn month_is_validated_after_the_session() {
         let base = "/me/calendar/official";
-        for query in ["", "?month=", "?month=2027-13", "?month=2027-00", "?month=27-03", "?month=2027-3",
-                      "?month=2027-03-01", "?month=2027-03&month=2027-04"] {
+        for query in [
+            "",
+            "?month=",
+            "?month=2027-13",
+            "?month=2027-00",
+            "?month=27-03",
+            "?month=2027-3",
+            "?month=2027-03-01",
+            "?month=2027-03&month=2027-04",
+        ] {
             let uri = format!("{base}{query}");
             let invalid = (StatusCode::BAD_REQUEST, json!({"code": "INVALID_MONTH"}));
             assert_eq!(get(&uri, &[VALID]).await, invalid, "{query}");
@@ -222,10 +259,19 @@ mod tests {
 
     #[tokio::test]
     async fn database_failure_is_503_with_only_a_code() {
-        let unavailable = (StatusCode::SERVICE_UNAVAILABLE, json!({"code": "UNAVAILABLE"}));
+        let unavailable = (
+            StatusCode::SERVICE_UNAVAILABLE,
+            json!({"code": "UNAVAILABLE"}),
+        );
         // Gagal saat memeriksa sesi.
-        assert_eq!(get(MARCH, &[("cookie", "__Host-calendar=db-mati")]).await, unavailable);
+        assert_eq!(
+            get(MARCH, &[("cookie", "__Host-calendar=db-mati")]).await,
+            unavailable
+        );
         // Sesi lolos, gagal saat membaca jadwal.
-        assert_eq!(get(MARCH, &[("cookie", "__Host-calendar=jadwal-mati")]).await, unavailable);
+        assert_eq!(
+            get(MARCH, &[("cookie", "__Host-calendar=jadwal-mati")]).await,
+            unavailable
+        );
     }
 }

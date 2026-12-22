@@ -16,6 +16,7 @@ members = [
     "adapters/persistence",
     "adapters/messaging",
     "launchers/api",
+    "launchers/api-test",
     "launchers/worker",
 ]
 

@@ -5,6 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+adapters-http = { path = "../../adapters/http" }
+adapters-persistence = { path = "../../adapters/persistence" }
+axum = { version = "0.8", default-features = false, features = ["tokio", "http1"] }
+identity_access = { path = "../../core/identity_access" }
+leave_calendar = { path = "../../core/leave_calendar" }
+tokio = { version = "1", features = ["net", "rt-multi-thread"] }
 
 [lints]
 workspace = true

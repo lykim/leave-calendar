@@ -36,24 +36,43 @@ mod tests {
 
     #[test]
     fn revoked_session_is_not_usable() {
-        assert!(!usable(&SessionRecord { revoked: true, ..session() }, NOW));
+        assert!(!usable(
+            &SessionRecord {
+                revoked: true,
+                ..session()
+            },
+            NOW
+        ));
     }
 
     #[test]
     fn inactive_member_is_not_usable() {
-        assert!(!usable(&SessionRecord { member_active: false, ..session() }, NOW));
+        assert!(!usable(
+            &SessionRecord {
+                member_active: false,
+                ..session()
+            },
+            NOW
+        ));
     }
 
     #[test]
     fn idle_limit_is_thirty_minutes() {
-        let idle = |seconds| SessionRecord { issued_at: NOW - seconds, last_seen_at: NOW - seconds, ..session() };
+        let idle = |seconds| SessionRecord {
+            issued_at: NOW - seconds,
+            last_seen_at: NOW - seconds,
+            ..session()
+        };
         assert!(usable(&idle(30 * 60 - 1), NOW));
         assert!(!usable(&idle(30 * 60), NOW));
     }
 
     #[test]
     fn absolute_limit_is_twelve_hours_even_when_active() {
-        let aged = |seconds| SessionRecord { issued_at: NOW - seconds, ..session() };
+        let aged = |seconds| SessionRecord {
+            issued_at: NOW - seconds,
+            ..session()
+        };
         assert!(usable(&aged(12 * 3600 - 1), NOW));
         assert!(!usable(&aged(12 * 3600), NOW));
     }
