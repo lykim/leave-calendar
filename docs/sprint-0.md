@@ -27,7 +27,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
 |---|---|---|---|---|
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
-| S0-02 | Build dan pemeriksaan batas modul bekerja | Dikerjakan | — | — |
+| S0-02 | Build dan pemeriksaan batas modul bekerja | Verifikasi · Dalam QA | APK belum dijalankan. Lihat checkpoint S0-02. | QA berlangsung pada `7ee07f7` → — |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
@@ -37,7 +37,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
 | S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
-| S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 | QA-02 | Log build dan uji arsitektur · Belum diuji |
+| S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 | QA-02 | t5 melaporkan 02-A–D lulus dari clone bersih. Keputusan QA belum tersedia. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
@@ -66,6 +66,18 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 Untuk menampilkan permintaan izin, T1 harus meluncurkan pelaksana Herdr dengan `--permission-mode default`. PO akan menentukan daftar minimal `allowedTools` untuk Sprint 1.
 
 **01-D · Belum diuji.** T1 mempertahankan sesi t7 tetap aktif. Saat PO memulai ulang T1 untuk pembaruan versi, verifikasi bahwa T1 dapat memulihkan hasil LAB-001 dari kartu ini tanpa mengulang tugas.
+
+### Checkpoint S0-02 · Dalam QA
+
+t5 menyerahkan `s0/S0-02` pada `7ee07f7`. QA-02 (Sonnet 5.6, `qa-02`, mode izin default) memulai verifikasi di `../calendar-wt-qa02` dengan HEAD terlepas pada revisi tersebut. ID terminal belum dilaporkan.
+
+Menurut laporan pelaksana (`git show 7ee07f7:calibration/s0-02/HASIL.md`), build Rust termasuk release, fmt, clippy, arch-check dengan fixture 02-B–F, depcruise dan assembleDebug lulus. Fixture tambahan menguji akses repository dari handler HTTP (02-E) dan akses domain lewat path penuh tanpa `use` dari flows (02-F).
+
+| Temuan | Tindak lanjut |
+|---|---|
+| Compiler menerima sebagian akses terlarang lintas modul. | S0-05 wajib menjalankan `arch-check` di CI. Pemeriksaan teks sumber ini belum mendeteksi path yang dibentuk makro. |
+| `npm audit` melaporkan 5 temuan high melalui `plist` dari `@capacitor/cli`. | Evaluasi dependensi alat build di S0-05. |
+| APK debug berhasil dibangun. Instalasi dan eksekusi belum diuji. | Verifikasi di emulator atau perangkat. PO perlu mengonfirmasi `appId` sementara `id.rulysoft.calendar` sebelum rilis. |
 
 ### Checkpoint S0-03 · Implementasi dan QA selesai
 
@@ -99,7 +111,7 @@ PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-0
 
 **Bukti pelaksana.** Lihat `git show 00877d9:calibration/s0-06/HASIL.md`. Untuk 06-B, t9 menyisipkan respons kosong di Chrome karena mock statis selalu berisi data. Pemeriksaan aksesibilitas mencakup pohon aksesibilitas. TalkBack dan perangkat fisik belum diuji.
 
-**Android.** Build APK terhenti saat `cap sync` karena `frontend/android` belum tersedia dari S0-02. Setelah platform tersedia, periksa juga jalur akses API di WebView. Menurut laporan t9, halaman masih memakai `createWebClient` dengan URL relatif dan transport native belum tersedia.
+**Android.** Pada `00877d9`, build APK terhenti saat `cap sync` karena `frontend/android` belum tersedia. Platform sudah ada di cabang S0-02 pada `7ee07f7` dan masih dalam QA. Setelah integrasi, ulangi build kalender dan periksa jalur akses API di WebView. Menurut laporan t9, halaman masih memakai `createWebClient` dengan URL relatif dan transport native belum tersedia.
 
 ## Acceptance criteria
 
