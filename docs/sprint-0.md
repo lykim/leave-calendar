@@ -36,7 +36,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | F01 dan dua temuan rendah ditutup. | `1f3122f` → `9febd1a` |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Verifikasi CI | 05-A/B/C terbukti. Kandidat uji 1 gagal pada mutasi TypeScript dan duplikasi. | Uji CI `c978819` → — |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Verifikasi · Dalam QA | 05-A/B/C terbukti. Kandidat uji 2 gagal pada coverage dan CRAP Rust, mutasi Rust dan TypeScript serta duplikasi. | QA pada `6a8a773` → — |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F04 ditutup. Smoke Chrome lulus setelah refactor. Android dan TalkBack belum diuji ulang. | `7805af1` → `3c94e96` |
 | S0-07 | Demo E2E terintegrasi | Menunggu pemeriksaan sprint | Smoke pascaintegrasi lulus pada `424a6c5`. | `f78f69b` → `424a6c5` |
 
@@ -46,7 +46,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 82 pemeriksaan fixture lulus pada `8c2fb3e`. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | Sonnet 5.6 · t12 · db-004 | QA-04 · t14 | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
-| S0-05 | Sonnet 5.6 · t13 · gate-005 | — | — | Uji proses launcher lulus lokal menurut T1. Push dan PR #1 hijau. Tag uji ditolak gate kualitas. |
+| S0-05 | Sonnet 5.6 · t13 · gate-005 | QA-05 · t18 | — | Push dan PR #1 lulus. Smoke Linux lulus dalam 173 detik. Keputusan QA-05 masih ditunggu. |
 | S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b | QA-06 · t10 (awal) | QA-07 (F04) | QA awal meluluskan 06-A–E. QA-07 menyatakan F04 layak pada `7805af1`, 57/57 tes lulus. |
 | S0-07 | Sonnet 5.6 · t15 · e2e-007 | QA-07 · t16 | QA-07 · t16 (pra-Siap) | QA-07 meluluskan 39/39 hasil pada `f78f69b` dan `424a6c5`. |
 
@@ -202,6 +202,22 @@ T1 meneruskan lima revisi wajib berikut kepada db-004 sebelum verifikasi runtime
 | 05-C | `candidate.yml` · tag uji | Gagal · [Run 51043697325](https://github.com/lykim/leave-calendar/actions/runs/51043697325) |
 
 **05-C · Kandidat uji 1 ditolak (exit 1).** Pemeriksaan berat berjalan sesuai pemicu. Dari 502 mutan TypeScript, 395 tertangkap, 99 lolos, 7 timeout dan 1 gagal kompilasi. Satu temuan duplikasi juga terbuka. Gunakan artefak GitHub untuk triase karena distribusi hasil lokal berbeda. Coverage dan CRAP Rust serta TypeScript lulus, kedua mutan Rust tertangkap.
+
+**Kandidat uji 2 · Ditolak.** Tag `kandidat-s0-uji2` menunjuk `7596f95`. Menurut [run push](https://github.com/lykim/leave-calendar/actions/runs/51056430979) dan [run PR #1](https://github.com/lykim/leave-calendar/actions/runs/51056438927) yang dicatat t13, keduanya lulus. Hasil [run kandidat](https://github.com/lykim/leave-calendar/actions/runs/51056440205) tercatat dalam `git show 6a8a773:calibration/s0-05/HASIL.md`.
+
+| Pemeriksaan | Hasil pada `7596f95` |
+|---|---|
+| Build, lint, arch-check, kontrak, tes dan kalibrasi alat | Lulus |
+| Coverage dan CRAP Rust | Gagal. 119/291 baris tercakup. Delapan fungsi melampaui 10, maksimum terukur 90. Empat dari 50 fungsi dinilai dengan batas atas. |
+| Coverage dan CRAP TypeScript | Lulus. 150/153 baris tercakup, CRAP maksimum 9. |
+| Mutasi Rust | 45 dari 71 tertangkap, 18 lolos, 8 gagal kompilasi. |
+| Mutasi TypeScript | 395 dari 502 tertangkap, 99 lolos, 7 timeout, 1 gagal kompilasi. |
+| Duplikasi | Satu temuan masih terbuka. |
+| Integrasi | 17 tes PostgreSQL S0-04 lulus. Smoke E2E S0-07 lulus di Linux dalam 173 detik. |
+
+**Serah terima QA-05.** t18 (`qa-05`, Sonnet 5.6) memulai verifikasi independen di `../calendar-wt-qa05` dengan HEAD terlepas pada `6a8a773`. Revisi ini menambahkan laporan untuk eksekusi pada `7596f95`. Laporan mencatat `pohonKotor: true` karena kalibrasi menulis ulang `hasil-mentah.json` yang dilacak Git. Periksa perubahan lain dan keterlacakan bukti sebelum mengandalkan hasil kandidat akhir.
+
+**Tindak lanjut.** Gabungkan profil Rust lintas proses pada SHA yang sama dengan pemetaan biner dan fitur yang tepat. Pisahkan bukti fixture dari produksi. Perbaiki kode dan tes S0-07, triase mutan kedua bahasa serta duplikasi, lalu ukur ulang pada tag kandidat baru. Ambang DoD tetap berlaku.
 
 **Temuan kalibrasi S0-05 sebelum kandidat 30 Desember.** T1 melaporkan dua kegagalan awal pada kode produksi.
 
