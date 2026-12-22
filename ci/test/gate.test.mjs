@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { hashPohon, periksaBukti } from "../lib/bukti.mjs";
 import { crap, gateCoverage, gateCrap, nilaiKelompok } from "../lib/gate.mjs";
-import { fungsiLlvm, padukan as padukanRust } from "../lib/rust.mjs";
+import { fungsiLlvm, padukan as padukanRust, rentangTes } from "../lib/rust.mjs";
 import { padukan as padukanTs, ukurBerkas } from "../lib/ts.mjs";
 import { LABEL_REVIEWER, periksaDiff } from "../lint-diff.mjs";
 
@@ -86,4 +86,12 @@ test("pencocokan CC ke fnMap: nama, arrow berbadan kurung, arrow bersarang", () 
   const pesan = (line, column, awal) => ({ line, column, message: `${awal} has a complexity of 1. Maximum allowed is 0.` });
   const hasil = padukanTs([pesan(1, 8, "Function 'f'"), pesan(5, 39, "Arrow function"), pesan(5, 58, "Arrow function")], fungsi, "a.ts");
   assert.deepEqual(hasil.map((h) => h.baris), ["nama", "kurung", "dalam"]);
+});
+
+test("modul tes inline dikeluarkan; kode produksi di sekitarnya tidak", () => {
+  const sumber = [
+    "fn a() {}", "#[cfg(test)]", "mod tests {", "    fn t() {", "        if true {}", "    }", "}", "fn b() {}",
+    "#[cfg(test)]", "fn pembantu() {}", "mod biasa {", "}",
+  ].join("\n");
+  assert.deepEqual(rentangTes(sumber), [[2, 7]]);
 });

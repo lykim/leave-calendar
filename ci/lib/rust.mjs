@@ -1,8 +1,29 @@
 // Adaptor Rust: rentang dan hit per fungsi dari JSON llvm-cov, CC dari rust-code-analysis.
-// Sumber tidak di-parse sendiri.
+// Rentang fungsi tidak di-parse sendiri; sumber hanya dibaca untuk menemukan modul tes inline.
 
 const CODE = 0;
 const EXPANSION = 1;
+
+/**
+ * Rentang modul \`#[cfg(test)] mod x { … }\` (kode tes, dikecualikan ADR-009). Mengandalkan rustfmt, yang
+ * ditegakkan gate: penutup modul adalah \`}\` pertama pada indentasi yang sama. Bentuk lain tetap terhitung.
+ */
+export function rentangTes(sumber) {
+  const baris = sumber.split(/\r?\n/);
+  const hasil = [];
+  for (let i = 0; i < baris.length; i++) {
+    const atribut = /^(\s*)#\[cfg\(test\)\]\s*$/.exec(baris[i]);
+    if (!atribut) continue;
+    let j = i + 1;
+    while (/^\s*(#\[|\/\/)/.test(baris[j] ?? "")) j++;
+    if (!/^\s*(pub(\([^)]*\))?\s+)?mod\s+\w+\s*\{\s*$/.test(baris[j] ?? "")) continue;
+    const tutup = baris.indexOf(`${atribut[1]}}`, j + 1);
+    if (tutup < 0) continue;
+    hasil.push([i + 1, tutup + 1]);
+    i = tutup;
+  }
+  return hasil;
+}
 
 /** Baris executable milik satu fungsi: Map<baris, tercakup>, hanya dari region fungsi itu. */
 export function barisDariRegion(regions) {

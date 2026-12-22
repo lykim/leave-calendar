@@ -22,8 +22,6 @@ export function sumberKelompok(g) {
 
 function ukurRust(g, berkas, tes) {
   const akar = join(repo, g.akar);
-  const inline = berkas.filter((f) => /#\[cfg\(test\)\]\s*(pub\s+)?mod\s+\w+\s*\{/.test(readFileSync(join(akar, f), "utf8")));
-  if (inline.length) throw new Error(`Modul tes inline tidak boleh ada di sumber produksi (pindahkan ke berkas tests): ${inline.join(", ")}`);
   const keluaran = join(akar, "target", "llvm-cov.json");
   mkdirSync(join(akar, "target"), { recursive: true });
   jalan("cargo", ["llvm-cov", "clean", "--workspace"], { cwd: akar });
@@ -32,11 +30,14 @@ function ukurRust(g, berkas, tes) {
   jalan("cargo", ["llvm-cov", "--locked", ...pilih, "--json", "--output-path", keluaran], { cwd: akar });
   const cov = JSON.parse(readFileSync(keluaran, "utf8"));
   const set = new Set(berkas);
-  const dariCov = rust.fungsiLlvm(cov, (f) => (set.has(rel(akar, f)) ? rel(akar, f) : null));
-  const dariCc = berkas.flatMap((f) => {
+  const tesInline = new Map(berkas.map((f) => [f, rust.rentangTes(readFileSync(join(akar, f), "utf8"))]));
+  const produksi = (fn) => !tesInline.get(fn.file).some(([a, b]) => fn.awal >= a && fn.awal <= b);
+  const dariCov = rust.fungsiLlvm(cov, (f) => (set.has(rel(akar, f)) ? rel(akar, f) : null)).filter(produksi);
+  const semuaCc = berkas.flatMap((f) => {
     const r = jalan("rust-code-analysis-cli", ["-m", "-O", "json", "-p", f], { cwd: akar });
     return r.stdout.trim() ? rust.fungsiRca(JSON.parse(r.stdout), f) : [];
   });
+  const dariCc = semuaCc.filter(produksi);
   const baris = new Map();
   for (const fn of dariCov) {
     const b = baris.get(fn.file) ?? new Map();

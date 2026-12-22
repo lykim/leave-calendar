@@ -50,7 +50,7 @@ Lainnya: rustc/cargo 1.100.1, Node 26.7.0 (`.nvmrc`), TypeScript 5.9.3, Docker 2
 | `backend/calibration/`, `calibration/` | Kode kalibrasi |
 | Native Kotlin tulisan tim | Tidak ada pada inventaris ini; adapter Android hanya hasil generator Capacitor |
 
-Modul tes **inline** (`#[cfg(test)] mod x { … }`) di sumber Rust produksi ditolak oleh pengukur agar tidak ikut terhitung. Tes unit diletakkan di berkas `tests.rs` atau folder `tests/`.
+Modul tes inline `#[cfg(test)] mod x { … }` di sumber Rust dikeluarkan dari coverage dan CRAP (kode tes, ADR-009). Rentangnya ditemukan dari sumber dengan mengandalkan rustfmt (`fmt --check` ada di gate); bentuk lain seperti `cfg(all(test, …))` tidak dikenali dan tetap terhitung.
 
 ## Hasil 05-A..05-L
 
