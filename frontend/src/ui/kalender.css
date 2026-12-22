@@ -137,14 +137,17 @@ button:focus-visible {
   box-shadow: 0 0 0 var(--today-ring-width) var(--color-today-ring);
 }
 
-/* Di dalam sel agar tidak tertutup sel tetangga. */
+/* Cincin fokus digambar di lapisan sendiri: outline pada sel tertutup oleh pita. */
 .date-cell:focus {
   outline: none;
 }
 
-.date-cell:focus-visible {
-  outline: var(--focus-width) solid var(--color-focus);
-  outline-offset: calc(-1 * var(--focus-width));
+.date-cell:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--focus-width) solid var(--color-focus);
+  pointer-events: none;
 }
 
 .status-marker {
