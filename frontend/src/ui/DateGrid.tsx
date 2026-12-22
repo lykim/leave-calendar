@@ -1,16 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import {
-  WEEKDAYS,
-  addDays,
-  dayOfMonth,
-  daysInMonth,
-  formatLong,
-  monthWeeks,
-  scheduleOn,
-  shiftMonth,
-  weekday,
-  type Schedule,
-} from "./tanggal";
+import { DateCell } from "./DateCell";
+import { keyAction } from "./navigasi";
+import { WEEKDAYS, dayOfMonth, monthWeeks, type Schedule } from "./tanggal";
 
 type Props = {
   month: string;
@@ -26,7 +17,6 @@ type Props = {
 
 export function DateGrid({ month, items, today, selected, focusOnMount, onFocused, onSelect, onMonthKey }: Props) {
   const first = dayOfMonth(month, 1);
-  const last = dayOfMonth(month, daysInMonth(month));
   const [active, setActive] = useState(
     () => focusOnMount ?? selected ?? (today.startsWith(month) ? today : first),
   );
@@ -40,33 +30,16 @@ export function DateGrid({ month, items, today, selected, focusOnMount, onFocuse
   }, []);
 
   function move(date: string) {
-    const target = date < first ? first : date > last ? last : date;
-    setActive(target);
-    cells.current.get(target)?.focus();
+    setActive(date);
+    cells.current.get(date)?.focus();
   }
 
   function onKeyDown(event: KeyboardEvent, date: string) {
-    const column = weekday(date);
-    const steps: Record<string, number> = {
-      ArrowLeft: -1,
-      ArrowRight: 1,
-      ArrowUp: -7,
-      ArrowDown: 7,
-      Home: -column,
-      End: 6 - column,
-    };
-    if (event.key in steps) {
-      const target = addDays(date, steps[event.key]);
-      // Panah berhenti di tepi bulan; Home/End dipotong ke tepi bulan.
-      const crossesMonth = !target.startsWith(month) && event.key.startsWith("Arrow");
-      if (!crossesMonth) move(target);
-    } else if (event.key === "Enter" || event.key === " ") {
-      onSelect(date);
-    } else if (event.key === "PageUp" || event.key === "PageDown") {
-      onMonthKey(shiftMonth(date, event.key === "PageUp" ? -1 : 1));
-    } else {
-      return;
-    }
+    const action = keyAction(event.key, date, month);
+    if (!action) return;
+    if (action.type === "move") move(action.date);
+    else if (action.type === "select") onSelect(date);
+    else if (action.type === "month") onMonthKey(action.date);
     event.preventDefault();
   }
 
@@ -86,37 +59,24 @@ export function DateGrid({ month, items, today, selected, focusOnMount, onFocuse
           <tr key={row}>
             {week.map((date, column) => {
               if (!date) return <td key={column} className="date-blank" />;
-              const leave = Boolean(scheduleOn(date, items));
-              const classes = [
-                "date-cell",
-                leave && "is-leave",
-                leave && !scheduleOn(addDays(date, -1), items) && "is-start",
-                leave && !scheduleOn(addDays(date, 1), items) && "is-end",
-                date === today && "is-today",
-                date === selected && "is-selected",
-              ];
-              const label = [formatLong(date), date === today && "hari ini", leave && "Libur resmi"];
               return (
-                <td
+                <DateCell
                   key={date}
-                  ref={(element) => {
+                  date={date}
+                  items={items}
+                  today={today}
+                  selected={selected}
+                  active={date === active}
+                  cellRef={(element) => {
                     if (element) cells.current.set(date, element);
                     else cells.current.delete(date);
                   }}
-                  role="gridcell"
-                  className={classes.filter(Boolean).join(" ")}
-                  tabIndex={date === active ? 0 : -1}
-                  aria-label={label.filter(Boolean).join(", ")}
-                  aria-selected={date === selected}
-                  aria-current={date === today ? "date" : undefined}
                   onClick={() => {
                     move(date);
                     onSelect(date);
                   }}
                   onKeyDown={(event) => onKeyDown(event, date)}
-                >
-                  <span className="date-number" aria-hidden="true">{Number(date.slice(8))}</span>
-                </td>
+                />
               );
             })}
           </tr>
