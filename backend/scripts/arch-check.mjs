@@ -8,7 +8,8 @@
 // (c) core/flows hanya memakai `<modul>::application`
 // (d) `<modul lain>::domain` dan `::outport` hanya untuk adapters/persistence, adapters/messaging dan launchers;
 //     core, flows dan adapters/http hanya memakai application (dan contracts, kecuali flows)
-// (e) modul core tidak mengekspor ulang domain atau outport, dan akarnya hanya membuka modul yang dikenal
+// (e) domain atau outport tidak diekspor: tanda tangan publik modul pemilik, serta use/type/trait di crate lain;
+//     pemakai nama yang terlanjur bocor juga ditolak (d). Akar modul hanya membuka modul yang dikenal
 //
 // Batas: pemeriksaan teks, bukan resolusi nama. Lintasan yang dibentuk makro tidak terlihat.
 
@@ -60,11 +61,19 @@ function rustFiles(dir) {
   });
 }
 
-// Ganti komentar dan literal dengan spasi; nomor baris tetap.
+// Ganti komentar dan literal dengan spasi (nomor baris tetap), lalu samakan penulisan lintasan.
 function code(path) {
-  return readFileSync(path, "utf8").replace(
-    /\/\/[^\n]*|\/\*[\s\S]*?\*\/|\br(#*)"[\s\S]*?"\1|"(?:\\[\s\S]|[^"\\])*"|'(?:\\.[^'\n]*|[^'\\\n])'/g,
-    (match) => match.replace(/[^\n]/g, " "),
+  return (
+    readFileSync(path, "utf8")
+      .replace(
+        /\/\/[^\n]*|\/\*[\s\S]*?\*\/|\br(#*)"[\s\S]*?"\1|"(?:\\[\s\S]|[^"\\])*"|'(?:\\.[^'\n]*|[^'\\\n])'/g,
+        (match) => match.replace(/[^\n]/g, " "),
+      )
+      // r#outport sama dengan outport.
+      .replace(/\br#(?=[A-Za-z_])/g, "")
+      // `a :: b` menjadi `a::b`, lalu `dyn::a` (leading `::` setelah kata kunci) dipisah lagi.
+      .replace(/(?<=\w)[ \t]*::[ \t]*/g, "::")
+      .replace(/\b(dyn|impl|as|in|return|break|mut|ref|else|move|where|for|use|pub|const|static|yield)::/g, "$1 ::")
   );
 }
 const lineAt = (text, index) => text.slice(0, index).split("\n").length;
@@ -141,7 +150,10 @@ function expandUse(tree) {
     }
     const segments = [...prefix, tokens[at++]];
     if (tokens[at] === "::") return parse(segments);
-    if (tokens[at] === "as") at += 2;
+    if (tokens[at] === "as") {
+      segments.as = tokens[at + 1];
+      at += 2;
+    }
     return [segments];
   };
   return parse([]);
@@ -186,19 +198,199 @@ for (const pkg of packages) {
   }
 }
 
-// (e) Modul tidak boleh membocorkan domain atau outport lewat jalur yang sah bagi crate lain.
-for (const pkg of modules) {
-  const lib = pkg.targets.find((t) => t.kind.includes("lib"))?.src_path;
-  for (const file of rustFiles(pkg.dir)) {
-    const text = code(file);
-    for (const m of text.matchAll(/^[ \t]*pub\s+use\s+([^;]+);/gm)) {
-      const leaks = expandUse(m[1]).some((segments) => segments.includes("domain") || segments.includes("outport"));
-      const inside = /\/src\/(domain|outport)(\.rs$|\/)/.test(`/${rel(file)}`);
-      if (leaks && !inside) {
-        report("e", `${rel(file)}:${lineAt(text, m.index)}`, `\`${m[0].trim()}\` mengekspor ulang domain atau outport`);
+// (e) dan tingkat kedua (d): item yang membawa domain atau outport tidak boleh diekspor lewat jalur lain.
+const insidePorts = (file) => /\/src\/(domain|outport)(\.rs$|\/)/.test(`/${rel(file)}`);
+const isPortSegment = (s) => s === "domain" || s === "outport";
+const boundName = (s) => s.as ?? (s.at(-1) === "self" ? s.at(-2) : s.at(-1));
+const pathsIn = (text) =>
+  [...text.matchAll(/(?<![\w]|\w::)[A-Za-z_]\w*(?:\s*::\s*(?:[A-Za-z_]\w*|\*))*/g)].map((m) => ({
+    segments: m[0].split(/\s*::\s*/),
+    index: m.index,
+  }));
+
+// Akhir item: `;` atau blok `{...}` di luar kurung. `stops` menambah karakter penghenti.
+function itemEnd(text, start, stops, withBlock) {
+  let depth = 0;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    else if (c === "{") {
+      if (depth === 0 && !withBlock) return i;
+      depth++;
+    } else if (c === "}") {
+      depth--;
+      if (depth === 0 && withBlock) return i + 1;
+    } else if (depth === 0 && (c === ";" || stops.includes(c))) return i;
+  }
+  return text.length;
+}
+
+// Dari struct, hanya kepala dan field `pub` yang menjadi bagian tanda tangan publik.
+function publicFields(item) {
+  const open = item.search(/[({]/);
+  if (open < 0) return item;
+  const parts = [""];
+  let depth = 0;
+  for (const c of item.slice(open + 1, item.lastIndexOf(item[open] === "(" ? ")" : "}")).replaceAll("->", "  ")) {
+    if ("([{<".includes(c)) depth++;
+    else if (")]}>".includes(c)) depth--;
+    if (c === "," && depth === 0) parts.push("");
+    else parts[parts.length - 1] += c;
+  }
+  const visible = parts.filter((p) => /^\s*(#\[[^\]]*\]\s*)*pub(?!\s*\()/.test(p));
+  return [item.slice(0, open), ...visible].join(" ");
+}
+
+const itemStart =
+  /\bpub(\s*\([^)]*\))?\s+((?:(?:const|async|unsafe|extern)\s+)*fn|use|type|struct|enum|trait|const|static)\b/g;
+
+function publicItems(text) {
+  return [...text.matchAll(itemStart)].map((m) => {
+    const kind = m[2].endsWith("fn") ? "fn" : m[2];
+    const after = m.index + m[0].length;
+    const block = ["struct", "enum", "trait"].includes(kind);
+    const end =
+      kind === "use" ? text.indexOf(";", after) : itemEnd(text, after, kind === "const" || kind === "static" ? "=" : "", block);
+    let body = text.slice(after, end);
+    if (kind === "struct") body = publicFields(text.slice(after, end));
+    const name = body.match(/^\s*(?:mut\s+)?([A-Za-z_]\w*)/)?.[1];
+    return { kind, restricted: Boolean(m[1]), name, body, index: m.index };
+  });
+}
+
+const sources = new Map(packages.map((pkg) => [pkg, rustFiles(pkg.dir).map((file) => ({ file, text: code(file) }))]));
+const byDir = new Map(packages.map((p) => [resolve(p.dir), p]));
+const dependencies = (pkg) =>
+  new Map(
+    pkg.dependencies.flatMap((dep) => {
+      const target = dep.path ? byDir.get(resolve(dep.path)) : undefined;
+      return target && target !== pkg ? [[crateName(dep.rename ?? dep.name), target]] : [];
+    }),
+  );
+const portTypes = (pkg) =>
+  sources
+    .get(pkg)
+    .filter(({ file }) => insidePorts(file))
+    .flatMap(({ text }) => [...text.matchAll(/\b(?:struct|enum|trait|type|union)\s+([A-Za-z_]\w*)/g)].map((m) => m[1]));
+
+// Kumpulkan nama lokal yang membawa port, lewat `use` atau alias tipe, sampai tidak bertambah.
+function taintedNames(files, isPort, globTypes) {
+  const names = new Set();
+  let size = -1;
+  while (size !== names.size) {
+    size = names.size;
+    for (const { text } of files) {
+      for (const m of text.matchAll(useStatement)) {
+        for (const segments of expandUse(m[1])) {
+          if (!isPort(segments, names)) continue;
+          if (segments.at(-1) === "*") globTypes(segments).forEach((n) => names.add(n));
+          else names.add(boundName(segments));
+        }
+      }
+      for (const m of text.matchAll(/\btype\s+([A-Za-z_]\w*)[^;=]*=([^;]*);/g)) {
+        if (pathsIn(m[2]).some((p) => isPort(p.segments, names))) names.add(m[1]);
       }
     }
   }
+  return names;
+}
+
+const exposed = (item, isPort, names) =>
+  item.kind === "use"
+    ? expandUse(item.body).filter((segments) => isPort(segments, names))
+    : pathsIn(item.body).some((p) => isPort(p.segments, names))
+      ? [[item.name]]
+      : [];
+
+const found = new Set();
+const reportOnce = (rule, file, text, index, message) => {
+  const location = `${rel(file)}:${lineAt(text, index)}`;
+  if (!found.has(`${rule} ${location}`)) report(rule, location, message);
+  found.add(`${rule} ${location}`);
+};
+const excerpt = (text, index) => text.slice(index, text.indexOf("\n", index)).trim();
+
+// Pemilik: tanda tangan publik di luar folder domain/outport tidak boleh membawa tipenya.
+for (const pkg of modules) {
+  const files = sources.get(pkg).filter(({ file }) => !insidePorts(file));
+  const isPort = (segments, names) =>
+    (segments.length > 1 && segments.some(isPortSegment)) || segments.some((s) => names.has(s));
+  const names = taintedNames(files, isPort, () => portTypes(pkg));
+  for (const { file, text } of files) {
+    for (const item of publicItems(text)) {
+      if (!item.restricted && exposed(item, isPort, names).length) {
+        reportOnce("e", file, text, item.index, `\`${excerpt(text, item.index)}\` mengekspor domain atau outport`);
+      }
+    }
+  }
+}
+
+// Crate lain: tidak boleh mengekspor ulang port milik modul. Nama yang bocor dicatat agar pemakainya ikut ditolak.
+const leaks = new Map(packages.map((p) => [p, new Set()]));
+const foreignCheck = (pkg) => {
+  const deps = dependencies(pkg);
+  return (segments, names) => {
+    const [head, ...rest] = segments;
+    if (names.has(head)) return true;
+    const target = deps.get(head);
+    if (!target) return false;
+    if (modules.includes(target)) return rest.length === 0 || rest[0] === "*" || isPortSegment(rest[0]);
+    const leaked = leaks.get(target);
+    return leaked.has("*") ? rest.length > 0 : rest.some((s) => leaked.has(s));
+  };
+};
+const globTypesFor = (pkg) => (segments) => {
+  const target = dependencies(pkg).get(segments[0]);
+  if (!target) return [];
+  return modules.includes(target) ? portTypes(target) : [...leaks.get(target)].filter((n) => n !== "*");
+};
+
+let total = -1;
+while (total !== [...leaks.values()].reduce((n, s) => n + s.size, 0)) {
+  total = [...leaks.values()].reduce((n, s) => n + s.size, 0);
+  for (const pkg of packages) {
+    const isPort = foreignCheck(pkg);
+    const files = sources.get(pkg);
+    // `use modul;` atau `use modul as m;` hanya memberi nama lain pada crate; bukan ekspor sampai dipakai `pub`.
+    const names = taintedNames(files, isPort, globTypesFor(pkg));
+    for (const { file, text } of files) {
+      for (const item of publicItems(text)) {
+        if (!["use", "type", "trait"].includes(item.kind)) continue;
+        for (const segments of exposed(item, isPort, names)) {
+          if (!item.restricted) {
+            leaks.get(pkg).add(segments.at(-1) === "*" ? "*" : item.kind === "use" ? boundName(segments) : item.name);
+          }
+          reportOnce("e", file, text, item.index, `\`${excerpt(text, item.index)}\` mengekspor ulang domain atau outport`);
+        }
+      }
+    }
+  }
+}
+
+// Tingkat kedua: crate yang tidak boleh memakai port juga tidak boleh memakai nama yang bocor.
+for (const pkg of packages) {
+  if (mayUsePorts(rel(pkg.dir))) continue;
+  const deps = dependencies(pkg);
+  for (const { file, text } of sources.get(pkg)) {
+    const uses = [...text.matchAll(useStatement)].flatMap((m) => expandUse(m[1]).map((segments) => ({ segments, index: m.index })));
+    const body = text.replace(useStatement, (m) => m.replace(/[^\n]/g, " "));
+    for (const { segments, index } of [...uses, ...pathsIn(body)]) {
+      const [head, ...rest] = segments;
+      const target = deps.get(head);
+      if (!target || modules.includes(target)) continue;
+      const leaked = leaks.get(target);
+      const hit = leaked.has("*") ? rest.length > 0 : rest.some((s) => leaked.has(s));
+      if (hit) {
+        reportOnce("d", file, text, index, `\`${pkg.name}\` memakai \`${segments.join("::")}\`, port yang diekspor ulang \`${target.name}\``);
+      }
+    }
+  }
+}
+
+// Akar modul hanya membuka modul yang dikenal.
+for (const pkg of modules) {
+  const lib = pkg.targets.find((t) => t.kind.includes("lib"))?.src_path;
   if (!lib) continue;
   const text = code(lib);
   for (const m of text.matchAll(/^[ \t]*pub(?![\w(])[^\n]*/gm)) {
