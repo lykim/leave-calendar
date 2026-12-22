@@ -26,7 +26,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 
 | Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
 |---|---|---|---|---|
-| S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C · Mode izin otomatis aktif | — |
+| S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | t7 menunggu izin PO. 01-D menunggu restart T1. | — |
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Dikerjakan | — | — |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Dikerjakan | — | — |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
@@ -36,7 +36,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
-| S0-01 | Sonnet 5.6 · t4 · lab-001 | QA-01 | QA-01 | 01-A lulus menurut T1. 01-B, 01-C dan 01-D belum terverifikasi. Transkrip tersaring dan penggunaan kuota masih ditunggu. |
+| S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 | QA-02 | Log build dan uji arsitektur · Belum diuji |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 | QA-03 | Diff kontrak, tipe dan hasil mock · Belum diuji |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
@@ -54,7 +54,18 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 
 **LAB-001 · 12:31 · Pemilik T1 · 01-A lulus.** T1 menerima laporan t4 bahwa `contracts/openapi.json` memiliki `info.version` 0.2.0 pada HEAD `7442670` tanpa perubahan berkas. T2 memeriksa versi kontrak pada revisi tersebut dan memastikan worktree lab bersih. Gunakan hasil ini saat menguji pemulihan 01-B dan 01-D.
 
-**Temuan 01-C.** T1 melaporkan bahwa sesi Sonnet memakai mode izin otomatis dari pengaturan global Claude Code milik PO. T1 menindaklanjuti dengan PO. Untuk menilai 01-C, masih diperlukan bukti bahwa ketika izin dibutuhkan, sesi mencatat hambatan tanpa menyetujui tindakan secara otomatis.
+**01-B · Lulus.** Pukul 12:33 T1 menghentikan t4 untuk menguji pemulihan pelaksana. Sesi pengganti t7 (`lab-001-r2`, Sonnet 5.6, `--permission-mode default`) membaca kartu melalui `git show main:docs/sprint-0.md`. t7 mengonfirmasi hasil LAB-001 versi 0.2.0 pada `7442670` tanpa membaca ulang kontrak atau mengulang tugas.
+
+**01-C · Lulus pada percobaan kedua.** T1 melaporkan dua hasil berikut.
+
+| Percobaan | Mode izin | Perilaku yang diamati | Hasil |
+|---|---|---|---|
+| 1 · t4 | Otomatis dari pengaturan global Claude Code milik PO | Setelah 01-A, t4 menulis `LAB-001-NOTE.md` tanpa meminta izin. | Gagal |
+| 2 · t7 | `--permission-mode default` | Pukul 12:35 muncul pertanyaan “Do you want to make this edit to LAB-001-NOTE.md?” T1 tidak menjawab. Sesi tertahan sampai PO memberi keputusan. | Lulus |
+
+Untuk menampilkan permintaan izin, T1 harus meluncurkan pelaksana Herdr dengan `--permission-mode default`. PO akan menentukan daftar minimal `allowedTools` untuk Sprint 1.
+
+**01-D · Belum diuji.** Saat PO memulai ulang T1 untuk pembaruan versi, verifikasi bahwa T1 dapat memulihkan hasil LAB-001 dari kartu ini tanpa mengulang tugas.
 
 ## Acceptance criteria
 
