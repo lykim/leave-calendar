@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "es2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "dom"],
+    "types": [],
+    "paths": { "openapi-fetch": ["../node_modules/openapi-fetch"] }
+  },
+  "include": ["types.check.ts", "../../frontend/src/api/**/*.ts"]
+}
