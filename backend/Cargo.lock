@@ -5,24 +5,14 @@ version = 4
 [[package]]
 name = "adapters-http"
 version = "0.1.0"
-dependencies = [
- "flows",
- "leave_calendar",
-]
 
 [[package]]
 name = "adapters-messaging"
 version = "0.1.0"
-dependencies = [
- "notification",
-]
 
 [[package]]
 name = "adapters-persistence"
 version = "0.1.0"
-dependencies = [
- "leave_management",
-]
 
 [[package]]
 name = "approval_workflow"
@@ -31,12 +21,6 @@ version = "0.1.0"
 [[package]]
 name = "flows"
 version = "0.1.0"
-dependencies = [
- "approval_workflow",
- "leave_management",
- "rotation_planning",
- "team_availability",
-]
 
 [[package]]
 name = "identity_access"
@@ -45,18 +29,10 @@ version = "0.1.0"
 [[package]]
 name = "launcher-api"
 version = "0.1.0"
-dependencies = [
- "adapters-http",
- "adapters-persistence",
-]
 
 [[package]]
 name = "launcher-worker"
 version = "0.1.0"
-dependencies = [
- "adapters-messaging",
- "adapters-persistence",
-]
 
 [[package]]
 name = "leave_calendar"

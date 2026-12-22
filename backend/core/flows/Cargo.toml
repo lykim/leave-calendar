@@ -5,10 +5,6 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-approval_workflow = { path = "../approval_workflow" }
-leave_management = { path = "../leave_management" }
-rotation_planning = { path = "../rotation_planning" }
-team_availability = { path = "../team_availability" }
 
 [lints]
 workspace = true
