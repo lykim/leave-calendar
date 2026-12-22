@@ -14,7 +14,7 @@ cd calibration/s0-06 && npm install && node bukti.mjs        # memakai Chrome te
 ```
 
 Proxy dev di `vite.config.ts` meneruskan `/me` ke mock dengan cookie sintetis.
-Keluaran terakhir: [bukti.log](bukti.log).
+Keluaran terakhir: [bukti-keluaran.txt](bukti-keluaran.txt).
 
 ## AC
 
@@ -25,7 +25,7 @@ Keluaran terakhir: [bukti.log](bukti.log).
 | 06-C libur resmi + detail | Lulus | mock Prism | `06-c-*.png` |
 | 06-D akses ditolak | Lulus: tidak ada tanggal atau label tersisa | 401 mock (`Prefer: code=401`) | `06-d-akses-ditolak.png` |
 | 06-E terputus + coba lagi | Lulus | Chrome dibuat offline | `06-e-koneksi-terputus.png` |
-| Tanpa agenda, persentase, timeline | Lulus | — | ARIA snapshot di `bukti.log` |
+| Tanpa agenda, persentase, timeline | Lulus | — | ARIA snapshot di `bukti-keluaran.txt` |
 
 | Lain-lain | Hasil |
 |---|---|
