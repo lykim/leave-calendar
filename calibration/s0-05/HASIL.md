@@ -2,7 +2,7 @@
 
 Pelaksana: gate-005 (Sonnet), 22 Desember 2026, branch `s0/S0-05` (`main` sampai `2216308` sudah di-merge). **Belum ditinjau QA atas hasil.**
 
-Semua 12 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: 05-A dan 05-B sukses, 05-C masih berjalan** (lihat bagian 05-A..C).
+Semua 12 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: 05-A, 05-B dan 05-C terbukti** (menurut ringkasan T1; log tidak saya periksa sendiri) (lihat bagian 05-A..C).
 
 ## Cara mengulang
 
@@ -78,9 +78,9 @@ Branch `s0/S0-05` dan tag `kandidat-s0-uji1` (commit `c978819`) didorong oleh T1
 |---|---|---|---|
 | `pr.yml`, push `s0/S0-05` | 05-A | https://github.com/lykim/leave-calendar/actions/runs/51043696813 | **sukses** |
 | `pr.yml`, pull_request #1 | 05-B | https://github.com/lykim/leave-calendar/actions/runs/51043786316 | **sukses** |
-| `candidate.yml`, tag `kandidat-s0-uji1` | 05-C | https://github.com/lykim/leave-calendar/actions/runs/51043697325 | menunggu |
+| `candidate.yml`, tag `kandidat-s0-uji1` | 05-C | https://github.com/lykim/leave-calendar/actions/runs/51043697325 | **gagal di gate kualitas, sesuai perkiraan** |
 
-`act` tidak tersedia; runner GitHub adalah Ubuntu. 05-A dan 05-B terbukti di Linux (dilaporkan T1: job rutin tanpa langkah gagal); 05-C menunggu.
+`act` tidak tersedia; runner GitHub adalah Ubuntu. 05-A dan 05-B terbukti di Linux (dilaporkan T1: job rutin tanpa langkah gagal). 05-C: candidate menjalankan seluruh pemeriksaan.
 
 ## Temuan alat yang perlu diketahui
 
@@ -147,6 +147,41 @@ Eksekusi lokal `pipeline.mjs`. Ambang tidak diturunkan dan tidak ada pengecualia
 Kedua temuan yang diminta dicatat T1 (`DateGrid.tsx:87` dan launcher 0/6) sudah tertangani. Uji proses launcher hanya untuk stub; setelah API hidup (S0-07) harus diganti dengan uji start/stop tertib. cargo-llvm-cov menggabungkan profil biner anak sendiri (`LLVM_PROFILE_FILE` per proses); laporan menyebut `revisi` git, `pohonKotor` dan `hashPohon`.
 
 **Karena mutation dan duplikasi masih terbuka, `candidate.yml` diperkirakan merah** sampai ada triase. Belum ada mekanisme menandai mutant ekuivalen atau duplikasi yang disengaja; itu perlu keputusan sebelum Sprint 1. Jumlah timeout Stryker berbeda antarrun (angka lolos dan tertangkap ikut bergeser), jadi bandingkan per mutant, bukan per total.
+
+## Hasil `candidate.yml` di GitHub (run 51043697325, commit `c978819`)
+
+Dari ringkasan T1; log lengkap disimpan T1.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Build, lint, arch-check, kontrak, tes | lulus |
+| Kalibrasi alat | sesuai harapan |
+| Coverage+CRAP Rust dan TypeScript | lulus |
+| Mutation Rust | 2/2 tertangkap |
+| Mutation TypeScript | **terbuka**: 395/502 tertangkap, 99 lolos, 7 timeout, 1 gagal kompilasi |
+| Duplikasi | **terbuka**: 1 temuan |
+| Pipeline | exit 1 |
+
+## Triase temuan terbuka
+
+Tidak ada yang diperbaiki di kartu ini. **Sumber triase mutant adalah run lokal** pada revisi setelah merge (363 tertangkap, 84 lolos, 54 timeout), bukan run GitHub (99 lolos, 7 timeout). Daftar GitHub belum saya lihat; selisihnya sebagian besar tampaknya mutant yang lokal berstatus timeout, tetapi itu dugaan. Pengelompokan di bawah dari pembacaan sumber, **belum dibuktikan per mutant**, jadi "kemungkinan ekuivalen" belum boleh dipakai untuk menutup temuan.
+
+| Prioritas | Lokasi (lokal) | Celah tes | Usulan pemilik |
+|---|---|---|---|
+| Tinggi | `CalendarPage.tsx` 117–118 (`inMonth`) | Jadwal di batas atau melintasi bulan tidak diuji; pesan "tidak ada libur" bisa salah | S0-06 |
+| Tinggi | `api/client.ts` 12–21 | `createAndroidClient` tidak diuji, termasuk `credentials: omit` (terkait ADR-008) | S0-06 atau kartu Android |
+| Tinggi | `MonthNav.tsx` 5, 12 | Label tombol bulan sebelumnya dan klik tombol berikutnya tidak diasersi | S0-06 |
+| Sedang | `CalendarPage.tsx` 21–29 (`isDate`, `isMonth`) | Respons cacat (item `null`, tanggal berekor) tidak diuji | S0-06 |
+| Sedang | `CalendarPage.tsx` 60–99, 112 | Syarat 200, visibilitas, pelepasan listener, balapan setelah offline, pindah bulan, fokus setelah coba lagi | S0-06 |
+| Sedang | `DateGrid.tsx` 21–75; `CalendarState.tsx` 38–39 | Sel aktif awal dan pengelolaan fokus keyboard | S0-06 |
+| Sedang | `DayDetail.tsx` 9, 12; `DateCell.tsx` 27 | Penanda "Hari ini", `aria-current`, pesan tanggal kosong | S0-06 |
+| Rendah | `Icon.tsx`; string kelas di `CalendarState.tsx` | Tampilan dekoratif; usul dicatat sebagai diterima setelah ditinjau | reviewer |
+| Rendah | `main.tsx` 8 | Titik masuk dengan tanggal sintetis sementara | hilang saat tanggal datang dari server |
+| Kemungkinan ekuivalen | `CalendarPage.tsx` 51 (`--latest.current`) | ID tetap unik walau menurun | reviewer |
+
+54 mutant timeout lokal (7 di GitHub) belum ditriase.
+
+**Duplikasi** `backend/calibration/src/app_local.rs:3-12` ↔ `flow.rs:4-13`: import, tanda tangan `publish` dan `lock_scope`. Kedua berkas sengaja memisahkan jalur lokal dan lintas modul pada kalibrasi S0-04, bukan kode produksi. Usul: terima sebagai disengaja; perlu persetujuan reviewer.
 
 ## Biaya waktu (Windows 11, lokal, cache sudah hangat)
 
