@@ -1,0 +1,130 @@
+# Hasil S0-05 · Kalibrasi CI, kualitas dan Lunox
+
+Pelaksana: gate-005 (Sonnet), 22 Desember 2026, branch `s0/S0-05` (`main` sampai `9febd1a` atau lebih baru sudah di-merge). **Belum ditinjau QA atas hasil.**
+
+Semua 12 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: tertunda** (lihat bagian 05-A..C).
+
+## Cara mengulang
+
+```sh
+node ci/setup.mjs kandidat          # npm ci, pasang alat cargo berversi tetap
+node calibration/s0-05/jalankan.mjs # kalibrasi alat; keluar 0 = sesuai harapan (~6 menit)
+node --test ci/test/*.test.mjs      # aritmetika gate, adaptor, lint diff, pemicu
+node ci/pipeline.mjs --pemicu pull_request --ref refs/pull/1/merge
+node ci/pipeline.mjs --pemicu push --ref refs/tags/kandidat-s0
+```
+
+Hasil mentah kalibrasi: [hasil-mentah.json](hasil-mentah.json). Laporan gate ditulis ke `reports/` (tidak dikomit; diunggah sebagai artefak di CI).
+
+## Pemisahan kalibrasi dan produksi
+
+Paket kalibrasi (`calibration/s0-05/{rust,ts}`) adalah workspace terpisah dan tidak masuk build produksi. `jalankan.mjs` memeriksa hasil yang **diharapkan** (termasuk yang sengaja gagal). Kelompok produksi diukur terpisah oleh `ci/measure.mjs produksi`.
+
+## Alat dan versi
+
+| Fungsi | Rust | TypeScript |
+|---|---|---|
+| Coverage | cargo-llvm-cov 0.9.4 (`llvm-tools-preview`) | vitest 5.1.2 + @vitest/coverage-v8 5.1.2 |
+| Kompleksitas | rust-code-analysis-cli 0.0.25 | ESLint 10.17.0 `complexity` + typescript-eslint 8.77.0 |
+| Mutation | cargo-mutants 27.1.0 | @stryker-mutator/core dan vitest-runner 10.2.0 |
+| Duplikasi | jscpd 5.4.4 (`--min-tokens 50`) | jscpd 5.4.4 |
+
+Lainnya: rustc/cargo 1.100.1, Node 26.7.0 (`.nvmrc`), TypeScript 5.9.3, Docker 29.8.0, PostgreSQL 16 Alpine (digest di `backend/calibration-db/compose.yml`). Alat cargo dipasang `ci/setup.mjs` dengan `--version` tetap; alat npm dipin di `package-lock.json`.
+
+## Konfigurasi dan aturan ukur
+
+- **CRAP** dihitung `ci/lib/gate.mjs` dengan bilangan bulat (BigInt), tanpa pembulatan: `CC²·(1−c)³ + CC ≤ 10`. Coverage kelompok: `tercakup·100 ≥ 95·total`.
+- **Coverage per fungsi (05-L):** tidak ada alat yang memberi persen baris per fungsi. Skrip menurunkannya: rentang dan hit diambil dari data alat (regions per fungsi di JSON llvm-cov; `fnMap` + `statementMap` v8), tanpa mem-parse sumber. Baris milik closure tidak dihitung ke fungsi luar. Jumlah turunan sama persis dengan ringkasan baris llvm-cov pada `bentuk.rs` dan `serupa.rs`. Fungsi tanpa padanan data coverage = "CRAP tak terukur", gate tertahan.
+- Fungsi tanpa baris executable dihitung pada kasus terburuk (c = 0).
+- Makro: kode hasil ekspansi `macro_rules` tidak menambah baris; yang dihitung hanya baris di titik panggil.
+- CC dari rca adalah `sum` dikurangi `sum` anak langsung.
+- Bukti diikat ke hash SHA-256 seluruh pohon kelompok (sumber, tes, manifest, lockfile). Berubah apa pun = "bukti usang".
+
+## Pengecualian (path dan alasan)
+
+| Path | Alasan |
+|---|---|
+| `frontend/src/**/*.d.ts` | Hasil generator kontrak (`schema.d.ts`) |
+| `*.test.ts(x)`, `**/tests/**`, `tests.rs` | Kode tes |
+| `frontend/scripts/`, `contracts/tooling/`, `ci/`, `backend/scripts/`, konfigurasi | Alat build dan pemeriksaan, bukan kode produksi (**perlu konfirmasi reviewer**, terutama `contracts/tooling`) |
+| `backend/calibration/`, `calibration/` | Kode kalibrasi |
+| Native Kotlin tulisan tim | Tidak ada pada inventaris ini; adapter Android hanya hasil generator Capacitor |
+
+Modul tes **inline** (`#[cfg(test)] mod x { … }`) di sumber Rust produksi ditolak oleh pengukur agar tidak ikut terhitung. Tes unit diletakkan di berkas `tests.rs` atau folder `tests/`.
+
+## Hasil 05-A..05-L
+
+| ID | Hasil lokal | Bukti |
+|---|---|---|
+| 05-A | push rutin tidak menjalankan CRAP, mutation, duplikasi | `ci/test/pipeline.test.mjs`, `pipeline.mjs --rencana` |
+| 05-B | pull request sama, ditambah lint diff | sama |
+| 05-C | tag `kandidat-*` menjalankan seluruhnya | sama |
+| 05-D / 05-E | 95/100 lulus, 94/100 gagal (18999/20000 juga gagal) | `gate.test.mjs` (masukan sintetis) |
+| 05-F | Rust dan TS: CC 10, 100/100 baris → CRAP 10, lulus | `jalankan.mjs`, alat sungguhan |
+| 05-G | Rust dan TS: 99/100 → 10,0001, gagal | sama |
+| 05-H | inventaris fungsi ada, laporan kosong → "bukti tidak lengkap" | sama |
+| 05-I | mutant kontrol `>`→`>=` lolos dengan tes lemah, tertangkap dengan tes kuat (Rust dan TS); jscpd melaporkan kedua lokasi `serupa.rs` dan `serupa.ts` | sama |
+| 05-J | satu asersi dihapus → "bukti usang" | sama |
+| 05-K | tujuh diff (`#[ignore]`, `.skip`, `xit`, `it.only`, dua pragma coverage, snapshot) gagal tanpa label, lulus dengan `reviewer-disetujui`; diff bersih lulus | `ci/test/diffs/`, `gate.test.mjs` |
+| 05-L | `llvm-cov --summary-only` (hanya per berkas) → "tertahan: CRAP tak terukur" | `jalankan.mjs` |
+
+### 05-A..05-C di GitHub Actions
+
+`.github/workflows/pr.yml` dan `candidate.yml` hanya memanggil `ci/setup.mjs` dan `ci/pipeline.mjs`. Repo: https://github.com/lykim/leave-calendar.
+
+| Run | URL |
+|---|---|
+| `pr.yml` (push / PR uji) | tertunda |
+| `candidate.yml` (tag kandidat uji) | tertunda |
+
+`act` tidak tersedia; runner GitHub adalah Ubuntu, jadi perbedaan platform belum diuji.
+
+## Temuan alat yang perlu diketahui
+
+1. **llvm-cov menghilangkan kode yang tak ditautkan.** Bila hanya sebagian target tes dipilih (`--test x`), modul yang tidak dirujuk hilang dari laporan, bukan tercatat 0. Gate menahannya sebagai "bukti tidak lengkap". Skrip memakai `--lib` atau `--workspace`. Fungsi yang tidak pernah dikompilasi (misalnya `cfg` platform lain) juga menjadi "tak terukur".
+2. **Kurung tutup menutupi cabang.** `if x {\n  stmt }` pada satu baris dengan `}` dihitung tercakup walau `stmt` tak dijalankan. Coverage baris bukan coverage cabang.
+3. **cargo-mutants 27.1.0 tidak membuat mutant `>=`→`>`** (hanya `<`). Batas `>=` diuji lebih lemah daripada di Stryker.
+4. **v8 `fnMap`** menaruh awal badan arrow berkurung sebelum `=>`; pencocokan CC menanganinya (ada tes).
+5. Paket kalibrasi punya banyak mutant lolos pada `kontrol`; itu disengaja (asersi hanya perbandingan) dan tetap dilaporkan sebagai temuan terbuka.
+
+## Evaluasi Lunox (ADR-011-D)
+
+Dijalankan dengan `lunox check` (biner terpasang, sumber `C:\claude\lunox` `4644628`) pada salinan sementara paket kalibrasi Rust dengan tata letak `core/kalibrasi` (Lunox hanya mengukur Crate Layer `core`). Masukan: `target/mutants.out` dan `target/lunox-lcov.info`.
+
+| Kasus | Lunox | Hitungan manual / jalur gate |
+|---|---|---|
+| Kontrol CC 10, 99/100 | "Angka risiko tertinggi 10, 0 function berisiko" | 10,0001, gagal |
+| Skor 20 (CC 4, tanpa tes) | "tertinggi 20, 0 function berisiko" | gagal (> 10) |
+| Sumber berubah sesudah ukur | ditandai "basi" | usang |
+| Hanya tes berubah (tes di dalam crate) | ditandai "basi" (berdasarkan waktu ubah berkas) | usang (hash isi) |
+| Tanpa berkas coverage | "belum diukur", exit 0 | bukti tidak lengkap |
+| Dua fungsi serupa `ringkas_cuti`/`ringkas_libur` | **tidak dilaporkan**; hanya pengulangan di dalam `kontrol` | jscpd melaporkan keduanya |
+| Mutant lolos | daftar dengan berkas, baris dan fungsi; exit 0 | cargo-mutants, status terbuka |
+| Semua kasus di atas | exit code 0 | exit 1 |
+
+Rekomendasi:
+
+| Bagian Lunox | Keputusan |
+|---|---|
+| Quality / angka risiko | **Jangan dipakai sebagai gate.** Ambang 30, tampilan membulatkan, hanya Layer core, tanpa TypeScript. |
+| Duplicate | Alat bantu triase saja. Gate memakai jscpd (Lunox melewatkan pasangan fungsi serupa kalibrasi). |
+| Mutant dan penanda basi | Alat bantu membaca hasil; penanda basi berbasis waktu ubah, bukan isi. |
+| Check arah dependensi | Tidak dikalibrasi di kartu ini; gate tetap memakai `arch-check`. Berguna sebagai alat bantu lokal. |
+
+Lunox tidak dipasang di CI.
+
+## Tes database S0-04 di gate
+
+- `candidate.yml` (lewat `pipeline.mjs`) menjalankan **seluruh** suite `backend/calibration` secara eksplisit (tanpa jumlah tetap) dengan Compose `backend/calibration-db/compose.yml` (PostgreSQL 16 Alpine, digest dipin), lalu `cargo fmt --check` dan `clippy -D warnings`. Log: `reports/db-kalibrasi.log`, ikut artefak. `pr.yml` tidak menjalankannya.
+- Bila Compose atau crate tidak ada, langkah berstatus "bukti tidak lengkap", bukan dilewati.
+- **`arch-check` utama tidak dijalankan pada crate ini:** pemeriksa mensyaratkan `core/flows` dan modul core (keluar 2 pada crate tiruan ini). Crate kalibrasi dikecualikan; bukan kode produksi.
+
+## Smoke E2E dan pemisahan build
+
+Antarmuka mengikuti `calibration/s0-07/RENCANA-UJI.md` (branch `s0/S0-07`, `4870e1a`): `candidate.yml` menjalankan `cd e2e && npm ci && npm run smoke` dengan `CALENDAR_SMOKE_OUT=reports/smoke`; exit 1 = gagal, 2 = prasyarat tidak terpenuhi. Selama `e2e/` belum ada, statusnya "belum didukung (S0-07)". **Belum diuji dengan smoke sungguhan.**
+
+Penyatuan feature Cargo: `build`, `clippy` dan `test` memakai `--workspace --exclude launcher-api-test`, lalu crate itu dijalankan sendiri. Kandidat membangun artefak produksi dengan `cargo build -p launcher-api --locked`. Pengukuran coverage dan mutation masih `--workspace` (bukan artefak produksi). Setelah S0-07 terintegrasi, `launchers/api-test/src` akan ikut terhitung sebagai kelompok Rust kecuali reviewer menetapkannya sebagai kode fixture; kartu ini tidak menambah pengecualian.
+
+## Hasil pada kode produksi dan biaya waktu
+
+(diisi dari eksekusi pipeline lokal)

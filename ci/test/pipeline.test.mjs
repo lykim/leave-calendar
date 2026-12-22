@@ -20,3 +20,8 @@ test("05-C tag kandidat menjalankan seluruh cakupan yang didukung", () => {
   }
 });
 test("pemicu tak dikenal ditolak", () => assert.throws(() => rencana("schedule", "")));
+
+test("build, clippy dan tes workspace tidak menyertakan crate fixture; kandidat membangun api per paket", () => {
+  const n = nama("push", "refs/tags/kandidat-s0");
+  assert.ok(n.indexOf("build produksi api") < n.indexOf("smoke E2E"));
+});

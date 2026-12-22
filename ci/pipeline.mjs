@@ -13,8 +13,9 @@ import { mutasi } from "./mutation.mjs";
 
 const repo = fileURLToPath(REPO);
 const COMPOSE_DB = "backend/calibration-db/compose.yml";
-// Placeholder sampai S0-07 menerbitkan perintah smoke-nya (calibration/s0-07/RENCANA-UJI.md).
-const SMOKE_E2E = { berkas: "e2e/smoke.mjs", perintah: ["node", "e2e/smoke.mjs"] };
+// Crate yang mengaktifkan feature `test-fixture` (S0-07). Tidak boleh dibangun satu invocation dengan
+// `launcher-api`: penyatuan feature Cargo akan memasukkan kode fixture ke biner produksi.
+const CRATE_FIXTURE = "launcher-api-test";
 
 export function jenisPemicu(pemicu, ref = "") {
   if (pemicu === "push" && /^refs\/tags\/kandidat-/.test(ref)) return "kandidat";
@@ -31,19 +32,28 @@ const perintah = (nama, dir, ...cmd) => ({
   },
 });
 
+/** `cargo <sub>` atas workspace tanpa crate fixture, lalu crate fixture sendiri bila ada. */
+function cargoTerpisah(nama, sub, opsi = [], sesudah = []) {
+  const ada = existsSync(join(repo, "backend", "launchers", "api-test", "Cargo.toml"));
+  return [
+    perintah(nama, "backend", "cargo", sub, "--workspace", "--exclude", CRATE_FIXTURE, ...opsi, "--locked", ...sesudah),
+    ...(ada ? [perintah(`${nama} fixture`, "backend", "cargo", sub, "-p", CRATE_FIXTURE, ...opsi, "--locked", ...sesudah)] : []),
+  ];
+}
+
 function rutin(pemicu) {
   return [
-    perintah("build backend", "backend", "cargo", "build", "--workspace", "--all-targets", "--locked"),
+    ...cargoTerpisah("build backend", "build", ["--all-targets"]),
     perintah("build frontend", "frontend", "npm", "run", "build"),
     perintah("fmt", "backend", "cargo", "fmt", "--all", "--check"),
-    perintah("clippy", "backend", "cargo", "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"),
+    ...cargoTerpisah("clippy", "clippy", ["--all-targets"], ["--", "-D", "warnings"]),
     ...(pemicu === "pull_request" ? [perintah("lint diff", ".", "node", "ci/lint-diff.mjs")] : []),
     perintah("arch-check backend", "backend", "node", "scripts/arch-check.mjs"),
     perintah("arah impor frontend", "frontend", "npm", "run", "lint:deps"),
     ...["contract:lint", "contract:diff", "contract:generate:check", "contract:typecheck", "contract:privacy"].map((s) =>
       perintah(s, "contracts", "npm", "run", s),
     ),
-    perintah("tes backend", "backend", "cargo", "test", "--workspace", "--locked"),
+    ...cargoTerpisah("tes backend", "test"),
     perintah("tes frontend", "frontend", "npm", "test"),
     perintah("tes kontrak", "contracts", "npm", "test"),
     perintah("tes skrip gate", "ci", "npm", "test"),
@@ -94,6 +104,23 @@ const tesDatabase = {
   },
 };
 
+/** Antarmuka S0-07: exit 0 lulus, 1 gagal, 2 prasyarat; artefak di CALENDAR_SMOKE_OUT. */
+const smokeE2e = {
+  nama: "smoke E2E",
+  jalankan: () => {
+    const dir = join(repo, "e2e");
+    if (!existsSync(join(dir, "package.json"))) return "belum didukung (S0-07)";
+    process.env.CALENDAR_SMOKE_OUT = join(repo, "reports", "smoke");
+    for (const args of [["ci"], ["run", "smoke"]]) {
+      const r = jalan("npm", args, { cwd: dir, bolehGagal: true });
+      process.stdout.write(r.stdout ?? "");
+      if (r.status === 2 && args[0] === "run") return "prasyarat tidak terpenuhi";
+      if (r.status !== 0) return "gagal";
+    }
+    return "lulus";
+  },
+};
+
 function kandidat() {
   return [
     ...rutin("push"),
@@ -131,13 +158,8 @@ function kandidat() {
         return basi.length ? "gagal" : "lulus";
       },
     },
-    {
-      nama: "smoke E2E",
-      jalankan: () =>
-        existsSync(join(repo, SMOKE_E2E.berkas))
-          ? perintah("smoke E2E", ".", ...SMOKE_E2E.perintah).jalankan()
-          : "belum didukung (S0-07)",
-    },
+    perintah("build produksi api", "backend", "cargo", "build", "-p", "launcher-api", "--locked"),
+    smokeE2e,
   ];
 }
 
