@@ -37,7 +37,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | F01 dan dua temuan rendah ditutup. | `1f3122f` → `9febd1a` |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Repositori tersedia. Menunggu bukti GitHub Actions dari PR dan tag kandidat uji. | — |
-| S0-06 | Fondasi visual kalender pribadi | Perbaikan | F01–F03 ditutup. F04 · Refactor DateGrid sebelum kandidat 30 Desember. | `ce09513` → `654652c` (awal) |
+| S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F04 ditutup. Regresi perangkat setelah refactor belum diulang. | `7805af1` → `3c94e96` |
 | S0-07 | Demo E2E terintegrasi | Dikerjakan | Rencana uji layak. Implementasi memakai OpenAPI 0.2.1. | Rencana uji `f6e833b` → — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
@@ -47,7 +47,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | Sonnet 5.6 · t12 · db-004 | QA-04 · t14 | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
 | S0-05 | Sonnet 5.6 · t13 · gate-005 | — | — | Uji proses launcher lulus lokal menurut T1. Pipeline lengkap dan bukti GitHub Actions masih ditunggu. |
-| S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b | QA-06 · t10 (awal) | — | QA awal meluluskan 06-A–E dan Vitest 37/37. Regresi dan pengukuran ulang F04 masih ditunggu. |
+| S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b | QA-06 · t10 (awal) | QA-07 (F04) | QA awal meluluskan 06-A–E. QA-07 menyatakan F04 layak pada `7805af1`, 57/57 tes lulus. |
 | S0-07 | Sonnet 5.6 · t15 · e2e-007 | — | QA-07 · t16 (pra-Siap) | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
@@ -121,9 +121,13 @@ Pelaksana t6 menyelesaikan lima commit pada `s0/S0-03` dari `8c078ca` hingga `7b
 | `npm audit` melaporkan 7 temuan high dan 2 moderate pada dependensi transitif Prism untuk pengembangan. | Evaluasi temuan dan kebijakan CI pada S0-05. |
 | Mock merespons 401 tanpa kredensial. | S0-06 perlu menyiapkan proxy pengembangan dengan cookie sintetis dan menguji jalur tersebut di browser. |
 
-### Checkpoint S0-06 · Perbaikan setelah integrasi awal
+### Checkpoint S0-06 · Perbaikan terintegrasi
 
-**S0-06-F04 · DateGrid.** Sebelum kandidat 30 Desember 2026, T1 menugaskan t17 (`ui-006b`, Sonnet 5.6, `--permission-mode default`) untuk refactor per tanggung jawab di `../calendar-wt-s0-06b`, branch `s0/S0-06-crap` dari `74fbbfa`. Pertahankan perilaku kalender. Uji ulang navigasi keyboard, fokus dan aksesibilitas. Catat CC, coverage baris dan CRAP per fungsi pada revisi hasil perbaikan. Target CC ≤ 10 dan CRAP ≤ 10 tanpa pembulatan.
+**S0-06-F04 · DateGrid · Ditutup.** Sebelum kandidat 30 Desember 2026, T1 menugaskan t17 (`ui-006b`, Sonnet 5.6, `--permission-mode default`) untuk refactor per tanggung jawab di `../calendar-wt-s0-06b`, branch `s0/S0-06-crap` dari `74fbbfa`.
+
+**Review independen F04.** QA-07 menyatakan `7805af1` layak. Sebanyak 57/57 tes lulus, coverage baris `src/ui` mencapai 98,96% dan `src/calendar` 100%. Perbandingan versi lama dan baru tidak menemukan perbedaan pada 11.696 kasus. [Laporan pelaksana](../calibration/s0-06/HASIL-CRAP.md) mencatat CC maksimum 6 dan CRAP maksimum 6 berdasarkan perhitungan manual untuk fungsi yang diubah. T1 mengintegrasikan revisi melalui `3c94e96`, memperbarui `origin/main` dan menghentikan sesi t17 setelah pekerjaan selesai.
+
+**Batas verifikasi F04.** Chrome, Android dan TalkBack belum diuji ulang setelah refactor. Smoke S0-07 akan menguji jalur Chrome. Bukti perangkat di bawah berlaku untuk revisi awal. Verifikasi ulang metrik pada kandidat sprint.
 
 PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-006`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-06`, branch `s0/S0-06` dari `997ff20`.
 
@@ -193,7 +197,7 @@ T1 meneruskan lima revisi wajib berikut kepada db-004 sebelum verifikasi runtime
 
 **Temuan kalibrasi S0-05 sebelum kandidat 30 Desember.** T1 melaporkan dua kegagalan awal pada kode produksi.
 
-- S0-06-F04 · CC awal `DateGrid.tsx` sebesar 13 sehingga CRAP minimal 13. Perbaikan t17 dicatat pada kartu S0-06.
+- S0-06-F04 · CC awal `DateGrid.tsx` sebesar 13. Perbaikan t17 terintegrasi pada `3c94e96` setelah review QA-07.
 - S0-02 · Coverage launcher awal 0/6 baris. Pada `7bbaacd` di cabang S0-05, t13 menambahkan uji proses API dan worker serta penggabungan profil proses anak. T1 melaporkan coverage backend 6/6 baris, 2/2 mutan tertangkap dan CRAP lulus secara lokal. Push menunggu pipeline lokal selesai. Verifikasi ulang pada kandidat sesuai [ADR-009](adr-009.md).
 
 ### Checkpoint gelombang 3 · S0-07 dibuka pra-Siap pada 22 Desember 2026
