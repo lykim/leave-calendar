@@ -8,7 +8,7 @@
 | Tujuan demo | Dari checkout bersih, tampilkan data sintetis dari PostgreSQL melalui API Rust di browser, tunjukkan perilaku gagal yang aman dan buktikan pemeriksaan kualitas bisa menolak contoh cacat. |
 | Penyusun dan perencana | T2 menyusun PBI dan AC. T1 memiliki rencana teknis `docs/sprint-0-plan.md`, dependensi dan urutan eksekusi. |
 | Kontrak acuan | [OpenAPI 0.2.0](../contracts/openapi.json) pada revisi awal, operasi `getMyOfficialCalendar` untuk uji kontrak. Catat revisi sebenarnya pada setiap bukti. |
-| Jadwal dan kandidat | Mulai 22 Desember 2026. Usulan untuk PO selama dua minggu kalender dengan kandidat pertama 30 Desember, perbaikan dan uji ulang 31 Desember 2026–3 Januari 2027, lalu Sprint Review dan akhir sprint 4 Januari 2027. Catat SHA kandidat saat dipilih dan perbarui bukti setelah setiap perbaikan. |
+| Jadwal dan kandidat | PO menyetujui periode 22 Desember 2026–4 Januari 2027. Kandidat pertama dijadwalkan pada 30 Desember 2026, perbaikan dan uji ulang pada 31 Desember 2026–3 Januari 2027, serta Sprint Review dan akhir sprint pada 4 Januari 2027. Catat SHA kandidat saat dipilih dan perbarui bukti setelah setiap perbaikan. |
 | Git dan CI | GitHub pada akun PO. S0-05 menggunakan GitHub Actions. Pengembangan lokal dahulu. VPS dan deployment ditunda ke sprint berikutnya. |
 | Lingkungan | Worktree terisolasi, PostgreSQL sementara, browser dan build Android uji. Gunakan tanggal perusahaan sintetis 2027-03-10 dan jam uji terkendali. Catat zona uji tanpa menetapkannya sebagai zona produksi. |
 
@@ -22,7 +22,7 @@ T1 dan T2 menyelesaikan review silang AC dan [rencana teknis](sprint-0-plan.md) 
 
 Satu PBI teknis per kartu. ID S0 juga berlaku sebagai ID cerita. Tanda “—” berarti belum diisi. Bukti awal di bawah adalah hasil yang harus dikumpulkan, bukan hasil aktual.
 
-Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 mengoordinasikan tiga pelaksana Sonnet terpisah melalui Herdr. Nama berikut adalah usulan penugasan. Saat mulai, T1 mencatat ID aktual dari `hc ls`, model, worktree dan revisi per kartu. QA-01 sampai QA-03 adalah penugasan QA independen per kartu untuk menjalankan kasus Gherkin di bawah dan meninjau bukti. T1 mengatur sesi QA terpisah dari pelaksana.
+Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi Sonnet terpisah melalui Herdr sesuai nama pada tabel penugasan. Setelah sesi aktif, T1 melaporkan ID aktual dari `hc ls`, model, worktree dan revisi per kartu. QA-01 sampai QA-03 adalah penugasan QA independen per kartu untuk menjalankan kasus Gherkin di bawah dan meninjau bukti. T1 mengatur sesi QA terpisah dari pelaksana.
 
 | Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
 |---|---|---|---|---|
