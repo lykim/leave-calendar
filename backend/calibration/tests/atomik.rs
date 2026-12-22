@@ -2,6 +2,7 @@
 
 mod support;
 
+use calibration_s0_04::leave::Publication;
 use calibration_s0_04::uow::{Claim, CommitError, ConsumerMap, Error, UnitOfWork};
 use calibration_s0_04::{app_local, flow, leave};
 use sqlx::PgConnection;
@@ -59,9 +60,17 @@ async fn lokal_commit_1_1_2() {
     let before = Counts::of(&mut observer).await;
     let consumers = consumers();
     let mut uow = started(&mut c, &consumers).await;
-    let published = app_local::publish(&mut uow, ALPHA, 5, DAY, DAY)
-        .await
-        .unwrap();
+    let published = app_local::publish(
+        &mut uow,
+        Publication {
+            team: ALPHA,
+            member: 5,
+            starts: DAY,
+            ends: DAY,
+        },
+    )
+    .await
+    .unwrap();
     uow.commit().await.unwrap();
 
     assert_eq!(
@@ -79,7 +88,17 @@ async fn lintas_modul_commit_1_1_2() {
     let before = Counts::of(&mut observer).await;
     let consumers = consumers();
     let mut uow = started(&mut c, &consumers).await;
-    let (read, published) = flow::publish(&mut uow, ALPHA, 5, DAY, DAY).await.unwrap();
+    let (read, published) = flow::publish(
+        &mut uow,
+        Publication {
+            team: ALPHA,
+            member: 5,
+            starts: DAY,
+            ends: DAY,
+        },
+    )
+    .await
+    .unwrap();
     uow.commit().await.unwrap();
 
     assert_eq!(
@@ -106,9 +125,17 @@ async fn peta_satu_konsumen_satu_tugas() {
     let before = Counts::of(&mut observer).await;
     let consumers = ConsumerMap::from([("Uji", vec!["C9"])]);
     let mut uow = started(&mut c, &consumers).await;
-    app_local::publish(&mut uow, ALPHA, 5, DAY, DAY)
-        .await
-        .unwrap();
+    app_local::publish(
+        &mut uow,
+        Publication {
+            team: ALPHA,
+            member: 5,
+            starts: DAY,
+            ends: DAY,
+        },
+    )
+    .await
+    .unwrap();
     uow.commit().await.unwrap();
 
     assert_eq!(
@@ -142,9 +169,17 @@ async fn benturan_tertunda_0_0_0() {
     let consumers = consumers();
     let mut uow = started(&mut c, &consumers).await;
     uow.defer_no_overlap().await.unwrap();
-    flow::publish(&mut uow, ALPHA, 1, "2027-03-12", "2027-03-14")
-        .await
-        .expect("INSERT harus berhasil karena pemeriksaan ditunda");
+    flow::publish(
+        &mut uow,
+        Publication {
+            team: ALPHA,
+            member: 1,
+            starts: "2027-03-12",
+            ends: "2027-03-14",
+        },
+    )
+    .await
+    .expect("INSERT harus berhasil karena pemeriksaan ditunda");
     let error = uow.commit().await.expect_err("COMMIT harus gagal");
 
     let CommitError::Commit(sqlx::Error::Database(db_error)) = error else {
@@ -177,9 +212,17 @@ async fn lokal_rollback_0_0_0() {
     let before = Counts::of(&mut observer).await;
     let consumers = consumers();
     let mut uow = started(&mut c, &consumers).await;
-    app_local::publish(&mut uow, ALPHA, 5, DAY, DAY)
-        .await
-        .unwrap();
+    app_local::publish(
+        &mut uow,
+        Publication {
+            team: ALPHA,
+            member: 5,
+            starts: DAY,
+            ends: DAY,
+        },
+    )
+    .await
+    .unwrap();
     uow.write_outbox().await.unwrap();
     // Di dalam transaksi semuanya sudah ada.
     assert_eq!(Counts::of(uow.conn()).await.since(before), (1, 1, 2, 1, 1));
@@ -198,9 +241,17 @@ async fn ulang_perintah() {
     let (mut c, mut observer) = (db.connect().await, db.connect().await);
     let consumers = consumers();
     let mut uow = started(&mut c, &consumers).await;
-    app_local::publish(&mut uow, ALPHA, 5, DAY, DAY)
-        .await
-        .unwrap();
+    app_local::publish(
+        &mut uow,
+        Publication {
+            team: ALPHA,
+            member: 5,
+            starts: DAY,
+            ends: DAY,
+        },
+    )
+    .await
+    .unwrap();
     uow.set_result("terbit").await.unwrap();
     // Komit berhasil; konfirmasinya dianggap hilang dan pemanggil mengirim ulang.
     uow.commit().await.unwrap();
@@ -266,9 +317,17 @@ async fn k4_tanpa_irisan_komit_berhasil() {
     let consumers = consumers();
     let mut uow = started(&mut c, &consumers).await;
     uow.defer_no_overlap().await.unwrap();
-    flow::publish(&mut uow, ALPHA, 1, "2027-03-13", "2027-03-14")
-        .await
-        .unwrap();
+    flow::publish(
+        &mut uow,
+        Publication {
+            team: ALPHA,
+            member: 1,
+            starts: "2027-03-13",
+            ends: "2027-03-14",
+        },
+    )
+    .await
+    .unwrap();
     uow.commit().await.unwrap();
 
     assert_eq!(
@@ -302,9 +361,17 @@ async fn commit_pada_transaksi_batal_adalah_error() {
 
     // Koneksi yang sama tetap bisa dipakai dan komit normal tidak terpengaruh.
     let mut uow = started(&mut c, &consumers).await;
-    app_local::publish(&mut uow, ALPHA, 5, DAY, DAY)
-        .await
-        .unwrap();
+    app_local::publish(
+        &mut uow,
+        Publication {
+            team: ALPHA,
+            member: 5,
+            starts: DAY,
+            ends: DAY,
+        },
+    )
+    .await
+    .unwrap();
     uow.commit().await.unwrap();
     assert_eq!(
         Counts::of(&mut observer).await.since(before),
@@ -320,9 +387,17 @@ async fn replay_menolak_menulis() {
     let (mut c, mut observer) = (db.connect().await, db.connect().await);
     let consumers = consumers();
     let mut uow = started(&mut c, &consumers).await;
-    app_local::publish(&mut uow, ALPHA, 5, DAY, DAY)
-        .await
-        .unwrap();
+    app_local::publish(
+        &mut uow,
+        Publication {
+            team: ALPHA,
+            member: 5,
+            starts: DAY,
+            ends: DAY,
+        },
+    )
+    .await
+    .unwrap();
     uow.set_result("terbit").await.unwrap();
     uow.commit().await.unwrap();
     let committed = Counts::of(&mut observer).await;
@@ -335,7 +410,16 @@ async fn replay_menolak_menulis() {
             Claim::Replay("terbit".into())
         );
         let result = if lewat_kunci {
-            app_local::publish(&mut uow, ALPHA, 6, DAY, DAY).await
+            app_local::publish(
+                &mut uow,
+                Publication {
+                    team: ALPHA,
+                    member: 6,
+                    starts: DAY,
+                    ends: DAY,
+                },
+            )
+            .await
         } else {
             leave::publish(&mut uow, 6, DAY, DAY).await
         };

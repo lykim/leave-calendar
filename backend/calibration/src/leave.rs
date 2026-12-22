@@ -10,6 +10,23 @@ pub struct Published {
     pub event_id: Uuid,
 }
 
+/// Permintaan penerbitan jadwal, dipakai jalur lokal dan lintas modul.
+#[derive(Clone, Copy)]
+pub struct Publication<'a> {
+    pub team: i32,
+    pub member: i32,
+    pub starts: &'a str,
+    pub ends: &'a str,
+}
+
+impl Publication<'_> {
+    /// Cakupan kunci penerbitan: policy, lalu tim, lalu anggota.
+    pub(crate) async fn lock(&self, uow: &mut UnitOfWork<'_>) -> Result<(), Error> {
+        uow.lock_scope(1, &[self.team], &[self.member]).await?;
+        Ok(())
+    }
+}
+
 pub async fn publish(
     uow: &mut UnitOfWork<'_>,
     member: i32,
