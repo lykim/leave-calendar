@@ -18,7 +18,7 @@ const VALUES = {
   scheduleId: listed(SCHEDULES.map((s) => s.scheduleId)),
   startDate: listed(SCHEDULES.map((s) => s.startDate)),
   endDate: listed(SCHEDULES.map((s) => s.endDate)),
-  code: listed(['INVALID_MONTH', 'UNAUTHENTICATED']),
+  code: listed(['INVALID_MONTH', 'UNAUTHENTICATED', 'UNAVAILABLE']),
 };
 
 // Mengumpulkan example, examples, default dan enum beserta nama field yang dinilainya.

@@ -3,7 +3,7 @@
   "info": {
     "title": "Calendar API · Draft",
     "description": "Kontrak bersama aplikasi Calendar untuk browser dan Android. Alamat layanan mengikuti lingkungan deployment.",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "servers": [{ "url": "/" }],
   "tags": [{ "name": "Calendar", "description": "Tampilan jadwal sesuai kewenangan pengguna." }],
@@ -73,6 +73,19 @@
                 },
                 "example": {
                   "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Basis data tidak terjangkau, termasuk saat pemeriksaan sesi tidak dapat dilakukan. Tanpa detail basis data, sesi tidak dihapus; klien menampilkan keadaan gagal memuat tanpa data lama dan boleh mencoba lagi.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE"
                 }
               }
             }

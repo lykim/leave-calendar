@@ -27,7 +27,7 @@ S0-03 kontrak + mock ── paralel dengan S0-02
 |---|---|---|---|
 | 1 | S0-02, S0-03, S0-01 | Ya, tiga pelaksana berbeda | Revisi awal, kontrak 0.2.0 |
 | 2 | S0-04, S0-05, S0-06 | Ya | S0-02 untuk 04 dan 05; S0-03 untuk 06 |
-| 3 | S0-07 | Tidak | S0-02, S0-04 (launcher uji), S0-06 (UI kalender) |
+| 3 | S0-07 | Ya, paralel dengan S0-05 setelah S0-02, S0-04 dan S0-06 terintegrasi (keputusan T1/T2 22 Des 2026) | S0-02, S0-04 (pola unit kerja), S0-06 (UI kalender); `launchers/api-test` dibuat di S0-07 |
 
 S0-01 berjalan di gelombang 1 karena hasilnya menentukan apakah gelombang 2 memakai sesi Herdr terpisah atau subagent. Jika S0-01 gagal, gelombang 2 tetap berjalan dengan subagent dalam sesi T1 dan dicatat sebagai keterbatasan.
 
@@ -96,7 +96,7 @@ S0-01 berjalan di gelombang 1 karena hasilnya menentukan apakah gelombang 2 mema
 ## Lingkungan dan CI
 
 - Penyedia Git dan CI: GitHub, keputusan PO 22 Desember 2026. Dua workflow GitHub Actions `.github/workflows/pr.yml` dan `candidate.yml`; skrip pemeriksaan tetap agnostik dan dipanggil dari workflow tipis. Runner berada di luar VPS sesuai ADR-010-B.
-- Lokal dahulu: tidak ada VPS, domain, atau deploy pada Sprint 0. Database memakai Docker PostgreSQL 16 lokal, HTTPS lokal memakai Caddy `tls internal` atau mkcert. Remote GitHub dibuat saat S0-05 dimulai, paling lambat sebelum workflow pertama; sampai saat itu `main` lokal adalah acuan.
+- Lokal dahulu: tidak ada VPS, domain, atau deploy pada Sprint 0. Database memakai Docker PostgreSQL 16 lokal, HTTPS lokal memakai Caddy `tls internal` atau mkcert. Remote GitHub: `https://github.com/lykim/leave-calendar` (repo PO, dibuat 22 Desember 2026, `main` didorong pada hari yang sama). Branch kartu didorong oleh T1 saat dibutuhkan CI; `main` lokal dan `origin/main` harus sama setiap kali T1 mencatat integrasi.
 - Toolchain dipin: Rust stable terbaru saat Sprint 0 dibuka, Node LTS, Java untuk build Android, PostgreSQL 16 Alpine, versi dicatat di `rust-toolchain.toml`, `.nvmrc` dan dokumen hasil.
 - Tanggal perusahaan sintetis 2027-03-10 dan jam uji terkendali lewat port `Clock` di core; tidak ada `Utc::now()` di domain.
 
