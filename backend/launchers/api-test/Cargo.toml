@@ -9,7 +9,7 @@ publish.workspace = true
 db-tests = []
 
 [dependencies]
-adapters-persistence = { workspace = true, features = ["test-fixture"] }
+adapters-persistence = { path = "../../adapters/persistence", features = ["test-fixture"] }
 launcher-api = { path = "../api" }
 tokio = { workspace = true, features = ["rt-multi-thread"] }
 

@@ -10,7 +10,7 @@ db-tests = []
 
 [dependencies]
 adapters-http = { path = "../../adapters/http" }
-adapters-persistence.workspace = true
+adapters-persistence = { path = "../../adapters/persistence" }
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1"] }
 identity_access = { path = "../../core/identity_access" }
 leave_calendar = { path = "../../core/leave_calendar" }
