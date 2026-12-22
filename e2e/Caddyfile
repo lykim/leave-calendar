@@ -1,0 +1,26 @@
+{
+	admin off
+	# CA lokal tidak dipasang ke trust store mana pun oleh Caddy.
+	skip_install_trust
+}
+
+(app) {
+	tls internal
+	log
+	handle /me/* {
+		reverse_proxy {args[0]}
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+calendar.test {
+	import app api:8080
+}
+
+calendar-prod.test {
+	import app api-prod:8080
+}

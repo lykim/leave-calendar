@@ -1,0 +1,17 @@
+D1/D2 launcher-api: fitur artefak=[] cargo-tree=tidak memuat sentinel=tidak ada
+D1/D2 launcher-worker: fitur artefak=[] cargo-tree=tidak memuat sentinel=tidak ada
+D3 launcher-api-test (kontrol positif): fitur artefak=[adapters_persistence] cargo-tree=memuat sentinel=ada
+D3 migrasi berisi data: []
+D4 uji negatif pada salinan backend:
+  salinan utuh: fitur artefak=[] cargo-tree=tidak memuat sentinel=tidak ada
+  launcher-api mengaktifkan feature: fitur artefak=[adapters_persistence] cargo-tree=memuat sentinel=tidak ada
+  feature menjadi default di persistence: fitur artefak=[adapters_persistence] cargo-tree=memuat sentinel=tidak ada
+D5 CALENDAR_TEST_FIXTURE="1": exit=78 koneksi=0 stderr=calendar api: menolak start: CALENDAR_TEST_FIXTURE terpasang di lingkungan produksi
+D5 CALENDAR_TEST_FIXTURE="": exit=78 koneksi=0 stderr=calendar api: menolak start: CALENDAR_TEST_FIXTURE terpasang di lingkungan produksi
+D6 tanpa variabel: exit=1 koneksi=1
+D1 LULUS
+D2 LULUS
+D3 LULUS
+D4 LULUS
+D5 LULUS
+D6 LULUS
