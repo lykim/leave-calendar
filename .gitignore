@@ -29,6 +29,11 @@ mutants.out/
 *.lcov
 .claude/settings.local.json
 
+# Laporan gate dan artefak alat ukur
+reports/
+.stryker-tmp/
+mutants.out.old/
+
 # Bukti smoke S0-07 (dibuat ulang tiap run)
 calibration/s0-07/bukti/
 e2e/test-results/

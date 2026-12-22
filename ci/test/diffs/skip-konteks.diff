@@ -1,0 +1,6 @@
+diff --git a/src/a.test.ts b/src/a.test.ts
+index 1..2 100644
+--- a/src/a.test.ts
++++ b/src/a.test.ts
+@@ -1,2 +1,3 @@
++it("x", ({ skip }) => skip());

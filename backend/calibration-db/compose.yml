@@ -8,7 +8,8 @@ services:
       POSTGRES_HOST_AUTH_METHOD: trust
       TZ: UTC
     ports:
-      - "127.0.0.1:55433:5432"
+      # Ganti lewat env agar worktree yang berjalan bersamaan tidak bentrok.
+      - "127.0.0.1:${CALIBRATION_DB_PORT:-55433}:5432"
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:

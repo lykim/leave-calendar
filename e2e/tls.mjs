@@ -10,10 +10,16 @@ import { chromium } from "@playwright/test";
 
 export class CaseFailure extends Error {}
 
-const composeFile = fileURLToPath(new URL("compose.yml", import.meta.url));
+// Gate S0-05 menambah override untuk build terinstrumentasi; tanpa variabel itu tidak ada yang berubah.
+const override = process.env.CALENDAR_SMOKE_COMPOSE_OVERRIDE;
+export const composeFiles = [
+  "-f",
+  fileURLToPath(new URL("compose.yml", import.meta.url)),
+  ...(override ? ["-f", override] : []),
+];
 
 export function compose(project, args, { env, input, allowFailure = false } = {}) {
-  const result = spawnSync("docker", ["compose", "-f", composeFile, "-p", project, ...args], {
+  const result = spawnSync("docker", ["compose", ...composeFiles, "-p", project, ...args], {
     encoding: "utf8",
     input,
     maxBuffer: 64 * 1024 * 1024,

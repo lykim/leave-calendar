@@ -1,0 +1,6 @@
+diff --git a/backend/core/x/src/lib.rs b/backend/core/x/src/lib.rs
+--- a/backend/core/x/src/lib.rs
++++ b/backend/core/x/src/lib.rs
+@@ -1,1 +1,2 @@
+ context
++#[coverage(off)]
