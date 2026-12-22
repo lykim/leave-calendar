@@ -177,6 +177,20 @@ describe("klasifikasi kegagalan", () => {
   });
 });
 
+describe("pembaca layar", () => {
+  it("tiap tanggal dibaca sekali: angka disembunyikan karena sel sudah berlabel", async () => {
+    setup(month200);
+    await ready();
+    expect(cell(/^Senin, 1 Maret 2027/).querySelector('[aria-hidden="true"]')?.textContent).toBe("1");
+  });
+
+  it("kepala kolom dibaca dengan nama hari lengkap", async () => {
+    setup(month200);
+    await ready();
+    expect(screen.getByRole("columnheader", { name: "Senin" }).textContent).toBe("Sen");
+  });
+});
+
 describe("ujung pita", () => {
   it("hanya tanggal awal dan akhir libur yang ditandai", async () => {
     setup((month) => json(200, { month, items: [{ ...SCHEDULE, startDate: "2027-03-03" }] }));

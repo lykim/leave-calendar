@@ -40,6 +40,8 @@ planner, atau pustaka komponen umum. Token dari `tokens.css`.
 
 - `table role="grid" aria-labelledby` = judul bulan. Kolom Senin–Minggu; kepala kolom
   "Sen"… dengan `abbr` nama lengkap.
+- Angka di dalam sel `aria-hidden` (sel sudah berlabel); kepala kolom ber-`aria-label`
+  nama hari lengkap. Tanpa ini TalkBack membaca tanggal dua kali.
 - Sel di luar bulan kosong: tanpa angka, tidak bisa difokus.
 - Sel setinggi `--cell-height`, lebar minimum `--touch-min`; seluruh sel dapat disentuh.
 - Sesudah Page Up/Down atau "Coba lagi", fokus dikembalikan sekali ke grid (atau ke

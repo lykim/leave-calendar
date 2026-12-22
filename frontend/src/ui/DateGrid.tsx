@@ -75,7 +75,7 @@ export function DateGrid({ month, items, today, selected, focusOnMount, onFocuse
       <thead>
         <tr>
           {WEEKDAYS.map((name) => (
-            <th key={name} scope="col" abbr={name}>
+            <th key={name} scope="col" abbr={name} aria-label={name}>
               {name.slice(0, 3)}
             </th>
           ))}
@@ -115,7 +115,7 @@ export function DateGrid({ month, items, today, selected, focusOnMount, onFocuse
                   }}
                   onKeyDown={(event) => onKeyDown(event, date)}
                 >
-                  <span className="date-number">{Number(date.slice(8))}</span>
+                  <span className="date-number" aria-hidden="true">{Number(date.slice(8))}</span>
                 </td>
               );
             })}
