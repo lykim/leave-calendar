@@ -5,11 +5,14 @@ Sumber temuan: run kandidat GitHub `kandidat-s0-uji2` (revisi `7596f95`):
 
 ## Ringkasan Stryker (502 mutant)
 
+**Angka "sesudah" (485/502) adalah gabungan run parsial lokal, bukan verdict.** Verdict final
+berasal dari run penuh CI pada SHA kandidat.
+
 | Run | Tertangkap | Lolos | Timeout | Gagal jalan/kompilasi |
 |---|---|---|---|---|
 | Sebelum, CI | 395 | 99 | 7 | 1 |
 | Sebelum, lokal (`timeoutMS` bawaan, 19 worker) | 326 | 68 | 107 | 1 |
-| Sesudah, lokal (`timeoutMS` 60000, 3 worker) | 485 | 9 (semua setara) | 8 | 0 |
+| Sesudah, gabungan run parsial lokal (`timeoutMS` 60000, 3 worker) | 485 | 9 (semua setara) | 8 | 0 |
 
 Cara membaca angka "sesudah":
 
@@ -37,12 +40,15 @@ CI melaporkan 7; identitasnya tidak ada di laporan CI, jadi tidak bisa dicocokka
 - `ui/tanggal.ts:58:50: EqualityOperator -> date > item.endDate`
 - `ui/tanggal.ts:63:80: BlockStatement -> {}`
 
-## Dampak pada gate S0-05
+## Triase untuk gate S0-05
 
-`ci/mutation.mjs` (branch `s0/S0-05`) menandai `terbuka` bila ada mutant lolos **atau**
-timeout. Sesudah perubahan ini kelompok `typescript-mutasi` masih akan `terbuka`
-karena 9 mutant setara dan timeout loop. Menerima triase ini atau mengubah aturan gate
-adalah keputusan T1/PO; `ci/` tidak disentuh.
+`ci/triase-mutasi.json` memuat 9 entri `setara` dan 8 entri `timeout-loop`. Tiap entri
+menyimpan rentang mutant (baris/kolom awal dan akhir) dan SHA-256 berkas sumber pada HEAD
+(akhiran baris LF), sehingga perubahan sumber membuat entri usang.
+
+`timeout-loop` hanya dipakai bila laporan Stryker menunjukkan "Hit limit reached"
+(deterministik); kedelapan timeout memenuhinya. Timeout lain, termasuk yang mungkin muncul
+di run CI, dibiarkan terbuka dan dicatat.
 
 ## Tabel 99 mutant yang lolos di CI
 
