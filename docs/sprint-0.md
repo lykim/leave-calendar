@@ -30,7 +30,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | F01 dan dua temuan rendah ditutup. | `1f3122f` → `9febd1a` |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Kalibrasi lokal berjalan. Eksekusi GitHub Actions menunggu repositori PO. | — |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Repositori tersedia. Menunggu bukti GitHub Actions dari PR dan tag kandidat uji. | — |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F03 ditutup. | `ce09513` → `654652c` |
 | S0-07 | Demo E2E terintegrasi | Dikerjakan (pra-Siap) | Penyusunan rencana uji. Implementasi menunggu tinjauan independen QA-07. | — |
 
@@ -179,7 +179,9 @@ T1 meneruskan lima revisi wajib berikut kepada db-004 sebelum verifikasi runtime
 
 **Pemeriksaan kandidat S0-05.** Crate `backend/calibration` berada di luar workspace utama. Jalankan seluruh tesnya secara eksplisit di `candidate.yml` dengan layanan PostgreSQL dan simpan hasil sebagai artefak. Pada `1f3122f` terdapat 17 tes (7 konkurensi dan 10 atomisitas). Jalankan `arch-check` terpisah untuk crate ini atau dokumentasikan pengecualiannya.
 
-**S0-05 · Kalibrasi lokal.** t13 mengalibrasi alat secara lokal dan menulis workflow GitHub Actions. Eksekusi di GitHub dan pengumpulan bukti CI menunggu PO membuat repositori.
+**S0-05 · Keputusan PO pada 22 Desember 2026.** PO membuat repositori [lykim/leave-calendar](https://github.com/lykim/leave-calendar). T1 menambahkan remote `origin` dan mendorong `main`. Saat verifikasi awal, `main` dan `origin/main` sama-sama menunjuk `eef1a9a`, revisi yang mencatat keputusan ini di rencana teknis.
+
+**Verifikasi GitHub Actions.** T1 akan mendorong branch untuk PR uji dan tag kandidat uji. Setelah kalibrasi lokal, gate-005 (t13) akan memverifikasi `pr.yml` melalui PR tersebut dan `candidate.yml` melalui tag tersebut. Catat tautan eksekusi, SHA yang diuji, hasil dan artefak masing-masing workflow. Bukti kedua eksekusi masih ditunggu.
 
 ### Checkpoint gelombang 3 · S0-07 dibuka pra-Siap pada 22 Desember 2026
 
