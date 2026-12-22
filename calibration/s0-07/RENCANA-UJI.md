@@ -16,7 +16,7 @@ host: e2e/smoke.mjs + Playwright test runner
 |    v                                                       |
 | caddy (tls internal): /me/* -> api:8080 ; lainnya -> dist  |
 |    v                                                       |
-| api (launcher-api-test)  -+-> postgres:16-alpine, tmpfs  |
+| api (launcher-api-test)  -+-> postgres:16-alpine         |
 | api-prod (launcher-api)  -+   (calendar-prod.test)       |
 +------------------------------------------------------------+
 ```
@@ -95,7 +95,7 @@ Penyederhanaan yang disengaja: sesi merujuk anggota langsung (ADR-008 menyebut a
 
 Migrasi hanya berisi skema, tanpa satu baris data pun.
 
-Database hidup di tmpfs: `docker compose stop postgres` menghapus seluruh data, jadi setiap tes menunggu PostgreSQL sehat lalu menjalankan `seed` sendiri.
+Database memakai volume per proyek compose (dibuang `down -v`), bukan tmpfs: tmpfs akan menghapus sesi saat `stop postgres`, padahal 07-C harus membuktikan sesi yang **sama** tetap berlaku sesudah pulih. Setiap tes tetap menunggu PostgreSQL sehat lalu menjalankan `seed` sendiri.
 
 ## 5. Mock jaringan dimatikan
 
@@ -116,6 +116,8 @@ Nilai yang terlihat: jadwal selalu mencakup hari ini sintetis `2027-03-10`, deng
 | `07-B` (mandiri) | seed A, muat, ubah ke B, muat ulang | B tampil |
 | `07-C` muat ulang | seed, pastikan tampil, `docker compose stop postgres`, muat ulang | container `exited`; respons 503 `{"code":"UNAVAILABLE"}`; "Gagal memuat" terlihat; tidak ada grid, rincian, atau "Tidak ada libur resmi" |
 | `07-C` tanpa muat ulang | seed, pastikan tampil, stop postgres, picu `visibilitychange` pada halaman yang sama (refetch bulan yang sama) | data yang **tadi tampil hilang** dari DOM; "Gagal memuat"; badan 503 `code: UNAVAILABLE` (bukan 502 dari Caddy); container api tetap berjalan dengan `StartedAt` sama |
+
+Syarat tambahan untuk kedua kasus 07-C (review T2): badan 503 adalah JSON dengan **persis satu** field `code` = `UNAVAILABLE`, juga saat basis data gagal pada pemeriksaan sesi (dibuktikan terpisah dari gagal baca jadwal lewat uji unit handler); baris sesi tidak dihapus atau berubah; sesudah PostgreSQL menyala lagi, "Coba lagi" dengan sesi yang **sama** (tanpa `seed` ulang) berhasil.
 
 Muat ulang saja tidak cukup: DOM baru pasti tidak memuat data lama. Kasus kedua yang membuktikan data lama dibuang. Teardown menyalakan PostgreSQL lagi.
 

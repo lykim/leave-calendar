@@ -28,3 +28,7 @@ coverage/
 mutants.out/
 *.lcov
 .claude/settings.local.json
+
+# Bukti smoke S0-07 (dibuat ulang tiap run)
+calibration/s0-07/bukti/
+e2e/test-results/
