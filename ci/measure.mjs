@@ -102,7 +102,10 @@ export function ringkas(l) {
 export function simpan(laporan) {
   const dir = join(repo, "reports");
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${laporan.kelompok}.json`), `${JSON.stringify(laporan, null, 2)}\n`);
+  // Artefak menyebut commit yang diukur; hashPohon tetap penentu sah atau usang.
+  const git = (...a) => jalan("git", a, { cwd: repo, diam: true }).stdout.trim();
+  const isi = { revisi: git("rev-parse", "HEAD"), pohonKotor: git("status", "--porcelain") !== "", ...laporan };
+  writeFileSync(join(dir, `${laporan.kelompok}.json`), `${JSON.stringify(isi, null, 2)}\n`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
