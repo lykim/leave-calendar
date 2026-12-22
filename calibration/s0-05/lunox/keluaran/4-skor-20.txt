@@ -1,0 +1,121 @@
+Report lunox
+
+Target Project: <salinan>
+Cakupan: seluruh Target Project
+Dikenali dari nama: Layer core
+Aturan yang diperiksa: Dependency mengarah ke dalam
+  Layer dari dalam ke luar: core
+
+Temuan: 0 Violation · 2 Duplicate · 82 Mutant lolos
+
+Duplicate (2), sebagai informasi
+  42 pernyataan yang sama di 3 tempat, di function yang sama
+    core/kalibrasi/src/kontrol.rs:16-57  s0-05-calibration::kontrol::kontrol()
+    core/kalibrasi/src/kontrol.rs:58-99  s0-05-calibration::kontrol::kontrol()
+    core/kalibrasi/src/kontrol.rs:59-100  s0-05-calibration::kontrol::kontrol()
+  4 pernyataan yang sama di 2 tempat, di function yang sama
+    core/kalibrasi/src/kontrol.rs:5-8  s0-05-calibration::kontrol::kontrol()
+    core/kalibrasi/src/kontrol.rs:9-12  s0-05-calibration::kontrol::kontrol()
+
+Quality di Layer core: 82 Mutant lolos · 0 function berisiko
+  Ukuran        Hasil                               Pembanding
+  Mutant        82 Mutant lolos · 60 tertangkap     0 Mutant lolos, atau tiap Mutant lolos sudah ditinjau
+  Coverage      86% · 159 dari 184 baris            mendekati 100%
+  Angka risiko  tertinggi 20 · 0 function berisiko  30 atau kurang tiap function
+  Pembanding adalah kebiasaan umum, bukan aturan lunox.
+  Cara membaca: Mutant adalah satu perubahan kecil yang dicoba alat ukur pada kode, misalnya > menjadi >=. Yang dijalankan hanya test milik Crate di Layer core. Mutant lolos: tidak ada test itu yang menangkap perubahannya, jadi baris itu belum dijaga test Layer core. Baris itu bisa saja dijaga test di Crate lain, atau perubahannya memang tidak mengubah perilaku. Mutant tertangkap: ada test itu yang menangkap perubahannya.
+  Angka risiko = kerumitan² × (1 − coverage)³ + kerumitan. Kerumitan: 1, ditambah 1 untuk tiap if, while, for, loop, let … else, &&, ||, dan ?, dan untuk tiap lengan match sesudah yang pertama. Coverage: dari baris function itu yang tercatat di hasil ukur, bagian yang dijalankan test. Angka risiko terendah sama dengan kerumitannya, yaitu saat coverage 100%. Function dengan angka risiko di atas 30 disebut function berisiko.
+  Angka risiko tertinggi: 20, s0-05-calibration::mutan::sedang()
+
+Mutant lolos (82)
+  core/kalibrasi/src/anak.rs:4  s0-05-calibration::anak::hanya_anak()  replace + with * in hanya_anak
+  core/kalibrasi/src/anak.rs:4  s0-05-calibration::anak::hanya_anak()  replace + with - in hanya_anak
+  core/kalibrasi/src/anak.rs:4  s0-05-calibration::anak::hanya_anak()  replace hanya_anak -> u32 with 0
+  core/kalibrasi/src/anak.rs:4  s0-05-calibration::anak::hanya_anak()  replace hanya_anak -> u32 with 1
+  core/kalibrasi/src/anak.rs:8  s0-05-calibration::anak::hanya_fixture()  replace + with * in hanya_fixture
+  core/kalibrasi/src/anak.rs:8  s0-05-calibration::anak::hanya_fixture()  replace + with - in hanya_fixture
+  core/kalibrasi/src/anak.rs:8  s0-05-calibration::anak::hanya_fixture()  replace hanya_fixture -> u32 with 0
+  core/kalibrasi/src/anak.rs:8  s0-05-calibration::anak::hanya_fixture()  replace hanya_fixture -> u32 with 1
+  core/kalibrasi/src/asinkron.rs:5  s0-05-calibration::asinkron::ditunggu()  replace * with + in ditunggu
+  core/kalibrasi/src/asinkron.rs:9  s0-05-calibration::asinkron::tak_ditunggu()  replace + with * in tak_ditunggu
+  core/kalibrasi/src/asinkron.rs:9  s0-05-calibration::asinkron::tak_ditunggu()  replace + with - in tak_ditunggu
+  core/kalibrasi/src/asinkron.rs:9  s0-05-calibration::asinkron::tak_ditunggu()  replace tak_ditunggu -> u32 with 0
+  core/kalibrasi/src/asinkron.rs:9  s0-05-calibration::asinkron::tak_ditunggu()  replace tak_ditunggu -> u32 with 1
+  core/kalibrasi/src/asinkron.rs:10  s0-05-calibration::asinkron::tak_ditunggu()  replace * with + in tak_ditunggu
+  core/kalibrasi/src/asinkron.rs:10  s0-05-calibration::asinkron::tak_ditunggu()  replace * with / in tak_ditunggu
+  core/kalibrasi/src/bentuk.rs:4  s0-05-calibration::bentuk::tak_dipanggil()  replace + with * in tak_dipanggil
+  core/kalibrasi/src/bentuk.rs:4  s0-05-calibration::bentuk::tak_dipanggil()  replace + with - in tak_dipanggil
+  core/kalibrasi/src/bentuk.rs:4  s0-05-calibration::bentuk::tak_dipanggil()  replace tak_dipanggil -> u32 with 0
+  core/kalibrasi/src/bentuk.rs:4  s0-05-calibration::bentuk::tak_dipanggil()  replace tak_dipanggil -> u32 with 1
+  core/kalibrasi/src/bentuk.rs:5  s0-05-calibration::bentuk::tak_dipanggil()  replace * with + in tak_dipanggil
+  core/kalibrasi/src/bentuk.rs:5  s0-05-calibration::bentuk::tak_dipanggil()  replace * with / in tak_dipanggil
+  core/kalibrasi/src/bentuk.rs:15  s0-05-calibration::bentuk::bersarang()  replace + with * in bersarang
+  core/kalibrasi/src/bentuk.rs:15  s0-05-calibration::bentuk::bersarang()  replace + with - in bersarang
+  core/kalibrasi/src/bentuk.rs:17  s0-05-calibration::bentuk::bersarang()  replace > with == in bersarang
+  core/kalibrasi/src/bentuk.rs:17  s0-05-calibration::bentuk::bersarang()  replace > with >= in bersarang
+  core/kalibrasi/src/kontrol.rs:4  s0-05-calibration::kontrol::kontrol()  replace kontrol -> u32 with 0
+  core/kalibrasi/src/kontrol.rs:4  s0-05-calibration::kontrol::kontrol()  replace kontrol -> u32 with 1
+  core/kalibrasi/src/kontrol.rs:5  s0-05-calibration::kontrol::kontrol()  replace += with *= in kontrol
+  core/kalibrasi/src/kontrol.rs:5  s0-05-calibration::kontrol::kontrol()  replace > with < in kontrol
+  core/kalibrasi/src/kontrol.rs:5  s0-05-calibration::kontrol::kontrol()  replace > with == in kontrol
+  core/kalibrasi/src/kontrol.rs:5  s0-05-calibration::kontrol::kontrol()  replace > with >= in kontrol
+  core/kalibrasi/src/kontrol.rs:6  s0-05-calibration::kontrol::kontrol()  replace += with *= in kontrol
+  core/kalibrasi/src/kontrol.rs:6  s0-05-calibration::kontrol::kontrol()  replace > with < in kontrol
+  core/kalibrasi/src/kontrol.rs:6  s0-05-calibration::kontrol::kontrol()  replace > with == in kontrol
+  core/kalibrasi/src/kontrol.rs:6  s0-05-calibration::kontrol::kontrol()  replace > with >= in kontrol
+  core/kalibrasi/src/kontrol.rs:7  s0-05-calibration::kontrol::kontrol()  replace += with *= in kontrol
+  core/kalibrasi/src/kontrol.rs:7  s0-05-calibration::kontrol::kontrol()  replace += with -= in kontrol
+  core/kalibrasi/src/kontrol.rs:7  s0-05-calibration::kontrol::kontrol()  replace > with < in kontrol
+  core/kalibrasi/src/kontrol.rs:7  s0-05-calibration::kontrol::kontrol()  replace > with == in kontrol
+  core/kalibrasi/src/kontrol.rs:7  s0-05-calibration::kontrol::kontrol()  replace > with >= in kontrol
+  core/kalibrasi/src/kontrol.rs:8  s0-05-calibration::kontrol::kontrol()  replace += with *= in kontrol
+  core/kalibrasi/src/kontrol.rs:8  s0-05-calibration::kontrol::kontrol()  replace += with -= in kontrol
+  core/kalibrasi/src/kontrol.rs:8  s0-05-calibration::kontrol::kontrol()  replace > with < in kontrol
+  core/kalibrasi/src/kontrol.rs:8  s0-05-calibration::kontrol::kontrol()  replace > with == in kontrol
+  core/kalibrasi/src/kontrol.rs:8  s0-05-calibration::kontrol::kontrol()  replace > with >= in kontrol
+  core/kalibrasi/src/kontrol.rs:9  s0-05-calibration::kontrol::kontrol()  replace += with *= in kontrol
+  core/kalibrasi/src/kontrol.rs:9  s0-05-calibration::kontrol::kontrol()  replace += with -= in kontrol
+  core/kalibrasi/src/kontrol.rs:9  s0-05-calibration::kontrol::kontrol()  replace > with < in kontrol
+  core/kalibrasi/src/kontrol.rs:9  s0-05-calibration::kontrol::kontrol()  replace > with == in kontrol
+  core/kalibrasi/src/kontrol.rs:9  s0-05-calibration::kontrol::kontrol()  replace > with >= in kontrol
+  core/kalibrasi/src/kontrol.rs:10  s0-05-calibration::kontrol::kontrol()  replace += with *= in kontrol
+  core/kalibrasi/src/kontrol.rs:10  s0-05-calibration::kontrol::kontrol()  replace += with -= in kontrol
+  core/kalibrasi/src/kontrol.rs:10  s0-05-calibration::kontrol::kontrol()  replace > with < in kontrol
+  core/kalibrasi/src/kontrol.rs:10  s0-05-calibration::kontrol::kontrol()  replace > with == in kontrol
+  core/kalibrasi/src/kontrol.rs:10  s0-05-calibration::kontrol::kontrol()  replace > with >= in kontrol
+  core/kalibrasi/src/kontrol.rs:11  s0-05-calibration::kontrol::kontrol()  replace += with *= in kontrol
+  core/kalibrasi/src/kontrol.rs:11  s0-05-calibration::kontrol::kontrol()  replace += with -= in kontrol
+  core/kalibrasi/src/kontrol.rs:11  s0-05-calibration::kontrol::kontrol()  replace > with < in kontrol
+  core/kalibrasi/src/kontrol.rs:11  s0-05-calibration::kontrol::kontrol()  replace > with == in kontrol
+  core/kalibrasi/src/kontrol.rs:11  s0-05-calibration::kontrol::kontrol()  replace > with >= in kontrol
+  core/kalibrasi/src/kontrol.rs:12  s0-05-calibration::kontrol::kontrol()  replace += with *= in kontrol
+  core/kalibrasi/src/kontrol.rs:12  s0-05-calibration::kontrol::kontrol()  replace += with -= in kontrol
+  core/kalibrasi/src/kontrol.rs:12  s0-05-calibration::kontrol::kontrol()  replace > with < in kontrol
+  core/kalibrasi/src/kontrol.rs:12  s0-05-calibration::kontrol::kontrol()  replace > with == in kontrol
+  core/kalibrasi/src/kontrol.rs:12  s0-05-calibration::kontrol::kontrol()  replace > with >= in kontrol
+  core/kalibrasi/src/kontrol.rs:13  s0-05-calibration::kontrol::kontrol()  replace == with != in kontrol
+  core/kalibrasi/src/kontrol.rs:14  s0-05-calibration::kontrol::kontrol()  replace += with *= in kontrol
+  core/kalibrasi/src/kontrol.rs:14  s0-05-calibration::kontrol::kontrol()  replace += with -= in kontrol
+  core/kalibrasi/src/mutan.rs:4  s0-05-calibration::mutan::dewasa()  replace > with >= in dewasa
+  core/kalibrasi/src/mutan.rs:8  s0-05-calibration::mutan::sedang()  replace > with < in sedang
+  core/kalibrasi/src/mutan.rs:8  s0-05-calibration::mutan::sedang()  replace > with == in sedang
+  core/kalibrasi/src/mutan.rs:8  s0-05-calibration::mutan::sedang()  replace > with >= in sedang
+  core/kalibrasi/src/mutan.rs:8  s0-05-calibration::mutan::sedang()  replace sedang -> u32 with 0
+  core/kalibrasi/src/mutan.rs:8  s0-05-calibration::mutan::sedang()  replace sedang -> u32 with 1
+  core/kalibrasi/src/mutan.rs:11  s0-05-calibration::mutan::sedang()  replace > with < in sedang
+  core/kalibrasi/src/mutan.rs:11  s0-05-calibration::mutan::sedang()  replace > with == in sedang
+  core/kalibrasi/src/mutan.rs:11  s0-05-calibration::mutan::sedang()  replace > with >= in sedang
+  core/kalibrasi/src/mutan.rs:14  s0-05-calibration::mutan::sedang()  replace > with < in sedang
+  core/kalibrasi/src/mutan.rs:14  s0-05-calibration::mutan::sedang()  replace > with == in sedang
+  core/kalibrasi/src/mutan.rs:14  s0-05-calibration::mutan::sedang()  replace > with >= in sedang
+  core/kalibrasi/src/serupa.rs:12  s0-05-calibration::serupa::ringkas_cuti()  replace > with >= in ringkas_cuti
+  core/kalibrasi/src/serupa.rs:28  s0-05-calibration::serupa::ringkas_libur()  replace > with >= in ringkas_libur
+
+Baris belum dijalankan test (25 baris di 5 function)
+  Yang dijalankan hanya test milik Crate di Layer core; baris ini bisa saja dijalankan test di Crate lain.
+  core/kalibrasi/src/asinkron.rs:8  s0-05-calibration::asinkron::tak_ditunggu()  3 baris: 9–11
+  core/kalibrasi/src/bentuk.rs:3  s0-05-calibration::bentuk::tak_dipanggil()  4 baris: 3–6
+  core/kalibrasi/src/bentuk.rs:8  s0-05-calibration::bentuk::bersarang()  5 baris: 13–16, 18
+  core/kalibrasi/src/kontrol.rs:3  s0-05-calibration::kontrol::kontrol()  1 baris: 14
+  core/kalibrasi/src/mutan.rs:7  s0-05-calibration::mutan::sedang()  12 baris: 7–18
+exit=0

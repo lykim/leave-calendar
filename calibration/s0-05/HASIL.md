@@ -2,7 +2,7 @@
 
 Pelaksana: gate-005 (Sonnet), 22 Desember 2026, branch `s0/S0-05` (`main` sampai `424a6c5` sudah di-merge). **Belum ditinjau QA atas hasil.**
 
-Semua 13 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: 05-A, 05-B dan 05-C terbukti** (menurut ringkasan dan artefak dari T1; log GitHub tidak saya periksa sendiri). Run kedua (`7596f95`) berakhir **merah pada gate kualitas** (lihat di bawah).
+Semua 15 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: 05-A, 05-B dan 05-C terbukti** (menurut ringkasan dan artefak dari T1; log GitHub tidak saya periksa sendiri). Run kedua (`7596f95`) berakhir **merah pada gate kualitas** (lihat di bawah).
 
 ## Cara mengulang
 
@@ -149,6 +149,8 @@ Penyatuan feature Cargo: `build`, `clippy` dan `test` memakai `--workspace --exc
 ## Hasil pada kode produksi (terpisah dari kalibrasi)
 
 Eksekusi lokal `pipeline.mjs`. Ambang tidak diturunkan dan tidak ada pengecualian ditambahkan untuk meloloskan kode.
+
+**Sesudah profil smoke digabung (lokal, `39b900a`):** Rust produksi **lulus** (coverage 204/214, CRAP maksimum terukur 6, 4 dari 44 fungsi batas atas). Kelompok `rust-fixture` gagal di coverage (69/77), CRAP lulus. Belum dijalankan di GitHub.
 
 Angka terkini = run `candidate.yml` uji2 (`7596f95`). QA-05 atas `6a8a773`: 05-A..05-L lulus.
 
