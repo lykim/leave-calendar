@@ -1,6 +1,6 @@
 # Sprint 0 · Fondasi pengembangan Calendar
 
-**Draf untuk review silang · 22 Desember 2026 · Belum dibuka**
+**Dibuka oleh PO pada 22 Desember 2026 · 7 kartu**
 
 | Acuan | Nilai |
 |---|---|
@@ -8,24 +8,27 @@
 | Tujuan demo | Dari checkout bersih, tampilkan data sintetis dari PostgreSQL melalui API Rust di browser, tunjukkan perilaku gagal yang aman dan buktikan pemeriksaan kualitas bisa menolak contoh cacat. |
 | Penyusun dan perencana | T2 menyusun PBI dan AC. T1 memiliki rencana teknis `docs/sprint-0-plan.md`, dependensi dan urutan eksekusi. |
 | Kontrak acuan | [OpenAPI 0.2.0](../contracts/openapi.json) pada revisi awal, operasi `getMyOfficialCalendar` untuk uji kontrak. Catat revisi sebenarnya pada setiap bukti. |
-| Jadwal dan kandidat | Tanggal mulai, akhir, waktu perbaikan dan commit kandidat menunggu penetapan saat pembukaan. |
+| Jadwal dan kandidat | Mulai 22 Desember 2026. Usulan untuk PO selama dua minggu kalender dengan kandidat pertama 30 Desember, perbaikan dan uji ulang 31 Desember 2026–3 Januari 2027, lalu Sprint Review dan akhir sprint 4 Januari 2027. Catat SHA kandidat saat dipilih dan perbarui bukti setelah setiap perbaikan. |
+| Git dan CI | GitHub pada akun PO. S0-05 menggunakan GitHub Actions. Pengembangan lokal dahulu. VPS dan deployment ditunda ke sprint berikutnya. |
 | Lingkungan | Worktree terisolasi, PostgreSQL sementara, browser dan build Android uji. Gunakan tanggal perusahaan sintetis 2027-03-10 dan jam uji terkendali. Catat zona uji tanpa menetapkannya sebagai zona produksi. |
 
 ## Batas dan kesiapan
 
 Sprint 0 membuktikan jalur pengembangan. Undangan, aktivasi, login nyata, kalender bisnis lengkap, timeline, simulasi, rilis produksi dan pengujian beban penuh berada di luar lingkup. Pembuatan kontrak undangan dan login mengikuti AC Sprint 1. Contoh uji tidak mengubah hak pengguna atau kebijakan bisnis.
 
-Sebelum pembukaan, T1 dan T2 mencocokkan ID, AC dan dependensi, mencatat perbedaan serta hasil review. Sebelum kartu **Siap**, isi penugasan, rencana uji dan revisi kontrak terkait. Untuk perubahan sensitif ikuti [revisi 4](agent-collaboration.md). Tandai S0-04 dan S0-07 untuk QA independen sebelum Siap. Periksa kembali sensitivitas kartu lain bila cakupannya berubah, termasuk perubahan kontrak yang material. Reviewer tidak boleh menjadi pelaksana perubahan yang dinilainya.
+T1 dan T2 menyelesaikan review silang AC dan [rencana teknis](sprint-0-plan.md) pada revisi `95f30e8` dan `18f8745`. Keputusan pembukaan tercatat di `5a158cc`. Sebelum kartu **Siap**, isi penugasan, rencana uji dan revisi kontrak terkait. Untuk perubahan sensitif ikuti [revisi 4](agent-collaboration.md). Tandai S0-04 dan S0-07 untuk QA independen sebelum Siap. Periksa kembali sensitivitas kartu lain bila cakupannya berubah, termasuk perubahan kontrak yang material. Reviewer tidak boleh menjadi pelaksana perubahan yang dinilainya.
 
 ## Kanban
 
 Satu PBI teknis per kartu. ID S0 juga berlaku sebagai ID cerita. Tanda “—” berarti belum diisi. Bukti awal di bawah adalah hasil yang harus dikumpulkan, bukan hasil aktual.
 
+Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 mengoordinasikan tiga pelaksana Sonnet terpisah melalui Herdr. Nama berikut adalah usulan penugasan. Saat mulai, T1 mencatat ID aktual dari `hc ls`, model, worktree dan revisi per kartu. QA-01 sampai QA-03 adalah penugasan QA independen per kartu untuk menjalankan kasus Gherkin di bawah dan meninjau bukti. T1 mengatur sesi QA terpisah dari pelaksana.
+
 | Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
 |---|---|---|---|---|
-| S0-01 | Sesi dan checkpoint dapat dipulihkan | Backlog | — | — |
-| S0-02 | Build dan pemeriksaan batas modul bekerja | Backlog | — | — |
-| S0-03 | Satu kontrak untuk pengembangan paralel | Backlog | — | — |
+| S0-01 | Sesi dan checkpoint dapat dipulihkan | Siap | — | — |
+| S0-02 | Build dan pemeriksaan batas modul bekerja | Siap | — | — |
+| S0-03 | Satu kontrak untuk pengembangan paralel | Siap | — | — |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
 | S0-06 | Fondasi visual kalender pribadi | Backlog | — | — |
@@ -33,9 +36,9 @@ Satu PBI teknis per kartu. ID S0 juga berlaku sebagai ID cerita. Tanda “—”
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
-| S0-01 | — | — | — | Transkrip tersaring, checkpoint dan penggunaan kuota · Belum diuji |
-| S0-02 | — | — | — | Log build dan uji arsitektur · Belum diuji |
-| S0-03 | — | — | — | Diff kontrak, tipe dan hasil mock · Belum diuji |
+| S0-01 | Sonnet · lab-001 | QA-01 | QA-01 | Transkrip tersaring, checkpoint dan penggunaan kuota · Belum diuji |
+| S0-02 | Sonnet · skeleton-002 | QA-02 | QA-02 | Log build dan uji arsitektur · Belum diuji |
+| S0-03 | Sonnet · mock-003 | QA-03 | QA-03 | Diff kontrak, tipe dan hasil mock · Belum diuji |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
 | S0-06 | — | — | — | Tampilan, navigasi dan aksesibilitas · Belum diuji |
