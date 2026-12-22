@@ -11,7 +11,8 @@ Home: Senin, 15 Maret 2027
 End: Minggu, 21 Maret 2027
 ArrowUp: Minggu, 14 Maret 2027, Libur resmi
 Enter: Minggu, 14 Maret 2027, Libur resmi
-PageDown: judul April 2027 (mock statis menjawab Maret, jadi tampil gagal)
+PageDown: judul April 2027; mock statis menjawab Maret, jadi 'Gagal memuat'
+fokus sesudah PageDown gagal: Coba lagi
 label untuk pembaca layar (ARIA): 
 - main:
   - heading "Maret 2027" [level=1]
@@ -19,51 +20,51 @@ label untuk pembaca layar (ARIA):
   - button "Bulan berikutnya, April 2027"
   - grid "Maret 2027":
     - rowgroup:
-      - row "Sen Sel Rab Kam Jum Sab Min":
-        - columnheader "Sen"
-        - columnheader "Sel"
-        - columnheader "Rab"
-        - columnheader "Kam"
-        - columnheader "Jum"
-        - columnheader "Sab"
-        - columnheader "Min"
+      - row "Senin Selasa Rabu Kamis Jumat Sabtu Minggu":
+        - columnheader "Senin": Sen
+        - columnheader "Selasa": Sel
+        - columnheader "Rabu": Rab
+        - columnheader "Kamis": Kam
+        - columnheader "Jumat": Jum
+        - columnheader "Sabtu": Sab
+        - columnheader "Minggu": Min
     - rowgroup:
       - row "Senin, 1 Maret 2027, Libur resmi Selasa, 2 Maret 2027, Libur resmi Rabu, 3 Maret 2027, Libur resmi Kamis, 4 Maret 2027, Libur resmi Jumat, 5 Maret 2027, Libur resmi Sabtu, 6 Maret 2027, Libur resmi Minggu, 7 Maret 2027, Libur resmi":
-        - gridcell "Senin, 1 Maret 2027, Libur resmi": "1"
-        - gridcell "Selasa, 2 Maret 2027, Libur resmi": "2"
-        - gridcell "Rabu, 3 Maret 2027, Libur resmi": "3"
-        - gridcell "Kamis, 4 Maret 2027, Libur resmi": "4"
-        - gridcell "Jumat, 5 Maret 2027, Libur resmi": "5"
-        - gridcell "Sabtu, 6 Maret 2027, Libur resmi": "6"
-        - gridcell "Minggu, 7 Maret 2027, Libur resmi": "7"
+        - gridcell "Senin, 1 Maret 2027, Libur resmi"
+        - gridcell "Selasa, 2 Maret 2027, Libur resmi"
+        - gridcell "Rabu, 3 Maret 2027, Libur resmi"
+        - gridcell "Kamis, 4 Maret 2027, Libur resmi"
+        - gridcell "Jumat, 5 Maret 2027, Libur resmi"
+        - gridcell "Sabtu, 6 Maret 2027, Libur resmi"
+        - gridcell "Minggu, 7 Maret 2027, Libur resmi"
       - row "Senin, 8 Maret 2027, Libur resmi Selasa, 9 Maret 2027, Libur resmi Rabu, 10 Maret 2027, hari ini, Libur resmi Kamis, 11 Maret 2027, Libur resmi Jumat, 12 Maret 2027, Libur resmi Sabtu, 13 Maret 2027, Libur resmi Minggu, 14 Maret 2027, Libur resmi":
-        - gridcell "Senin, 8 Maret 2027, Libur resmi": "8"
-        - gridcell "Selasa, 9 Maret 2027, Libur resmi": "9"
-        - gridcell "Rabu, 10 Maret 2027, hari ini, Libur resmi" [selected]: "10"
-        - gridcell "Kamis, 11 Maret 2027, Libur resmi": "11"
-        - gridcell "Jumat, 12 Maret 2027, Libur resmi": "12"
-        - gridcell "Sabtu, 13 Maret 2027, Libur resmi": "13"
-        - gridcell "Minggu, 14 Maret 2027, Libur resmi": "14"
+        - gridcell "Senin, 8 Maret 2027, Libur resmi"
+        - gridcell "Selasa, 9 Maret 2027, Libur resmi"
+        - gridcell "Rabu, 10 Maret 2027, hari ini, Libur resmi" [selected]
+        - gridcell "Kamis, 11 Maret 2027, Libur resmi"
+        - gridcell "Jumat, 12 Maret 2027, Libur resmi"
+        - gridcell "Sabtu, 13 Maret 2027, Libur resmi"
+        - gridcell "Minggu, 14 Maret 2027, Libur resmi"
       - row "Senin, 15 Maret 2027 Selasa, 16 Maret 2027 Rabu, 17 Maret 2027 Kamis, 18 Maret 2027 Jumat, 19 Maret 2027 Sabtu, 20 Maret 2027 Minggu, 21 Maret 2027":
-        - gridcell "Senin, 15 Maret 2027": "15"
-        - gridcell "Selasa, 16 Maret 2027": "16"
-        - gridcell "Rabu, 17 Maret 2027": "17"
-        - gridcell "Kamis, 18 Maret 2027": "18"
-        - gridcell "Jumat, 19 Maret 2027": "19"
-        - gridcell "Sabtu, 20 Maret 2027": "20"
-        - gridcell "Minggu, 21 Maret 2027": "21"
+        - gridcell "Senin, 15 Maret 2027"
+        - gridcell "Selasa, 16 Maret 2027"
+        - gridcell "Rabu, 17 Maret 2027"
+        - gridcell "Kamis, 18 Maret 2027"
+        - gridcell "Jumat, 19 Maret 2027"
+        - gridcell "Sabtu, 20 Maret 2027"
+        - gridcell "Minggu, 21 Maret 2027"
       - row "Senin, 22 Maret 2027 Selasa, 23 Maret 2027 Rabu, 24 Maret 2027 Kamis, 25 Maret 2027 Jumat, 26 Maret 2027 Sabtu, 27 Maret 2027 Minggu, 28 Maret 2027":
-        - gridcell "Senin, 22 Maret 2027": "22"
-        - gridcell "Selasa, 23 Maret 2027": "23"
-        - gridcell "Rabu, 24 Maret 2027": "24"
-        - gridcell "Kamis, 25 Maret 2027": "25"
-        - gridcell "Jumat, 26 Maret 2027": "26"
-        - gridcell "Sabtu, 27 Maret 2027": "27"
-        - gridcell "Minggu, 28 Maret 2027": "28"
+        - gridcell "Senin, 22 Maret 2027"
+        - gridcell "Selasa, 23 Maret 2027"
+        - gridcell "Rabu, 24 Maret 2027"
+        - gridcell "Kamis, 25 Maret 2027"
+        - gridcell "Jumat, 26 Maret 2027"
+        - gridcell "Sabtu, 27 Maret 2027"
+        - gridcell "Minggu, 28 Maret 2027"
       - row "Senin, 29 Maret 2027 Selasa, 30 Maret 2027 Rabu, 31 Maret 2027":
-        - gridcell "Senin, 29 Maret 2027": "29"
-        - gridcell "Selasa, 30 Maret 2027": "30"
-        - gridcell "Rabu, 31 Maret 2027": "31"
+        - gridcell "Senin, 29 Maret 2027"
+        - gridcell "Selasa, 30 Maret 2027"
+        - gridcell "Rabu, 31 Maret 2027"
         - gridcell
         - gridcell
         - gridcell
