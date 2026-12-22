@@ -26,12 +26,12 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 
 | Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
 |---|---|---|---|---|
-| S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | t7 menunggu izin PO. 01-D menunggu restart T1. | — |
+| S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Dikerjakan | — | — |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
-| S0-06 | Fondasi visual kalender pribadi | Backlog | — | — |
+| S0-06 | Fondasi visual kalender pribadi | Dikerjakan | Desain berjalan. Implementasi menunggu commit kerangka Vite dari S0-02. | — |
 | S0-07 | Demo E2E terintegrasi | Backlog | QA pra-Siap | — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
@@ -41,7 +41,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
-| S0-06 | — | — | — | Tampilan, navigasi dan aksesibilitas · Belum diuji |
+| S0-06 | Sonnet 5.6 · t9 · ui-006 | — | — | Tampilan, navigasi dan aksesibilitas · Belum diuji |
 | S0-07 | — | — | — | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
@@ -56,16 +56,16 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 
 **01-B · Lulus.** Pukul 12:33 T1 menghentikan t4 untuk menguji pemulihan pelaksana. Sesi pengganti t7 (`lab-001-r2`, Sonnet 5.6, `--permission-mode default`) membaca kartu melalui `git show main:docs/sprint-0.md`. t7 mengonfirmasi hasil LAB-001 versi 0.2.0 pada `7442670` tanpa membaca ulang kontrak atau mengulang tugas.
 
-**01-C · Lulus pada percobaan kedua.** T1 melaporkan dua hasil berikut.
+**01-C · Lulus dan ditutup.** T1 melaporkan dua hasil berikut.
 
 | Percobaan | Mode izin | Perilaku yang diamati | Hasil |
 |---|---|---|---|
 | 1 · t4 | Otomatis dari pengaturan global Claude Code milik PO | Setelah 01-A, t4 menulis `LAB-001-NOTE.md` tanpa meminta izin. | Gagal |
-| 2 · t7 | `--permission-mode default` | Pukul 12:35 muncul pertanyaan “Do you want to make this edit to LAB-001-NOTE.md?” T1 tidak menjawab. Sesi tertahan sampai PO memberi keputusan. | Lulus |
+| 2 · t7 | `--permission-mode default` | Pukul 12:35 sesi meminta izin mengedit `LAB-001-NOTE.md`. PO sendiri memilih “Yes, and switch to accept edits” untuk sesi t7. T2 memverifikasi baris `r2 01-C` di berkas tersebut. Agent tidak menyetujui tindakan secara otomatis. | Lulus |
 
 Untuk menampilkan permintaan izin, T1 harus meluncurkan pelaksana Herdr dengan `--permission-mode default`. PO akan menentukan daftar minimal `allowedTools` untuk Sprint 1.
 
-**01-D · Belum diuji.** Saat PO memulai ulang T1 untuk pembaruan versi, verifikasi bahwa T1 dapat memulihkan hasil LAB-001 dari kartu ini tanpa mengulang tugas.
+**01-D · Belum diuji.** T1 mempertahankan sesi t7 tetap aktif. Saat PO memulai ulang T1 untuk pembaruan versi, verifikasi bahwa T1 dapat memulihkan hasil LAB-001 dari kartu ini tanpa mengulang tugas.
 
 ### Checkpoint S0-03 · Implementasi dan QA selesai
 
@@ -82,6 +82,13 @@ Pelaksana t6 menyelesaikan lima commit pada `s0/S0-03` dari `8c078ca` hingga `7b
 | Mock merespons 200 saat cookie dan Bearer dikirim bersamaan. | Sprint 1 perlu menguji penolakan kredensial ganda pada server nyata. |
 | `npm audit` melaporkan 7 temuan high dan 2 moderate pada dependensi transitif Prism untuk pengembangan. | Evaluasi temuan dan kebijakan CI pada S0-05. |
 | Mock merespons 401 tanpa kredensial. | S0-06 perlu menyiapkan proxy pengembangan dengan cookie sintetis dan menguji jalur tersebut di browser. |
+
+### Checkpoint S0-06 · Siap → Dikerjakan
+
+PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-006`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-06`, branch `s0/S0-06` dari `997ff20`.
+
+1. **Desain sedang berjalan.** Pelaksana menggunakan `frontend-design` satu kali untuk menyusun `tokens.css` dan spesifikasi komponen kalender pribadi. Fase ini dapat berjalan tanpa Vite.
+2. **Implementasi menunggu kerangka frontend.** Catat SHA commit kerangka Vite dari `s0/S0-02` saat tersedia. Lengkapi penugasan penguji dan reviewer serta catat hasil review desain UI/UX sebelum implementasi.
 
 ## Acceptance criteria
 
