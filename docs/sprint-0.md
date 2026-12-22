@@ -27,21 +27,21 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
 |---|---|---|---|---|
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
-| S0-02 | Build dan pemeriksaan batas modul bekerja | Perbaikan QA | S0-02-F01 dan F02 terbuka. QA tidak melaporkan blokir. | `7ee07f7` → — |
+| S0-02 | Build dan pemeriksaan batas modul bekerja | Uji ulang QA | QA-02 memeriksa F01–F02 pada `6681cb1`. | `7ee07f7` → — |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
-| S0-06 | Fondasi visual kalender pribadi | Perbaikan QA | S0-06-F01–F03 terbuka. Penutupan tertahan hingga ada bukti Android dan TalkBack. | `00877d9` → — |
+| S0-06 | Fondasi visual kalender pribadi | Uji ulang QA | QA-06 memeriksa F01–F03 dan bukti emulator pada `ce09513`. | `00877d9` → — |
 | S0-07 | Demo E2E terintegrasi | Backlog | QA pra-Siap | — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
 | S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
-| S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 mengonfirmasi 02-A–D dan assembleDebug lulus. Dua temuan arch-check menunggu perbaikan dan uji ulang. |
+| S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 mengonfirmasi 02-A–D dan assembleDebug lulus. t11 menguji ulang perbaikan arch-check. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
-| S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 · t10 | — | QA-06 meluluskan 06-A–E di Chrome dengan mock, Vitest 21/21, build dan depcruise. Tiga temuan perlu diuji ulang. |
+| S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 · t10 | — | QA-06 meluluskan 06-A–E di Chrome dengan mock, Vitest 21/21, build dan depcruise. t9 melaporkan Vitest 37/37 setelah perbaikan. Uji ulang t10 berlangsung. |
 | S0-07 | — | — | — | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
@@ -67,7 +67,7 @@ Untuk menampilkan permintaan izin, T1 harus meluncurkan pelaksana Herdr dengan `
 
 **01-D · Belum diuji.** T1 mempertahankan sesi t7 tetap aktif. Saat PO memulai ulang T1 untuk pembaruan versi, verifikasi bahwa T1 dapat memulihkan hasil LAB-001 dari kartu ini tanpa mengulang tugas.
 
-### Checkpoint S0-02 · Perbaikan QA
+### Checkpoint S0-02 · Uji ulang QA
 
 **Keputusan PO · 22 Desember 2026.** PO menetapkan `id.rulysoft.calendar` sebagai `appId` Android untuk Calendar.
 
@@ -80,7 +80,7 @@ t5 menyerahkan `s0/S0-02` pada `7ee07f7`. QA-02 (Sonnet 5.6, t11, `qa-02`, mode 
 | S0-02-F01 · Ekspor ulang tidak langsung melalui `pub use` di `persistence` lolos dari `arch-check`. | Tolak akses terlarang melalui ekspor ulang dan pastikan implementasi port yang sah tetap lulus. |
 | S0-02-F02 · Alias publik melalui `pub type` di `application` lolos dari `arch-check`. | Tolak alias yang mengekspos tipe internal dan pastikan alias untuk tipe publik tetap lulus. |
 
-T1 melaporkan penambahan fixture 02-G dan 02-H. QA-02 perlu membandingkan revisi perbaikan dengan `7ee07f7`, menjalankan kedua fixture dan memeriksa normalisasi token untuk pengenal Rust berawalan `r#` serta path tanpa spasi.
+**Uji ulang QA-02.** t11 membandingkan `7ee07f7` dengan `6681cb1`. Cakupan meliputi F01–F02, fixture 02-G/H, pengenal Rust berawalan `r#` dan path tanpa spasi. Tanda tangan publik application hanya boleh memakai tipe contracts dan std. Hanya `wiring` boleh menerima tipe internal atau bound port untuk injeksi dependensi, dan hanya launcher boleh memanggilnya. Larangan mengekspos tipe internal melalui nilai balik atau field publik tetap berlaku. Uji 02-I menolak parameter domain di `execute`, 02-J menolak akses wiring dari flows, dan kontrol positif mengizinkan launcher memanggil `wiring::new`. Keputusan QA masih ditunggu.
 
 Menurut laporan pelaksana (`git show 7ee07f7:calibration/s0-02/HASIL.md`), build Rust termasuk release, fmt, clippy, arch-check dengan fixture 02-B–F, depcruise dan assembleDebug lulus. Fixture tambahan menguji akses repository dari handler HTTP (02-E) dan akses domain lewat path penuh tanpa `use` dari flows (02-F).
 
@@ -106,7 +106,7 @@ Pelaksana t6 menyelesaikan lima commit pada `s0/S0-03` dari `8c078ca` hingga `7b
 | `npm audit` melaporkan 7 temuan high dan 2 moderate pada dependensi transitif Prism untuk pengembangan. | Evaluasi temuan dan kebijakan CI pada S0-05. |
 | Mock merespons 401 tanpa kredensial. | S0-06 perlu menyiapkan proxy pengembangan dengan cookie sintetis dan menguji jalur tersebut di browser. |
 
-### Checkpoint S0-06 · Perbaikan QA
+### Checkpoint S0-06 · Uji ulang QA
 
 PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-006`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-06`, branch `s0/S0-06` dari `997ff20`.
 
@@ -120,9 +120,13 @@ PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-0
 | S0-06-F02 · Kesalahan HTTP di luar autentikasi ditampilkan sebagai “Koneksi terputus” | Bandingkan respons HTTP 500, perangkat offline dan akses ditolak. Bedakan ketiga pesan. “Gagal memuat” diusulkan untuk HTTP 500. |
 | S0-06-F03 · Mutasi lolos dari tes | Catat mutasi yang lolos. Buktikan tes regresi gagal saat mutasi diterapkan dan lulus pada kode yang benar. |
 
-**Bukti pelaksana.** Lihat `git show 00877d9:calibration/s0-06/HASIL.md`. Untuk 06-B, t9 menyisipkan respons kosong di Chrome karena mock statis selalu berisi data. Pemeriksaan aksesibilitas mencakup pohon aksesibilitas. TalkBack dan perangkat fisik belum diuji.
+**Bukti awal pelaksana.** Lihat `git show 00877d9:calibration/s0-06/HASIL.md`. Untuk 06-B, t9 menyisipkan respons kosong di Chrome karena mock statis selalu berisi data. Pemeriksaan aksesibilitas mencakup pohon aksesibilitas. Pada revisi awal ini TalkBack dan perangkat fisik belum diuji.
 
-**Android.** Pada `00877d9`, build APK terhenti saat `cap sync` karena `frontend/android` belum tersedia. Platform sudah ada di cabang S0-02 pada `7ee07f7` dan masih dalam QA. Setelah integrasi, ulangi build kalender dan periksa jalur akses API di WebView. Menurut laporan t9, halaman masih memakai `createWebClient` dengan URL relatif dan transport native belum tersedia.
+**Uji ulang QA-06.** t9 melaporkan perbaikan F01–F03 dan 37/37 tes Vitest lulus. t10 memeriksa perubahan dari `00877d9` ke `ce09513`. Laporan tersedia melalui `git show ce09513:calibration/s0-06/HASIL.md`. Ketiga temuan menunggu keputusan QA.
+
+**Android.** Commit `f67c4fa` menambahkan izin `ACCESS_NETWORK_STATE` di manifest untuk integrasi melalui S0-06. Pelaksana menjalankan 06-A–E di WebView emulator Pixel 8 melalui dev server. APK dengan aset terbundel menampilkan “Gagal memuat”. Transport native Bearer sesuai ADR-008 masih menjadi pekerjaan Sprint 1.
+
+**TalkBack.** Bukti emulator mencakup navigasi tanggal lewat geser maju dan teks ucapan di layar. Panel detail, 06-A/B/D/E, pengumuman `aria-live`, ketuk dua kali dan verifikasi audio oleh manusia belum diuji dengan TalkBack. Perangkat fisik dan tablet juga belum diuji.
 
 ## Acceptance criteria
 
