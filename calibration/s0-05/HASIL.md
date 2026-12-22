@@ -2,7 +2,7 @@
 
 Pelaksana: gate-005 (Sonnet), 22 Desember 2026, branch `s0/S0-05` (`main` sampai `2216308` sudah di-merge). **Belum ditinjau QA atas hasil.**
 
-Semua 12 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: tertunda** (lihat bagian 05-A..C).
+Semua 12 kasus di `jalankan.mjs` sesuai harapan pada eksekusi lokal (Windows 11). **Eksekusi nyata GitHub Actions: berjalan, hasil menunggu** (lihat bagian 05-A..C).
 
 ## Cara mengulang
 
@@ -72,12 +72,15 @@ Modul tes **inline** (`#[cfg(test)] mod x { … }`) di sumber Rust produksi dito
 
 `.github/workflows/pr.yml` dan `candidate.yml` hanya memanggil `ci/setup.mjs` dan `ci/pipeline.mjs`. Repo: https://github.com/lykim/leave-calendar.
 
-| Run | URL |
-|---|---|
-| `pr.yml` (push / PR uji) | tertunda |
-| `candidate.yml` (tag kandidat uji) | tertunda |
+Branch `s0/S0-05` dan tag `kandidat-s0-uji1` (commit `c978819`) didorong oleh T1; PR https://github.com/lykim/leave-calendar/pull/1.
 
-`act` tidak tersedia; runner GitHub adalah Ubuntu, jadi perbedaan platform belum diuji.
+| Run | Kasus | URL | Hasil |
+|---|---|---|---|
+| `pr.yml`, push `s0/S0-05` | 05-A | https://github.com/lykim/leave-calendar/actions/runs/51043696813 | menunggu |
+| `pr.yml`, pull_request #1 | 05-B | https://github.com/lykim/leave-calendar/actions/runs/51043786316 | menunggu |
+| `candidate.yml`, tag `kandidat-s0-uji1` | 05-C | https://github.com/lykim/leave-calendar/actions/runs/51043697325 | menunggu |
+
+`act` tidak tersedia; runner GitHub adalah Ubuntu; hasilnya menunggu run di atas.
 
 ## Temuan alat yang perlu diketahui
 
