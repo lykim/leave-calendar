@@ -18,13 +18,16 @@ planner, atau pustaka komponen umum. Token dari `tokens.css`.
 
 ## Keadaan (satu pada satu waktu)
 
-`loading` · `ready` (termasuk kosong) · `denied` · `offline`
+`loading` · `ready` (termasuk kosong) · `denied` · `offline` · `failed`
 
 - Ganti bulan, coba lagi, dan kembali dari latar belakang: buang `items` lama,
   masuk `loading`, baru minta data.
 - Jawaban untuk permintaan yang sudah usang diabaikan.
 - Peramban melaporkan offline (`offline`) → langsung `offline`, jadwal dibuang.
-- 401 (dan 403) → `denied`. Gagal jaringan, status lain, atau isi tidak sesuai → `offline`.
+- 401 dan 403 → `denied`.
+- Permintaan tidak sampai (fetch gagal) atau peramban offline → `offline`.
+- Server menjawab dengan status lain, bukan JSON, atau isi tidak sesuai (termasuk
+  tanggal mustahil atau `month` berbeda dari yang diminta) → `failed`.
 
 ## 1. Navigasi bulan `MonthNav`
 
@@ -39,6 +42,9 @@ planner, atau pustaka komponen umum. Token dari `tokens.css`.
   "Sen"… dengan `abbr` nama lengkap.
 - Sel di luar bulan kosong: tanpa angka, tidak bisa difokus.
 - Sel setinggi `--cell-height`, lebar minimum `--touch-min`; seluruh sel dapat disentuh.
+- Sesudah Page Up/Down atau "Coba lagi", fokus dikembalikan sekali ke grid (atau ke
+  "Coba lagi" bila gagal), hanya bila pengguna belum memindah fokus. Muat ulang lain
+  tidak memindah fokus.
 - Roving tabindex: tepat satu sel `tabindex="0"` (terpilih, atau hari ini, atau tanggal 1).
 
 | Tombol | Perilaku |
@@ -90,6 +96,7 @@ Panah berhenti di tanggal 1 dan tanggal terakhir; tidak berpindah bulan diam-dia
 | 06-C | libur resmi | grid berpita, legenda, detail tanggal terpilih | lihat bagian 2–4 |
 | 06-D | akses ditolak | ikon gembok, "Akses ditolak", "Masuk kembali untuk melihat jadwal Anda." | `role="alert"`; grid, legenda dan detail **tidak ada di DOM** |
 | 06-E | koneksi terputus | ikon sambungan putus, "Koneksi terputus", "Jadwal tidak ditampilkan tanpa koneksi.", tombol "Coba lagi" | `role="alert"`; grid dan detail tidak ada di DOM |
+| — | gagal memuat | ikon peringatan, "Gagal memuat", "Jadwal tidak dapat ditampilkan saat ini.", tombol "Coba lagi" | sama dengan 06-E |
 
 - 06-D: navigasi bulan juga disembunyikan dan pilihan tanggal direset.
-- 06-E: "Coba lagi" meminta bulan yang sama; min. 44 px; fokus tidak dipindah paksa.
+- 06-E dan gagal memuat: "Coba lagi" meminta bulan yang sama; min. 44 px.

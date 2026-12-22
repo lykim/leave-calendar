@@ -103,11 +103,6 @@ describe("lima keadaan", () => {
     expect(screen.queryByRole("region")).toBeNull();
   });
 
-  it("isi respons yang tidak sesuai kontrak tidak dirender", async () => {
-    setup((month) => json(200, { month, items: [{ scheduleId: "x" }] }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Koneksi terputus");
-  });
-
   it("kembali dari latar belakang memuat ulang sebelum menampilkan", async () => {
     const { requests } = setup(month200, unauthenticated);
     await ready();
@@ -126,6 +121,117 @@ describe("lima keadaan", () => {
     await act(async () => release(json(401, { code: "UNAUTHENTICATED" })));
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("April 2027");
+  });
+});
+
+const failures: [string, Reply][] = [
+  ["400", () => json(400, { code: "INVALID_MONTH" })],
+  ["404", () => json(404, { code: "NOT_FOUND" })],
+  ["500 tanpa isi JSON", () => new Response("Internal Server Error", { status: 500 })],
+  ["200 bukan JSON", () => new Response("<html>", { status: 200, headers: { "content-type": "application/json" } })],
+  ["200 tanpa items", (month) => json(200, { month })],
+  ["item tanpa tanggal", (month) => json(200, { month, items: [{ scheduleId: "x" }] })],
+  ["tanggal mustahil", (month) => json(200, { month, items: [{ ...SCHEDULE, endDate: "2027-13-99" }] })],
+  ["data bulan lain", () => json(200, { month: "2027-02", items: [SCHEDULE] })],
+];
+
+describe("klasifikasi kegagalan", () => {
+  it.each(failures)("%s: gagal memuat, bukan koneksi terputus, tanpa jadwal", async (_name, reply) => {
+    const { requests, user } = setup(reply, month200);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Gagal memuat");
+    expect(alert.textContent).not.toContain("Koneksi terputus");
+    expect(screen.queryByRole("grid")).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Coba lagi" }));
+    await ready();
+    expect(requests).toHaveLength(2);
+  });
+
+  it("403 adalah akses ditolak", async () => {
+    setup(() => json(403, { code: "FORBIDDEN" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Akses ditolak");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("offline membatalkan permintaan yang masih berjalan", async () => {
+    let release!: (response: Response) => void;
+    setup(() => new Promise<Response>((resolve) => (release = resolve)));
+    await waitFor(() => expect(release).toBeTypeOf("function"));
+    act(() => void window.dispatchEvent(new Event("offline")));
+    await act(async () => release(json(200, { month: "2027-03", items: [SCHEDULE] })));
+    expect(screen.getByRole("alert").textContent).toContain("Koneksi terputus");
+    expect(screen.queryByRole("grid")).toBeNull();
+  });
+
+  it("akses ditolak mengosongkan pilihan tanggal", async () => {
+    const { user } = setup(month200, unauthenticated, month200);
+    await ready();
+    await user.click(cell(/^Senin, 15 Maret 2027$/));
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    await screen.findByRole("alert");
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    await ready();
+    expect(screen.getByRole("region").textContent).toContain("Pilih tanggal untuk melihat rincian.");
+    expect(screen.getAllByRole("gridcell").filter((c) => c.getAttribute("aria-selected") === "true")).toHaveLength(0);
+  });
+});
+
+describe("ujung pita", () => {
+  it("hanya tanggal awal dan akhir libur yang ditandai", async () => {
+    setup((month) => json(200, { month, items: [{ ...SCHEDULE, startDate: "2027-03-03" }] }));
+    await ready();
+    const marked = (kelas: string) =>
+      screen.getAllByRole("gridcell").filter((c) => c.classList.contains(kelas)).map((c) => c.textContent);
+    expect(marked("is-start")).toEqual(["3"]);
+    expect(marked("is-end")).toEqual(["14"]);
+  });
+});
+
+describe("fokus sesudah memuat ulang", () => {
+  const label = () => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent;
+  const echo: Reply = (month) => json(200, { month, items: [] });
+  const resume = () => act(() => void document.dispatchEvent(new Event("visibilitychange")));
+
+  async function pageDown(...replies: Reply[]) {
+    const context = setup(...replies);
+    await ready();
+    act(() => cell(/10 Maret/).focus());
+    await context.user.keyboard("{PageDown}");
+    return context;
+  }
+
+  it("sesudah Page Down, muat ulang tidak merebut fokus dari tombol bulan", async () => {
+    await pageDown(echo);
+    await waitFor(() => expect(label()).toContain("10 April"));
+    const next = screen.getByRole("button", { name: /Bulan berikutnya/ });
+    act(() => next.focus());
+    resume();
+    await ready();
+    expect(document.activeElement).toBe(next);
+  });
+
+  it("fokus yang dipindah pengguna selagi memuat tidak direbut", async () => {
+    let release!: (response: Response) => void;
+    await pageDown(echo, () => new Promise<Response>((resolve) => (release = resolve)));
+    await waitFor(() => expect(release).toBeTypeOf("function"));
+    const previous = screen.getByRole("button", { name: /Bulan sebelumnya/ });
+    act(() => previous.focus());
+    await act(async () => release(json(200, { month: "2027-04", items: [] })));
+    await ready();
+    expect(document.activeElement).toBe(previous);
+  });
+
+  it("Page Down yang gagal memindah fokus ke Coba lagi, lalu ke grid bila berhasil", async () => {
+    const down: Reply = () => json(500, {});
+    const { user } = await pageDown(echo, down, down, echo);
+    const retry = () => screen.findByRole("button", { name: "Coba lagi" });
+    const first = await retry();
+    await waitFor(() => expect(document.activeElement).toBe(first));
+    await user.keyboard("{Enter}");
+    await waitFor(async () => expect(document.activeElement).toBe(await retry()));
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(label()).toContain("10 April"));
   });
 });
 

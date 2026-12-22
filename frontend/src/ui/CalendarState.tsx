@@ -1,8 +1,17 @@
+import { useEffect, useRef } from "react";
 import { Icon } from "./Icon";
 
-/** 06-A, 06-D dan 06-E. Kosong dan libur resmi dirender bersama grid. */
+type Retry = { onRetry: () => void; takeFocus: boolean };
+
+const PROBLEMS = {
+  denied: { title: "Akses ditolak", text: "Masuk kembali untuk melihat jadwal Anda." },
+  offline: { title: "Koneksi terputus", text: "Jadwal tidak ditampilkan tanpa koneksi." },
+  failed: { title: "Gagal memuat", text: "Jadwal tidak dapat ditampilkan saat ini." },
+};
+
+/** 06-A, 06-D, 06-E dan gagal memuat. Kosong dan libur resmi dirender bersama grid. */
 export function CalendarState(
-  props: { kind: "loading" } | { kind: "denied" } | { kind: "offline"; onRetry: () => void },
+  props: { kind: "loading" } | { kind: "denied" } | ({ kind: "offline" | "failed" } & Retry),
 ) {
   if (props.kind === "loading") {
     return (
@@ -12,17 +21,25 @@ export function CalendarState(
       </div>
     );
   }
-  const denied = props.kind === "denied";
+  const { title, text } = PROBLEMS[props.kind];
   return (
     <div className="state state-problem" role="alert">
-      <Icon name={props.kind === "denied" ? "denied" : "offline"} />
-      <h2>{denied ? "Akses ditolak" : "Koneksi terputus"}</h2>
-      <p>{denied ? "Masuk kembali untuk melihat jadwal Anda." : "Jadwal tidak ditampilkan tanpa koneksi."}</p>
-      {props.kind === "offline" && (
-        <button type="button" className="action" onClick={props.onRetry}>
-          Coba lagi
-        </button>
-      )}
+      <Icon name={props.kind} />
+      <h2>{title}</h2>
+      <p>{text}</p>
+      {props.kind !== "denied" && <RetryButton {...props} />}
     </div>
+  );
+}
+
+function RetryButton({ onRetry, takeFocus }: Retry) {
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (takeFocus && document.activeElement === document.body) button.current?.focus();
+  }, []);
+  return (
+    <button type="button" className="action" ref={button} onClick={onRetry}>
+      Coba lagi
+    </button>
   );
 }

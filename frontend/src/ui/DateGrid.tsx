@@ -17,13 +17,14 @@ type Props = {
   items: Schedule[];
   today: string;
   selected: string | null;
-  /** Tanggal yang harus difokuskan saat grid muncul (sesudah Page Up/Down). */
+  /** Tanggal yang difokuskan sekali saat grid muncul (sesudah Page Up/Down atau coba lagi). */
   focusOnMount: string | null;
+  onFocused: () => void;
   onSelect: (date: string) => void;
   onMonthKey: (date: string) => void;
 };
 
-export function DateGrid({ month, items, today, selected, focusOnMount, onSelect, onMonthKey }: Props) {
+export function DateGrid({ month, items, today, selected, focusOnMount, onFocused, onSelect, onMonthKey }: Props) {
   const first = dayOfMonth(month, 1);
   const last = dayOfMonth(month, daysInMonth(month));
   const [active, setActive] = useState(
@@ -31,9 +32,12 @@ export function DateGrid({ month, items, today, selected, focusOnMount, onSelect
   );
   const cells = useRef(new Map<string, HTMLTableCellElement>());
 
+  // Hanya saat mount, dan tidak merebut fokus yang sudah dipindah pengguna.
   useEffect(() => {
-    if (focusOnMount) cells.current.get(focusOnMount)?.focus();
-  }, [focusOnMount]);
+    if (!focusOnMount) return;
+    if (document.activeElement === document.body) cells.current.get(focusOnMount)?.focus();
+    onFocused();
+  }, []);
 
   function move(date: string) {
     const target = date < first ? first : date > last ? last : date;

@@ -5,7 +5,7 @@ import { DateGrid } from "../ui/DateGrid";
 import { DayDetail } from "../ui/DayDetail";
 import { MonthNav } from "../ui/MonthNav";
 import { StatusMarker } from "../ui/StatusMarker";
-import { dayOfMonth, daysInMonth, monthTitle } from "../ui/tanggal";
+import { addDays, dayOfMonth, daysInMonth, monthTitle } from "../ui/tanggal";
 import "../ui/tokens.css";
 import "../ui/kalender.css";
 
@@ -13,9 +13,12 @@ type Load =
   | { kind: "loading" }
   | { kind: "denied" }
   | { kind: "offline" }
+  | { kind: "failed" }
   | { kind: "ready"; items: PersonalSchedule[] };
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+// Bentuk benar saja tidak cukup: 2027-13-99 harus ditolak.
+const isDate = (value: unknown) =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && addDays(value, 0) === value;
 
 // Tipe statis tidak memeriksa isi respons saat berjalan (ADR-005).
 function isMonth(data: unknown, month: string): data is PersonalMonth {
@@ -23,7 +26,7 @@ function isMonth(data: unknown, month: string): data is PersonalMonth {
   return (
     value?.month === month &&
     Array.isArray(value.items) &&
-    value.items.every((item) => DATE.test(item?.startDate) && DATE.test(item?.endDate))
+    value.items.every((item) => isDate(item?.startDate) && isDate(item?.endDate))
   );
 }
 
@@ -39,7 +42,8 @@ export function CalendarPage({ client = defaultClient, companyToday }: Props) {
   const [month, setMonth] = useState(companyToday.slice(0, 7));
   const [selected, setSelected] = useState<string | null>(companyToday);
   const [load, setLoad] = useState<Load>({ kind: "loading" });
-  const [focusDate, setFocusDate] = useState<string | null>(null);
+  // Tanggal yang masih harus difokuskan; habis dipakai saat grid muncul.
+  const [pendingFocus, setPendingFocus] = useState<string | null>(null);
   const latest = useRef(0);
 
   // Jadwal lama selalu dibuang sebelum meminta lagi; jawaban usang diabaikan.
@@ -54,12 +58,16 @@ export function CalendarPage({ client = defaultClient, companyToday }: Props) {
       });
       if (response.status === 401 || response.status === 403) next = { kind: "denied" };
       else if (response.status === 200 && isMonth(data, month)) next = { kind: "ready", items: data.items };
-      else next = { kind: "offline" };
-    } catch {
-      next = { kind: "offline" };
+      else next = { kind: "failed" };
+    } catch (error) {
+      // SyntaxError: server menjawab, tetapi isinya bukan JSON. Selain itu: jaringan.
+      next = { kind: (error as Error).name === "SyntaxError" ? "failed" : "offline" };
     }
     if (id !== latest.current) return;
-    if (next.kind === "denied") setSelected(null);
+    if (next.kind === "denied") {
+      setSelected(null);
+      setPendingFocus(null);
+    }
     setLoad(next);
   }, [client, month]);
 
@@ -87,7 +95,7 @@ export function CalendarPage({ client = defaultClient, companyToday }: Props) {
     const todayInMonth = companyToday.startsWith(next) ? companyToday : null;
     setMonth(next);
     setSelected(todayInMonth);
-    setFocusDate(focus);
+    setPendingFocus(focus);
     setLoad({ kind: "loading" });
   }
 
@@ -100,6 +108,12 @@ export function CalendarPage({ client = defaultClient, companyToday }: Props) {
     );
   }
 
+  function retry() {
+    const fallback = selected ?? (companyToday.startsWith(month) ? companyToday : dayOfMonth(month, 1));
+    setPendingFocus((pending) => pending ?? fallback);
+    void request();
+  }
+
   const inMonth = (item: PersonalSchedule) =>
     item.startDate <= dayOfMonth(month, daysInMonth(month)) && item.endDate >= dayOfMonth(month, 1);
 
@@ -107,7 +121,13 @@ export function CalendarPage({ client = defaultClient, companyToday }: Props) {
     <main className="calendar">
       <MonthNav month={month} onChange={changeMonth} />
       {load.kind === "loading" && <CalendarState kind="loading" />}
-      {load.kind === "offline" && <CalendarState kind="offline" onRetry={() => void request()} />}
+      {(load.kind === "offline" || load.kind === "failed") && (
+        <CalendarState
+          kind={load.kind}
+          onRetry={retry}
+          takeFocus={pendingFocus !== null}
+        />
+      )}
       {load.kind === "ready" && (
         <>
           <DateGrid
@@ -115,7 +135,8 @@ export function CalendarPage({ client = defaultClient, companyToday }: Props) {
             items={load.items}
             today={companyToday}
             selected={selected}
-            focusOnMount={focusDate}
+            focusOnMount={pendingFocus}
+            onFocused={() => setPendingFocus(null)}
             onSelect={setSelected}
             onMonthKey={(date) => changeMonth(date.slice(0, 7), date)}
           />
