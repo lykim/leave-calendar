@@ -42,13 +42,22 @@ CI melaporkan 7; identitasnya tidak ada di laporan CI, jadi tidak bisa dicocokka
 
 ## Triase untuk gate S0-05
 
-`ci/triase-mutasi.json` memuat 9 entri `setara` dan 8 entri `timeout-loop`. Tiap entri
+`ci/triase-mutasi.json` memuat 9 entri `setara` dan 9 entri `timeout-loop`. Tiap entri
 menyimpan rentang mutant (baris/kolom awal dan akhir) dan SHA-256 berkas sumber pada HEAD
 (akhiran baris LF), sehingga perubahan sumber membuat entri usang.
 
 `timeout-loop` hanya dipakai bila laporan Stryker menunjukkan "Hit limit reached"
-(deterministik); kedelapan timeout memenuhinya. Timeout lain, termasuk yang mungkin muncul
+(deterministik); kesembilan entri memenuhinya pada sedikitnya satu run. Timeout lain, termasuk yang mungkin muncul
 di run CI, dibiarkan terbuka dan dicatat.
+
+### Dua mutant bergantung urutan tes
+
+`tanggal.ts` 23:20 (`getUTCDate() - days`) dan 58:50 (`date > item.endDate`) terbunuh oleh
+asersi bila tes berasersi berjalan lebih dulu, dan timeout "Hit limit reached" bila tes yang
+memanggil `returnDate` lebih dulu. Run gabungan di atas: 23:20 terbunuh, 58:50 timeout. Dua
+run `--mutate src/ui/tanggal.ts` sesudahnya: sebaliknya. Keduanya punya entri; entri yang
+mutannya terbunuh di suatu run hanya menjadi peringatan usang. Tes tambahan tidak dapat
+menjamin hasilnya karena urutan antarberkas tes tidak diatur oleh tes.
 
 ## Tabel 99 mutant yang lolos di CI
 

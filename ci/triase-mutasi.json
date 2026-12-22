@@ -121,6 +121,19 @@
     {
       "kelompok": "typescript",
       "berkas": "src/ui/tanggal.ts",
+      "baris": 23,
+      "kolom": 20,
+      "barisAkhir": 23,
+      "kolomAkhir": 45,
+      "sha256Sumber": "932d7afc3a406b246c4abba4acab9942e11e05d341b886b8fc9a324428dd1bd2",
+      "mutator": "ArithmeticOperator",
+      "mutan": "value.getUTCDate() - days",
+      "status": "timeout-loop",
+      "alasan": "addDays mundur, bukan maju: returnDate mendarat lagi di dalam jadwal yang sama (dua hari atau lebih) sehingga loopnya tidak berakhir"
+    },
+    {
+      "kelompok": "typescript",
+      "berkas": "src/ui/tanggal.ts",
       "baris": 46,
       "kolom": 48,
       "barisAkhir": 46,
@@ -155,7 +168,7 @@
       "mutator": "CallExpression",
       "mutan": ";",
       "status": "timeout-loop",
-      "alasan": "panjang cells tidak pernah memenuhi syarat berhenti, sehingga loop while di monthWeeks tidak berakhir"
+      "alasan": "tanpa push, cells.length tidak berubah: untuk bulan yang jumlah selnya bukan kelipatan 7, loop while di monthWeeks tidak berakhir"
     },
     {
       "kelompok": "typescript",
