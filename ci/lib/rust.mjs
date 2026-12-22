@@ -26,7 +26,7 @@ export function barisDariRegion(regions) {
 /** Gabungkan instansiasi generik (rentang sama) menjadi satu fungsi per berkas. */
 export function fungsiLlvm(cov, keRelatif) {
   const peta = new Map();
-  for (const f of cov.data[0].functions) {
+  for (const f of cov.data[0].functions ?? []) {
     const file = keRelatif(f.filenames[0]);
     if (file === null) continue;
     const kode = f.regions.filter((r) => r[5] === 0 && r[7] === CODE);
