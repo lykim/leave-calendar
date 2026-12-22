@@ -36,9 +36,9 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | F01 dan dua temuan rendah ditutup. | `1f3122f` → `9febd1a` |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Verifikasi CI | Menunggu hasil push, PR dan tag uji. | Uji CI `c978819` → — |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Verifikasi CI | 05-A/B/C terbukti. Kandidat uji 1 gagal pada mutasi TypeScript dan duplikasi. | Uji CI `c978819` → — |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F04 ditutup. Regresi perangkat setelah refactor belum diulang. | `7805af1` → `3c94e96` |
-| S0-07 | Demo E2E terintegrasi | Verifikasi · Dalam QA | QA-07 menguji runtime penuh. | QA berlangsung pada `f78f69b` → — |
+| S0-07 | Demo E2E terintegrasi | Menunggu pemeriksaan sprint | QA lulus. Ulangi smoke pada kandidat terintegrasi. | `f78f69b` → `424a6c5` |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
@@ -46,9 +46,9 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 82 pemeriksaan fixture lulus pada `8c2fb3e`. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | Sonnet 5.6 · t12 · db-004 | QA-04 · t14 | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
-| S0-05 | Sonnet 5.6 · t13 · gate-005 | — | — | Uji proses launcher lulus lokal menurut T1. Tiga eksekusi GitHub Actions dilaporkan berjalan. |
+| S0-05 | Sonnet 5.6 · t13 · gate-005 | — | — | Uji proses launcher lulus lokal menurut T1. Push dan PR #1 hijau. Tag uji ditolak gate kualitas. |
 | S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b | QA-06 · t10 (awal) | QA-07 (F04) | QA awal meluluskan 06-A–E. QA-07 menyatakan F04 layak pada `7805af1`, 57/57 tes lulus. |
-| S0-07 | Sonnet 5.6 · t15 · e2e-007 | QA-07 · t16 | QA-07 · t16 (pra-Siap) | t15 melaporkan 39/39 hasil lokal lulus. Keputusan QA belum tersedia. |
+| S0-07 | Sonnet 5.6 · t15 · e2e-007 | QA-07 · t16 | QA-07 · t16 (pra-Siap) | QA-07 meluluskan 39/39 hasil pada `f78f69b`. |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
 
@@ -127,7 +127,7 @@ Pelaksana t6 menyelesaikan lima commit pada `s0/S0-03` dari `8c078ca` hingga `7b
 
 **Review independen F04.** QA-07 menyatakan `7805af1` layak. Sebanyak 57/57 tes lulus, coverage baris `src/ui` mencapai 98,96% dan `src/calendar` 100%. Perbandingan versi lama dan baru tidak menemukan perbedaan pada 11.696 kasus. [Laporan pelaksana](../calibration/s0-06/HASIL-CRAP.md) mencatat CC maksimum 6 dan CRAP maksimum 6 berdasarkan perhitungan manual untuk fungsi yang diubah. T1 mengintegrasikan revisi melalui `3c94e96`, memperbarui `origin/main` dan menghentikan sesi t17 setelah pekerjaan selesai.
 
-**Batas verifikasi F04.** Chrome, Android dan TalkBack belum diuji ulang setelah refactor. Smoke S0-07 akan menguji jalur Chrome. Bukti perangkat di bawah berlaku untuk revisi awal. Verifikasi ulang metrik pada kandidat sprint.
+**Batas verifikasi F04.** Chrome, Android dan TalkBack belum diuji ulang setelah refactor. Versi DateGrid pada `f78f69b` berbeda dari hasil merge `424a6c5`. Ulangi smoke Chrome pada kandidat terintegrasi. Bukti perangkat di bawah berlaku untuk revisi awal. Verifikasi ulang metrik pada kandidat sprint.
 
 PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-006`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-06`, branch `s0/S0-06` dari `997ff20`.
 
@@ -193,15 +193,15 @@ T1 meneruskan lima revisi wajib berikut kepada db-004 sebelum verifikasi runtime
 
 **S0-05 · Keputusan PO pada 22 Desember 2026.** PO membuat repositori [lykim/leave-calendar](https://github.com/lykim/leave-calendar). T1 menambahkan remote `origin` dan mendorong `main`. Saat verifikasi awal, `main` dan `origin/main` sama-sama menunjuk `eef1a9a`, revisi yang mencatat keputusan ini di rencana teknis.
 
-**Verifikasi GitHub Actions.** T1 mendorong branch `s0/S0-05` dan tag `kandidat-s0-uji1` pada `c978819`, lalu membuka [PR uji #1](https://github.com/lykim/leave-calendar/pull/1). T1 melaporkan tiga eksekusi berjalan. Tautan berasal dari catatan t13 pada `39c7483`. Hasil akhir dan artefak belum diverifikasi.
+**Verifikasi GitHub Actions.** T1 mendorong branch `s0/S0-05` dan tag `kandidat-s0-uji1` pada `c978819`, lalu membuka [PR uji #1](https://github.com/lykim/leave-calendar/pull/1). T1 mengonfirmasi 05-A/B/C terbukti. Hasil tercatat di `git show 220d042:calibration/s0-05/HASIL.md`.
 
 | Kasus | Workflow dan pemicu | Bukti |
 |---|---|---|
-| 05-A | `pr.yml` · push | [Run 51043696813](https://github.com/lykim/leave-calendar/actions/runs/51043696813) |
-| 05-B | `pr.yml` · pull_request | [Run 51043786316](https://github.com/lykim/leave-calendar/actions/runs/51043786316) |
-| 05-C | `candidate.yml` · tag uji | [Run 51043697325](https://github.com/lykim/leave-calendar/actions/runs/51043697325) |
+| 05-A | `pr.yml` · push | Lulus · [Run 51043696813](https://github.com/lykim/leave-calendar/actions/runs/51043696813) |
+| 05-B | `pr.yml` · pull_request | Lulus · [Run 51043786316](https://github.com/lykim/leave-calendar/actions/runs/51043786316) |
+| 05-C | `candidate.yml` · tag uji | Gagal · [Run 51043697325](https://github.com/lykim/leave-calendar/actions/runs/51043697325) |
 
-Untuk 05-C, periksa apakah mutasi TypeScript dan satu temuan duplikasi yang belum ditriase memicu penolakan. Konfirmasi penyebab dari log sebelum menyimpulkan gate bekerja.
+**05-C · Kandidat uji 1 ditolak (exit 1).** Pemeriksaan berat berjalan sesuai pemicu. Dari 502 mutan TypeScript, 395 tertangkap, 99 lolos, 7 timeout dan 1 gagal kompilasi. Satu temuan duplikasi juga terbuka. Gunakan artefak GitHub untuk triase karena distribusi hasil lokal berbeda. Coverage dan CRAP Rust serta TypeScript lulus, kedua mutan Rust tertangkap.
 
 **Temuan kalibrasi S0-05 sebelum kandidat 30 Desember.** T1 melaporkan dua kegagalan awal pada kode produksi.
 
@@ -216,9 +216,11 @@ t15 menyerahkan `calibration/s0-07/RENCANA-UJI.md` pada `4870e1a`. QA-07 (Sonnet
 
 **Keputusan pra-Siap · Layak.** QA-07 menerima rencana uji `f6e833b` setelah t15 memasukkan enam revisi W1–W6. Kartu berpindah dari Siap ke Dikerjakan. t15 memulai implementasi penuh.
 
-**Verifikasi runtime S0-07.** t15 menyerahkan `f78f69b` dan melaporkan 39/39 hasil lokal lulus. Lihat `git show f78f69b:calibration/s0-07/HASIL.md`. QA-07 (t16) menguji ulang runtime penuh di `../calendar-wt-qa07` pada revisi yang sama.
+**Verifikasi runtime S0-07 · Lulus.** QA-07 (t16) mengonfirmasi 39/39 hasil pada `f78f69b`, mencakup 07-A–D dan 07-S (12 kasus pada masing-masing dari dua biner). Tidak ada temuan tinggi atau sedang. QA tidak menemukan bypass sesi. Fixture terbatas pada `api-test`, graf dependensi produksi bebas fitur fixture dan kontrol negatif variabel lingkungan memicu penolakan sesuai harapan. T1 mengintegrasikan revisi melalui merge `424a6c5` dan memperbarui `origin/main`. Lihat [laporan smoke](../calibration/s0-07/HASIL.md).
 
-**07-C · OpenAPI 0.2.1 terintegrasi pada `74fbbfa`.** QA-07 perlu memverifikasi 07-C dengan dan tanpa muat ulang halaman. Saat basis data tidak terjangkau, periksa respons API 503 dengan isi persis `{"code":"UNAVAILABLE"}`, tampilan “Gagal memuat” tanpa data lama dan keberhasilan coba lagi dengan sesi yang sama setelah basis data pulih.
+**Backlog Sprint 1 · Tiga temuan rendah.** Tetapkan batas waktu pernyataan SQL, tambahkan pemeriksaan variabel lingkungan fixture pada worker dan koreksi kode keluar saat build produksi gagal dari 2 menjadi 1.
+
+**07-C · OpenAPI 0.2.1.** Uji dengan dan tanpa muat ulang halaman lulus. Saat basis data tidak terjangkau, API mengembalikan 503 `{"code":"UNAVAILABLE"}`. UI menampilkan “Gagal memuat” tanpa data lama. Setelah basis data pulih, percobaan ulang dengan sesi yang sama berhasil.
 
 ## Acceptance criteria
 
