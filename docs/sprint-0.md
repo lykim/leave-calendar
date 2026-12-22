@@ -29,8 +29,8 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Menunggu pemeriksaan sprint | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
-| S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
-| S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
+| S0-04 | Bukti konkurensi dan rollback atomik | Dikerjakan (pra-Siap) | Penyusunan rencana uji. Implementasi menunggu tinjauan independen QA-04. | — |
+| S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Kalibrasi lokal berjalan. Eksekusi GitHub Actions menunggu repositori PO. | — |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F03 ditutup. | `ce09513` → `654652c` |
 | S0-07 | Demo E2E terintegrasi | Backlog | QA pra-Siap | — |
 
@@ -39,14 +39,14 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 82 pemeriksaan fixture lulus pada `8c2fb3e`. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
-| S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
-| S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
+| S0-04 | Sonnet 5.6 · t12 · db-004 | — | QA-04 (pra-Siap) | Urutan dua koneksi dan kondisi database · Belum diuji |
+| S0-05 | Sonnet 5.6 · t13 · gate-005 | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
 | S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 · t10 | — | QA-06 mengonfirmasi 06-A–E lulus di Chrome dan WebView emulator, Vitest 37/37 lulus dan bukti Android memadai. |
 | S0-07 | — | — | — | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
 
-S0-02 dan S0-03 sudah terintegrasi. Uji 01-D masih menunggu restart T1. S0-06 dari gelombang 2 juga sudah terintegrasi. S0-04 dan S0-05 dapat disiapkan paralel setelah integrasi S0-02. Lengkapi penugasan keduanya dan QA independen pra-Siap untuk S0-04. Kalibrasi lokal S0-05 dapat dimulai setelah penugasan. Verifikasi GitHub Actions memerlukan repositori GitHub dari PO.
+S0-02 dan S0-03 sudah terintegrasi. Uji 01-D masih menunggu restart T1.
 
 | Kartu | Worktree | Branch | Revisi awal tugas |
 |---|---|---|---|
@@ -138,6 +138,19 @@ PO menyetujui dimulainya desain setelah integrasi S0-03. T1 menugaskan t9 (`ui-0
 **TalkBack.** Bukti pelaksana di emulator mencakup navigasi tanggal lewat geser maju dan teks ucapan di layar. Perangkat fisik dan tablet belum diuji.
 
 **Backlog S0-06 / Sprint 1 · Nonblokir.** Periksa label TalkBack untuk sel terpilih, uji pemilihan dengan ketuk dua kali, telusuri fokus yang berpindah ke `body` saat aplikasi kembali dari latar belakang dan periksa tata letak pada lebar 305 piksel.
+
+### Checkpoint gelombang 2 · Dibuka 22 Desember 2026
+
+S0-06 sudah terintegrasi. T1 memulai S0-04 dan S0-05 secara paralel dari revisi yang sama.
+
+| Kartu | Worktree | Branch | Revisi awal tugas |
+|---|---|---|---|
+| S0-04 | `../calendar-wt-s0-04` | `s0/S0-04` | `9ea84a4` |
+| S0-05 | `../calendar-wt-s0-05` | `s0/S0-05` | `9ea84a4` |
+
+**S0-04 · Pra-Siap.** t12 berjalan dengan `--permission-mode default` dan menyusun `calibration/s0-04/RENCANA-UJI.md`. QA-04 meninjau rencana tersebut secara independen. Catat hasil tinjauan dan selesaikan temuan yang menghambat sebelum implementasi dimulai.
+
+**S0-05 · Kalibrasi lokal.** t13 mengalibrasi alat secara lokal dan menulis workflow GitHub Actions. Eksekusi di GitHub dan pengumpulan bukti CI menunggu PO membuat repositori.
 
 ## Acceptance criteria
 
