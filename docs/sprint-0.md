@@ -27,7 +27,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → kandidat |
 |---|---|---|---|---|
 | S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
-| S0-02 | Build dan pemeriksaan batas modul bekerja | Verifikasi · Dalam QA | APK belum dijalankan. Lihat checkpoint S0-02. | QA berlangsung pada `7ee07f7` → — |
+| S0-02 | Build dan pemeriksaan batas modul bekerja | Perbaikan QA | S0-02-F01 dan F02 terbuka. QA tidak melaporkan blokir. | `7ee07f7` → — |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Backlog | QA pra-Siap | — |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Backlog | — | — |
@@ -37,7 +37,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
 | S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
-| S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 | QA-02 | t5 melaporkan 02-A–D lulus dari clone bersih. Keputusan QA belum tersedia. |
+| S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 mengonfirmasi 02-A–D dan assembleDebug lulus. Dua temuan arch-check menunggu perbaikan dan uji ulang. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | — | — | — | Urutan dua koneksi dan kondisi database · Belum diuji |
 | S0-05 | — | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
@@ -67,11 +67,20 @@ Untuk menampilkan permintaan izin, T1 harus meluncurkan pelaksana Herdr dengan `
 
 **01-D · Belum diuji.** T1 mempertahankan sesi t7 tetap aktif. Saat PO memulai ulang T1 untuk pembaruan versi, verifikasi bahwa T1 dapat memulihkan hasil LAB-001 dari kartu ini tanpa mengulang tugas.
 
-### Checkpoint S0-02 · Dalam QA
+### Checkpoint S0-02 · Perbaikan QA
 
 **Keputusan PO · 22 Desember 2026.** PO menetapkan `id.rulysoft.calendar` sebagai `appId` Android untuk Calendar.
 
-t5 menyerahkan `s0/S0-02` pada `7ee07f7`. QA-02 (Sonnet 5.6, `qa-02`, mode izin default) memulai verifikasi di `../calendar-wt-qa02` dengan HEAD terlepas pada revisi tersebut. ID terminal belum dilaporkan.
+t5 menyerahkan `s0/S0-02` pada `7ee07f7`. QA-02 (Sonnet 5.6, t11, `qa-02`, mode izin default) menjalankan verifikasi independen di `../calendar-wt-qa02` dengan HEAD terlepas pada revisi tersebut.
+
+**Hasil QA-02.** t11 menjalankan ulang 02-A–D termasuk `assembleDebug`, mengonfirmasi semua kasus lulus dan memvalidasi fixture. T1 mengembalikan dua temuan kepada skeleton-002 (t5).
+
+| Temuan | Kriteria uji ulang |
+|---|---|
+| S0-02-F01 · Ekspor ulang tidak langsung melalui `pub use` di `persistence` lolos dari `arch-check`. | Tolak akses terlarang melalui ekspor ulang dan pastikan implementasi port yang sah tetap lulus. |
+| S0-02-F02 · Alias publik melalui `pub type` di `application` lolos dari `arch-check`. | Tolak alias yang mengekspos tipe internal dan pastikan alias untuk tipe publik tetap lulus. |
+
+T1 melaporkan penambahan fixture 02-G dan 02-H. QA-02 perlu membandingkan revisi perbaikan dengan `7ee07f7`, menjalankan kedua fixture dan memeriksa normalisasi token untuk pengenal Rust berawalan `r#` serta path tanpa spasi.
 
 Menurut laporan pelaksana (`git show 7ee07f7:calibration/s0-02/HASIL.md`), build Rust termasuk release, fmt, clippy, arch-check dengan fixture 02-B–F, depcruise dan assembleDebug lulus. Fixture tambahan menguji akses repository dari handler HTTP (02-E) dan akses domain lewat path penuh tanpa `use` dari flows (02-F).
 
