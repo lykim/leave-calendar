@@ -1,0 +1,11 @@
+[package]
+name = "adapters-persistence"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+leave_management = { path = "../../core/leave_management" }
+
+[lints]
+workspace = true

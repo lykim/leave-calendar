@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = [
+    "core/organization",
+    "core/identity_access",
+    "core/work_rotation",
+    "core/rotation_ledger",
+    "core/leave_management",
+    "core/approval_workflow",
+    "core/team_availability",
+    "core/rotation_planning",
+    "core/leave_calendar",
+    "core/notification",
+    "core/flows",
+    "adapters/http",
+    "adapters/persistence",
+    "adapters/messaging",
+    "launchers/api",
+    "launchers/worker",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

@@ -1,0 +1,12 @@
+[package]
+name = "adapters-http"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+flows = { path = "../../core/flows" }
+leave_calendar = { path = "../../core/leave_calendar" }
+
+[lints]
+workspace = true
