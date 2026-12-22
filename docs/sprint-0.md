@@ -38,7 +38,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-03 | Satu kontrak untuk pengembangan paralel | Menunggu pemeriksaan sprint | S0-03-F01 ditutup · QA selesai | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | Duplikasi · fix-ts | `94b848e` → `bbe3c6a` |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Siap review | CI lulus 31/31. Batas P4 tetap tercatat. P5 disetujui PO. | `e8c5d3c` → `147dc72` |
-| S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | CI lulus. 16 entri triase aktif, 2 usang. Bukti review independen pada SHA kandidat belum tercatat. | `94b848e` → `bbe3c6a` |
+| S0-06 | Fondasi visual kalender pribadi | Siap review | QA-fix menyetujui triase. CI memvalidasi 16 entri aktif, 2 usang. | `94b848e` → `bbe3c6a` |
 | S0-07 | Demo E2E terintegrasi | Menunggu pemeriksaan sprint | Tes Rust · fix-007 | `06793ed` → `e8fd654` |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
@@ -48,7 +48,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | Sonnet 5.6 · t12 db-004 → t1b fix-ts | QA-04 · t14 → QA-fix · t1c | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
 | S0-05 | Sonnet 5.6 · t13 · gate-005 | QA-05 · t18 | QA-fix2 | Pada `43092d2`, pelaksana melaporkan 46/46 tes unit gate, 15/15 kasus kalibrasi dan 39/39 pemeriksaan smoke terinstrumentasi lulus. QA-05 meluluskan 05-A–L. QA-fix2 menyatakan perbaikan `a125fe1` layak. |
-| S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b → t1b fix-ts | QA-06 · t10 → QA-fix · t1c | QA-07 (F04) | QA awal meluluskan 06-A–E. QA-07 menyatakan F04 layak pada `7805af1`, 57/57 tes lulus. |
+| S0-06 | Sonnet 5.6 · t9 ui-006 → t17 ui-006b → t1b fix-ts | QA-06 · t10 → QA-fix · t1c | QA-07 (F04), QA-fix · t1c (triase) | QA awal meluluskan 06-A–E. QA-07 menyatakan F04 layak pada `7805af1`, 57/57 tes lulus. |
 | S0-07 | Sonnet 5.6 · t15 e2e-007 → t19 fix-007 | QA-07 · t16 → QA-fix · t1c | QA-07 · t16 (pra-Siap) | QA-07 meluluskan 39/39 hasil pada `f78f69b` dan `424a6c5`. |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
@@ -256,7 +256,7 @@ T1 memulai dua sesi Sonnet 5.6 secara paralel dari `15c7a56`. Revisi integrasi p
 
 - **S0-07 · fix-007 · `06793ed`.** Cakupan lokal 293/296 baris termasuk 44/44 di `fixture.rs`, CRAP maksimum 9, seluruh 18 mutan Rust yang sebelumnya lolos tertangkap oleh tes, smoke 39/39. Menurut `calibration/s0-07/HASIL-GATE.md`, CC maksimum 9. CRAP awal 90 berasal dari coverage nol sehingga refactor untuk menurunkan CC tidak diperlukan.
 - **S0-04 · fix-ts · `e81246e`.** Pelaksana melaporkan jscpd tidak menemukan duplikasi, 17 tes PostgreSQL lulus dan urutan SQL tetap sama.
-- **S0-06 · fix-ts · `e81246e`.** Pelaksana melaporkan 106 tes Vitest lulus dan coverage frontend 100%. Pada revisi ini, `ci/triase-mutasi.json` memuat 17 entri dengan rentang sumber dan SHA-256. Gabungan tiga run parsial lokal mencatat 485/502 mutan tertangkap, 9 usulan setara dan 8 timeout yang dikaitkan dengan loop. Putusan akhir memerlukan run penuh CI pada kandidat baru dan review independen atas setiap entri pada revisi tersebut.
+- **S0-06 · fix-ts · `e81246e`.** Pelaksana melaporkan 106 tes Vitest lulus dan coverage frontend 100%. Pada revisi ini, `ci/triase-mutasi.json` memuat 17 entri dengan rentang sumber dan SHA-256. Gabungan tiga run parsial lokal mencatat 485/502 mutan tertangkap, 9 usulan setara dan 8 timeout yang dikaitkan dengan loop. Lihat bukti review dan run penuh pada kandidat uji 5 di bawah.
 
 **S0-05 · Perbaikan setelah QA-05.** t18 meluluskan 05-A–L pada `6a8a773` tanpa blokir. T1 meneruskan enam tindak lanjut kepada gate-005.
 
@@ -297,7 +297,17 @@ Kedua kelompok melampaui ambang 95% secara terpisah. T2 memverifikasi tag dan SH
 
 Rust mencatat nol survivor dan nol timeout tanpa menggunakan triase. Dari 18 entri TypeScript di `ci/triase-mutasi.json`, 16 terpakai. Dua entri `timeout-loop` usang karena tes kini menangkap kedua mutan. Gate memberi peringatan tanpa kredit tambahan sesuai ADR-009-F.
 
-**Tindak lanjut nonblokir.** Usulkan penghapusan dua entri usang pada jendela perbaikan melalui review 05-K. Keduanya berada di `src/ui/tanggal.ts`, yaitu `ArithmeticOperator` pada 23:20 dan `EqualityOperator` pada 58:50. Pertahankan bukti run 5 pada SHA asal. Catat reviewer independen dan bukti penilaian entri aktif pada revisi kandidat.
+**S0-06 · Review independen triase.** Penulis t1b (`fix-ts`, Sonnet 5.6) menyusun triase di `../calendar-wt-fixts` melalui `ee0c846`, `e81246e` dan `94b848e`. Reviewer t1c (`qa-fix`, Sonnet 5.6) memeriksanya secara independen dengan akses baca saja di `../calendar-wt-qafix`.
+
+| Revisi | Keputusan dan bukti |
+|---|---|
+| `e81246e` | Perlu revisi. QA-fix meminta penjelasan mutasi `ArithmeticOperator` pada `tanggal.ts:23:20`. Daftar saat itu memuat 17 entri. |
+| `94b848e` | Layak menurut QA-fix, sebagaimana dicatat dalam pesan merge `bbe3c6a`. Menurut T1, QA-fix memeriksa hash, rentang dan keunikan 18 entri, menerima alasan pada 23:20 dan 47:28 serta bukti `Hit limit reached` pada 23:20 dari dua run. Entri 58:50 dapat dipertahankan karena tidak mendapat kredit bila mutan tertangkap. |
+| `147dc72` | T2 memverifikasi bahwa `frontend/src` dan `ci/triase-mutasi.json` identik dengan `94b848e`. Seluruh 18 identitas unik dan SHA-256 masing-masing cocok dengan sumber kandidat. Run penuh CI memvalidasi 9 entri setara dan 7 timeout-loop. |
+
+QA-fix tidak menjalankan ulang Stryker pada `94b848e`. Menurut T1, bukti reproduksi berasal dari CI run 3, 4 dan 5. Putusan kandidat menggunakan run 5.
+
+**Tindak lanjut nonblokir.** Usulkan penghapusan dua entri usang pada jendela perbaikan melalui review 05-K. Keduanya berada di `src/ui/tanggal.ts`, yaitu `ArithmeticOperator` pada 23:20 dan `EqualityOperator` pada 58:50. Pertahankan bukti run 5 pada SHA asal.
 
 Menurut T1, smoke terinstrumentasi lulus 39/39. Profil gabungan Rust produksi mencakup 204/214 baris dengan CRAP maksimum 6. Angka ini memakai cakupan berbeda dari pengukuran lokal fix-007. Ukur ulang setelah integrasi pada satu SHA kandidat tanpa memberi kredit produksi untuk kode khusus uji.
 
@@ -579,6 +589,6 @@ Isi satu baris per kasus saat eksekusi. Gunakan [format sprint](sprint-template.
 |---|---|
 | Revisi, build, alat, konfigurasi dan perangkat | `kandidat-s0-uji5` · `147dc72` · OpenAPI 0.2.1 · GitHub Actions |
 | Coverage per kelompok, CRAP maksimum dan fungsi tak terukur | Rust 213/214, fixture Rust 81/82, TypeScript 153/153. CRAP maksimum terukur Rust 6 dan TypeScript 9. Batas atas dipakai untuk 4/44 fungsi Rust. |
-| Mutation, duplikasi dan keputusan pemakaian Lunox | Gate lulus. Nol mutan terbuka. Triase TypeScript memakai 16 entri, 2 usang. Bukti review independen masih perlu dicatat. |
+| Mutation, duplikasi dan keputusan pemakaian Lunox | Gate lulus. Nol mutan terbuka. Triase TypeScript memakai 16 entri, 2 usang. Review QA-fix berlaku pada daftar dan sumber yang sama dengan kandidat. |
 | Hasil E2E, artefak, durasi dan konsumsi sumber daya | Smoke CI lulus. Langkah instrumentasi 180,9 detik. Demo Sprint Review masih dijadwalkan. |
 | Done / kembali ke backlog / keputusan PO | Belum ditinjau |
