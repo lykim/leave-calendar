@@ -1,0 +1,27 @@
+{
+  "name": "calendar-contracts",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "contract:lint": "redocly lint openapi.json --config tooling/redocly.yaml",
+    "contract:diff": "node tooling/diff.mjs",
+    "contract:generate": "openapi-typescript openapi.json -o ../frontend/src/api/schema.d.ts",
+    "contract:generate:check": "openapi-typescript openapi.json -o ../frontend/src/api/schema.d.ts --check",
+    "contract:typecheck": "tsc -p tooling/tsconfig.json",
+    "mock": "prism mock openapi.json -p 4010 --errors",
+    "test": "vitest run",
+    "contract:privacy": "node tooling/privacy.mjs"
+  },
+  "devDependencies": {
+    "@oasdiff/oasdiff": "1.46.0",
+    "@redocly/cli": "2.98.0",
+    "@stoplight/prism-cli": "5.16.0",
+    "openapi-fetch": "0.17.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

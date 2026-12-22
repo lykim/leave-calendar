@@ -1,0 +1,11 @@
+{
+  "components": {
+    "schemas": {
+      "Error": { "type": "object", "properties": { "code": { "type": "string", "enum": ["INVALID_MONTH", "BUDI"] } } },
+      "PersonalSchedule": {
+        "type": "object",
+        "properties": { "startDate": { "type": "string", "format": "date", "default": "2027-03-08" } }
+      }
+    }
+  }
+}
