@@ -1,0 +1,8 @@
+{
+  "name": "calendar-bukti-s0-06",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

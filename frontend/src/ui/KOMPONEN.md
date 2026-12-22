@@ -23,6 +23,7 @@ planner, atau pustaka komponen umum. Token dari `tokens.css`.
 - Ganti bulan, coba lagi, dan kembali dari latar belakang: buang `items` lama,
   masuk `loading`, baru minta data.
 - Jawaban untuk permintaan yang sudah usang diabaikan.
+- Peramban melaporkan offline (`offline`) → langsung `offline`, jadwal dibuang.
 - 401 (dan 403) → `denied`. Gagal jaringan, status lain, atau isi tidak sesuai → `offline`.
 
 ## 1. Navigasi bulan `MonthNav`
