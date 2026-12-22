@@ -32,7 +32,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-04 | Bukti konkurensi dan rollback atomik | Menunggu pemeriksaan sprint | F01 dan dua temuan rendah ditutup. | `1f3122f` → `9febd1a` |
 | S0-05 | Pemeriksaan kualitas terkalibrasi | Dikerjakan | Repositori tersedia. Menunggu bukti GitHub Actions dari PR dan tag kandidat uji. | — |
 | S0-06 | Fondasi visual kalender pribadi | Menunggu pemeriksaan sprint | F01–F03 ditutup. | `ce09513` → `654652c` |
-| S0-07 | Demo E2E terintegrasi | Dikerjakan (pra-Siap) | Penyusunan rencana uji. Implementasi menunggu tinjauan independen QA-07. | — |
+| S0-07 | Demo E2E terintegrasi | Dikerjakan (pra-Siap) | QA-07 meninjau isolasi fixture dan sesi. Respons 503 menunggu review kontrak. | Rencana uji `4870e1a` → — |
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 | S0-04 | Sonnet 5.6 · t12 · db-004 | QA-04 · t14 | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
 | S0-05 | Sonnet 5.6 · t13 · gate-005 | — | — | Matriks alat, artefak CI dan keputusan Lunox · Belum diuji |
 | S0-06 | Sonnet 5.6 · t9 · ui-006 | QA-06 · t10 | — | QA-06 mengonfirmasi 06-A–E lulus di Chrome dan WebView emulator, Vitest 37/37 lulus dan bukti Android memadai. |
-| S0-07 | Sonnet 5.6 · t15 · e2e-007 | — | QA-07 (pra-Siap) | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
+| S0-07 | Sonnet 5.6 · t15 · e2e-007 | — | QA-07 · t16 (pra-Siap) | Rekaman E2E dan bukti isolasi fixture · Belum diuji |
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
 
@@ -183,13 +183,20 @@ T1 meneruskan lima revisi wajib berikut kepada db-004 sebelum verifikasi runtime
 
 **Verifikasi GitHub Actions.** T1 akan mendorong branch untuk PR uji dan tag kandidat uji. Setelah kalibrasi lokal, gate-005 (t13) akan memverifikasi `pr.yml` melalui PR tersebut dan `candidate.yml` melalui tag tersebut. Catat tautan eksekusi, SHA yang diuji, hasil dan artefak masing-masing workflow. Bukti kedua eksekusi masih ditunggu.
 
+**Temuan kalibrasi S0-05 sebelum kandidat 30 Desember.** T1 melaporkan dua kegagalan pada kode produksi. Usulan T2 berikut menunggu verifikasi ulang pada revisi perbaikan.
+
+- S0-06 · `DateGrid.tsx` memiliki CC 13 sehingga CRAP minimal 13. Pisahkan logika navigasi dan penyajian sel berdasarkan tanggung jawab. Uji ulang keyboard, fokus dan aksesibilitas, lalu verifikasi CRAP ≤ 10 per fungsi.
+- S0-02 · Coverage launcher 0/6 baris. [ADR-009](adr-009.md) menyertakan launcher tulisan tim. Pertahankan `main` dalam pengukuran. Uji kedua biner dengan memeriksa keluaran dan status keluar untuk stub, serta startup dan penghentian tertib untuk layanan aktif. Gabungkan profil proses anak pada revisi yang sama.
+
 ### Checkpoint gelombang 3 · S0-07 dibuka pra-Siap pada 22 Desember 2026
 
 T1 menugaskan t15 (`e2e-007`, Sonnet 5.6, `--permission-mode default`) di worktree `../calendar-wt-s0-07`, branch `s0/S0-07` dari `9febd1a`. Revisi awal ini mencakup integrasi S0-02, S0-04 dan S0-06. Sesuai [rencana teknis](sprint-0-plan.md) revisi `ef3b3ab`, S0-07 berjalan paralel dengan S0-05.
 
-Pelaksana S0-07 menyusun `RENCANA-UJI.md` yang merinci pembuatan `backend/launchers/api-test`, perintah smoke dan artefak hasil uji. S0-05 mengelola workflow GitHub Actions yang menjalankan perintah tersebut dan menyimpan artefak.
+t15 menyerahkan `calibration/s0-07/RENCANA-UJI.md` pada `4870e1a`. QA-07 (Sonnet 5.6, t16, `qa-07`) memulai tinjauan independen di `../calendar-wt-qa07` dengan HEAD terlepas pada revisi tersebut. S0-07 menyiapkan `backend/launchers/api-test`, perintah smoke dan artefak. S0-05 mengelola workflow GitHub Actions.
 
-QA-07 meninjau isolasi fixture dan sesi uji secara independen. Catat hasil tinjauan dan selesaikan temuan yang menghambat sebelum memulai implementasi.
+**07-C · Usulan perubahan kontrak sensitif.** OpenAPI 0.2.0 hanya mendokumentasikan 200, 400 dan 401. T2 mendukung usulan 0.2.1 untuk menambahkan 503 pada `getMyOfficialCalendar` saat basis data tidak terjangkau, termasuk saat pemeriksaan sesi. Respons 500 generik ditunda dalam usulan ini. Tinjau commit kontrak terpisah, tipe hasil regenerasi dan kompatibilitas sebelum integrasi.
+
+QA-07 perlu memeriksa isolasi fixture dan sesi, respons 503 dengan isi persis `{"code":"UNAVAILABLE"}`, sesi tetap berlaku, tampilan “Gagal memuat” tanpa data lama dan keberhasilan coba lagi setelah basis data pulih. Catat keputusan pra-Siap dan selesaikan temuan yang menghambat sebelum implementasi.
 
 ## Acceptance criteria
 
