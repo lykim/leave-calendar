@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { Profiler } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWebClient } from "../api/client";
 import { CalendarPage } from "./CalendarPage";
 
@@ -15,6 +16,10 @@ const month200: Reply = (month) => json(200, { month, items: month === "2027-03"
 const unauthenticated: Reply = () => json(401, { code: "UNAUTHENTICATED" });
 const disconnected: Reply = () => Promise.reject(new TypeError("Failed to fetch"));
 
+/** Jumlah keadaan yang terlihat pada tiap commit React. */
+let commits: number[] = [];
+const visibleStates = () => document.querySelectorAll(".spinner, [role=grid], [role=alert]").length;
+
 /** Transport tiruan; client bertipe dan komponennya asli. */
 function setup(...replies: Reply[]) {
   const requests: Request[] = [];
@@ -26,14 +31,22 @@ function setup(...replies: Reply[]) {
       return reply(new URL(request.url).searchParams.get("month")!);
     },
   });
-  render(<CalendarPage client={client} companyToday="2027-03-10" />);
-  return { requests, user: userEvent.setup() };
+  const { unmount } = render(
+    <Profiler id="halaman" onRender={() => commits.push(visibleStates())}>
+      <CalendarPage client={client} companyToday="2027-03-10" />
+    </Profiler>,
+  );
+  return { requests, user: userEvent.setup(), unmount };
 }
 
 const cell = (name: RegExp) => screen.getByRole("gridcell", { name });
 const ready = () => screen.findByRole("grid");
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  commits = [];
+  vi.restoreAllMocks();
+});
 
 describe("lima keadaan", () => {
   it("06-A memuat: penanda terbaca, tanpa grid dan detail", () => {
@@ -132,6 +145,12 @@ const failures: [string, Reply][] = [
   ["200 tanpa items", (month) => json(200, { month })],
   ["item tanpa tanggal", (month) => json(200, { month, items: [{ scheduleId: "x" }] })],
   ["tanggal mustahil", (month) => json(200, { month, items: [{ ...SCHEDULE, endDate: "2027-13-99" }] })],
+  ["203 dengan isi valid", (month) => json(203, { month, items: [] })],
+  ["badan null", () => json(200, null)],
+  ["item null", (month) => json(200, { month, items: [null] })],
+  ["tanggal bukan string", (month) => json(200, { month, items: [{ ...SCHEDULE, startDate: ["2027-03-01"] }] })],
+  ["tanggal berawalan", (month) => json(200, { month, items: [{ ...SCHEDULE, startDate: "x2027-03-01" }] })],
+  ["tanggal berakhiran", (month) => json(200, { month, items: [{ ...SCHEDULE, endDate: "2027-03-14x" }] })],
   ["data bulan lain", () => json(200, { month: "2027-02", items: [SCHEDULE] })],
 ];
 
@@ -313,5 +332,216 @@ describe("navigasi keyboard", () => {
     await ready();
     expect(document.activeElement).toBe(next);
     expect(screen.getByRole("region").textContent).toContain("Pilih tanggal untuk melihat rincian.");
+  });
+});
+
+const resume = () => act(() => void document.dispatchEvent(new Event("visibilitychange")));
+const goOffline = () => act(() => void window.dispatchEvent(new Event("offline")));
+const selectedCells = () =>
+  screen.getAllByRole("gridcell").filter((c) => c.getAttribute("aria-selected") === "true").map((c) => c.textContent);
+const nextMonth = () => screen.getByRole("button", { name: "Bulan berikutnya, April 2027" });
+
+describe("teks keadaan dan rincian", () => {
+  it.each<[string, Reply, string, string]>([
+    ["ditolak", unauthenticated, "Akses ditolak", "Masuk kembali untuk melihat jadwal Anda."],
+    ["terputus", disconnected, "Koneksi terputus", "Jadwal tidak ditampilkan tanpa koneksi."],
+    ["gagal", () => json(500, {}), "Gagal memuat", "Jadwal tidak dapat ditampilkan saat ini."],
+  ])("%s: judul dan penjelasan", async (_name, reply, title, text) => {
+    setup(reply);
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByRole("heading", { level: 2 }).textContent).toBe(title);
+    expect(within(alert).getByText(text)).toBeTruthy();
+  });
+
+  it("judul rincian menandai hari ini saja; petunjuk pilih hilang saat ada pilihan", async () => {
+    const { user } = setup(month200);
+    await ready();
+    const title = () => within(screen.getByRole("region")).getByRole("heading").textContent;
+    expect(title()).toBe("Rabu, 10 Maret 2027 · Hari ini");
+    expect(screen.queryByText("Pilih tanggal untuk melihat rincian.")).toBeNull();
+    expect(screen.queryByText("Tidak ada libur resmi pada tanggal ini.")).toBeNull();
+    await user.click(cell(/^Senin, 15 Maret 2027$/));
+    expect(title()).toBe("Senin, 15 Maret 2027");
+  });
+
+  it("tanpa pilihan: judul umum dan hanya petunjuk pilih", async () => {
+    const { user } = setup(month200);
+    await ready();
+    await user.click(nextMonth());
+    await ready();
+    const detail = screen.getByRole("region");
+    expect(within(detail).getByRole("heading").textContent).toBe("Rincian tanggal");
+    expect(detail.textContent).toBe("Rincian tanggalPilih tanggal untuk melihat rincian.");
+  });
+
+  it("tombol bulan sebelumnya memuat Februari", async () => {
+    const { requests, user } = setup(month200);
+    await ready();
+    await user.click(screen.getByRole("button", { name: "Bulan sebelumnya, Februari 2027" }));
+    await ready();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Februari 2027");
+    expect(requests[1].url).toContain("month=2027-02");
+  });
+});
+
+describe("legenda mengikuti jadwal yang menyentuh bulan", () => {
+  it.each([
+    ["berakhir di hari pertama", "2027-02-20", "2027-03-01", true],
+    ["mulai di hari terakhir", "2027-03-31", "2027-04-02", true],
+    ["sebulan penuh lebih", "2027-02-01", "2027-04-30", true],
+    ["seluruhnya sebelum bulan", "2027-02-01", "2027-02-28", false],
+    ["seluruhnya sesudah bulan", "2027-04-01", "2027-04-05", false],
+  ])("%s", async (_name, startDate, endDate, shown) => {
+    setup((month) => json(200, { month, items: [{ ...SCHEDULE, startDate, endDate }] }));
+    await ready();
+    expect(document.querySelector(".legend") !== null).toBe(shown);
+    expect(screen.queryByText("Tidak ada libur resmi pada Maret 2027.") === null).toBe(shown);
+  });
+});
+
+describe("muat ulang dan permintaan usang", () => {
+  it("jawaban sebelum offline tetap usang sesudah permintaan baru", async () => {
+    let release!: (response: Response) => void;
+    setup(() => new Promise<Response>((resolve) => (release = resolve)), month200);
+    await waitFor(() => expect(release).toBeTypeOf("function"));
+    goOffline();
+    resume();
+    await ready();
+    await act(async () => release(json(401, { code: "UNAUTHENTICATED" })));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("grid")).toBeTruthy();
+  });
+
+  it("muat ulang yang berhasil mempertahankan pilihan", async () => {
+    const { user } = setup(month200);
+    await ready();
+    await user.click(cell(/^Senin, 15 Maret 2027$/));
+    resume();
+    await ready();
+    expect(selectedCells()).toEqual(["15"]);
+  });
+
+  it("menjadi tersembunyi tidak memuat ulang", async () => {
+    const { requests } = setup(month200);
+    await ready();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    resume();
+    expect(requests).toHaveLength(1);
+    expect(screen.getByRole("grid")).toBeTruthy();
+  });
+
+  it("muat ulang sesudah ganti bulan meminta bulan yang tampil", async () => {
+    const { requests, user } = setup(month200);
+    await ready();
+    await user.click(nextMonth());
+    await ready();
+    resume();
+    await ready();
+    expect(requests).toHaveLength(3);
+    expect(requests[2].url).toContain("month=2027-04");
+  });
+
+  it("kembali ke bulan ini memilih hari ini lagi", async () => {
+    const { user } = setup(month200);
+    await ready();
+    await user.click(nextMonth());
+    await ready();
+    await user.click(screen.getByRole("button", { name: "Bulan sebelumnya, Maret 2027" }));
+    await ready();
+    expect(selectedCells()).toEqual(["10"]);
+  });
+
+  it("tiap commit menampilkan tepat satu keadaan", async () => {
+    const { user } = setup(month200);
+    await ready();
+    await user.click(nextMonth());
+    await ready();
+    expect(commits.length).toBeGreaterThan(3);
+    expect(commits.filter((count) => count !== 1)).toEqual([]);
+  });
+
+  it("melepas halaman melepas pendengar dan tidak meminta lagi", async () => {
+    const added = [vi.spyOn(document, "addEventListener"), vi.spyOn(window, "addEventListener")];
+    const removed = [vi.spyOn(document, "removeEventListener"), vi.spyOn(window, "removeEventListener")];
+    const { requests, unmount } = setup(month200);
+    await ready();
+    unmount();
+    resume();
+    expect(requests).toHaveLength(1);
+    for (const [index, type] of [[0, "visibilitychange"], [1, "offline"]] as const) {
+      const listeners = added[index].mock.calls.filter(([name]) => name === type);
+      expect(listeners.length).toBeGreaterThan(0);
+      for (const [, listener] of listeners) expect(removed[index]).toHaveBeenCalledWith(type, listener);
+    }
+  });
+});
+
+describe("fokus: batas pemindahan", () => {
+  const focused = () => document.activeElement?.getAttribute("aria-label");
+  const retryButton = () => screen.findByRole("button", { name: "Coba lagi" });
+  const failed: Reply = () => json(500, {});
+
+  async function pageDown(...replies: Reply[]) {
+    const context = setup(...replies);
+    await ready();
+    act(() => cell(/10 Maret/).focus());
+    await context.user.keyboard("{PageDown}");
+    return context;
+  }
+
+  it("kegagalan tanpa fokus tertunda tidak merebut fokus ke Coba lagi", async () => {
+    setup(month200);
+    await ready();
+    // act menuntaskan efek komponen sebelum fokus diperiksa.
+    goOffline();
+    expect(screen.getByRole("button", { name: "Coba lagi" })).toBeTruthy();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("gagal sesudah Page Down tidak merebut fokus yang sudah dipindah", async () => {
+    let release!: (response: Response) => void;
+    await pageDown(month200, () => new Promise<Response>((resolve) => (release = resolve)));
+    await waitFor(() => expect(release).toBeTypeOf("function"));
+    const previous = screen.getByRole("button", { name: /Bulan sebelumnya/ });
+    act(() => previous.focus());
+    await act(async () => release(json(500, {})));
+    await retryButton();
+    expect(document.activeElement).toBe(previous);
+  });
+
+  it("akses ditolak membuang fokus tertunda", async () => {
+    await pageDown(month200, unauthenticated, month200);
+    await screen.findByRole("alert");
+    resume();
+    await ready();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("fokus tertunda habis sesudah dipakai", async () => {
+    await pageDown(month200);
+    await waitFor(() => expect(focused()).toContain("10 April"));
+    act(() => (document.activeElement as HTMLElement).blur());
+    resume();
+    await ready();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("Coba lagi mengembalikan fokus ke tanggal terpilih", async () => {
+    const { user } = setup(month200, failed, month200);
+    await ready();
+    await user.click(cell(/^Senin, 15 Maret 2027$/));
+    resume();
+    await user.click(await retryButton());
+    await ready();
+    expect(focused()).toContain("15 Maret");
+  });
+
+  it("Coba lagi tanpa pilihan di bulan ini memfokuskan hari ini", async () => {
+    const { user } = setup(unauthenticated, failed, month200);
+    await screen.findByRole("alert");
+    resume();
+    await user.click(await retryButton());
+    await ready();
+    expect(focused()).toContain("10 Maret");
   });
 });
