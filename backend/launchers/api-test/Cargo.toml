@@ -9,13 +9,13 @@ publish.workspace = true
 db-tests = []
 
 [dependencies]
-adapters-persistence = { path = "../../adapters/persistence", features = ["test-fixture"] }
+adapters-persistence = { workspace = true, features = ["test-fixture"] }
 launcher-api = { path = "../api" }
-tokio = { version = "1", features = ["rt-multi-thread"] }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
 
 [dev-dependencies]
-sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "postgres"] }
-tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread"] }
+sqlx = { workspace = true, features = ["runtime-tokio", "postgres"] }
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
 
 [[test]]
 name = "db_fixture"
