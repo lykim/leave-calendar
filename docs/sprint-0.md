@@ -311,7 +311,9 @@ Rust mencatat nol survivor dan nol timeout tanpa menggunakan triase. Dari 18 ent
 
 QA-fix tidak menjalankan ulang Stryker pada `94b848e`. Menurut T1, bukti reproduksi berasal dari CI run 3, 4 dan 5. Putusan kandidat menggunakan run 5.
 
-**Tindak lanjut nonblokir.** Usulkan penghapusan dua entri usang pada jendela perbaikan melalui review 05-K. Keduanya berada di `src/ui/tanggal.ts`, yaitu `ArithmeticOperator` pada 23:20 dan `EqualityOperator` pada 58:50. Pertahankan bukti run 5 pada SHA asal.
+**Backlog Sprint 1 · Mutan timeout bergantung urutan tes (nonblokir).** Pertahankan 18 entri triase. Pada run 5, tes menangkap `ArithmeticOperator` di `src/ui/tanggal.ts` 23:20 dan `EqualityOperator` di 58:50. Kedua entri tidak mendapat kredit pada run tersebut. [Laporan mutasi](../calibration/s0-06/HASIL-MUTAN.md#dua-mutant-bergantung-urutan-tes) mencatat bahwa saat tes yang memanggil `returnDate` berjalan lebih dulu, mutan dapat memicu `Hit limit reached` sebelum asersi dijalankan.
+
+Uji kedua urutan eksekusi pada revisi yang sama. Pertimbangkan penghapusan melalui 05-K hanya setelah asersi menangkap kedua mutan secara konsisten pada kedua urutan dan run penuh CI mengonfirmasinya. Bedakan `EqualityOperator` dari `ConditionalExpression` yang masih aktif di 58:50. Pertahankan bukti run 5 pada SHA asal.
 
 Menurut T1, smoke terinstrumentasi lulus 39/39. Profil gabungan Rust produksi mencakup 204/214 baris dengan CRAP maksimum 6. Angka ini memakai cakupan berbeda dari pengukuran lokal fix-007. Ukur ulang setelah integrasi pada satu SHA kandidat tanpa memberi kredit produksi untuk kode khusus uji.
 
