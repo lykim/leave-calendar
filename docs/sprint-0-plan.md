@@ -93,6 +93,10 @@ S0-01 berjalan di gelombang 1 karena hasilnya menentukan apakah gelombang 2 mema
 - HTTPS lokal: smoke berjalan di balik Caddy dengan sertifikat lokal (`tls internal` atau mkcert) agar cookie `__Host-calendar` dengan atribut Secure benar-benar diuji; Playwright memakai sertifikat tepercaya itu, bukan `ignoreHTTPSErrors`.
 - Pemeriksaan biner produksi di CI: `cargo build -p launcher-api --locked` tanpa feature apa pun, lalu `cargo tree -p launcher-api -e features` harus tidak memuat `test-fixture`; `cfg(feature)` bersifat lokal per crate, sehingga penjaga kompilasi di launcher tidak melihat feature yang aktif di `adapters/persistence`; karena itu pemeriksaan utama adalah `cargo tree` pada graf produksi, ditambah uji negatif CI yang sengaja mengaktifkan feature pada adapter dan harus membuat pemeriksaan gagal. Hanya `launchers/api-test` yang boleh mengaktifkan feature itu.
 
+## Sprint Review
+
+- PO memutuskan pada 23 Desember 2026 menarik Sprint Review lebih awal dari 4 Januari 2027. Agenda, prasyarat, bukti per kartu dan keterbatasan yang diungkap ada di [sprint-0-review.md](sprint-0-review.md). Usulan waktu 24 Desember 2026, PO menetapkan jam.
+
 ## Lingkungan dan CI
 
 - Penyedia Git dan CI: GitHub, keputusan PO 22 Desember 2026. Dua workflow GitHub Actions `.github/workflows/pr.yml` dan `candidate.yml`; skrip pemeriksaan tetap agnostik dan dipanggil dari workflow tipis. Runner berada di luar VPS sesuai ADR-010-B.
