@@ -7,6 +7,7 @@
 | Kandidat yang didemokan | `kandidat-s0-uji5` = `147dc7291e6780d361b7bf105fa89b1691a40c6b` · OpenAPI 0.2.1 · [Run CI 51177396640](https://github.com/lykim/leave-calendar/actions/runs/51177396640) lulus 31/31 langkah |
 | Bukti CI | Artefak `bukti-147dc72…` dari run tersebut: `ringkasan-kandidat.json`, `rust.json`, `rust-fixture.json`, `typescript.json`, `*-mutasi.json`, `duplikasi.json`, `smoke/`, `smoke-instrumentasi/`, `profil-smoke/` |
 | Papan dan catatan sprint | [docs/sprint-0.md](sprint-0.md) (milik T2) · [rencana teknis](sprint-0-plan.md) (milik T1) |
+| Lampiran bukti T2 | [sprint-0-bukti.md](sprint-0-bukti.md): bukti yang dibuka sebelum demo, panduan bukti per kartu, batas yang disampaikan ke PO |
 | Usulan waktu | **24 Desember 2026**, durasi 60 menit. PO menetapkan jam. |
 | Peserta | PO (pemutus), T1 (koordinator teknis, pembawa demo), T2 (penyusun AC, pembaca bukti) |
 | Aturan | Keputusan Done per kartu dipisah dari keputusan rilis. Sprint 0 tidak mencakup deployment. Bukti yang ditunjukkan harus berasal dari revisi kandidat yang sama. |
@@ -25,7 +26,7 @@
    ```
    Hasil `grep` harus 0.
 4. Pastikan tidak ada proyek compose smoke lain yang berjalan (`npm run smoke` keluar dengan kode 2 bila ada).
-5. Unduh artefak `bukti-147dc72…` dari run CI dan buka `ringkasan-kandidat.json` di layar kedua.
+5. Artefak `bukti-147dc72…` run 5 sudah diunduh T1 ke `C:\Ruly Soft Tech\calendar-demo-bukti\` (di luar repo). Buka `ringkasan-kandidat.json` di layar kedua.
 
 ## Susunan acara
 
@@ -58,6 +59,7 @@
 - **Dua entri triase usang (S0-06):** mutan `tanggal.ts` 23:20 dan 58:50 bergantung urutan tes. Entri dipertahankan sengaja; pembersihan menunggu tes dibuat independen urutan dan dikonfirmasi lewat CI penuh.
 - **Batas atas CRAP (ADR-009-E):** 4 dari 44 fungsi Rust tidak punya rekaman coverage dan dinilai lewat batas atas, bukan pengukuran. Disetujui PO 23 Desember.
 - **npm audit:** frontend 10 kerentanan dependensi (5 tinggi), contracts beberapa di dependensi dev. Belum ditangani; Sprint 1.
+- **Android (S0-06):** bukti WebView memakai emulator dan dev server. APK dengan aset terbundel belum memuat data sampai transport native Bearer tersedia (Sprint 1). TalkBack baru diuji sebagian.
 - **Belum ada:** statement timeout basis data, penjaga variabel lingkungan untuk worker, pembedaan kode keluar build 2 vs 1, rincian TalkBack.
 - **Langkah instrumentasi smoke** baru lulus di CI pada run 5; run 3 dan 4 gagal karena `.gitignore` dan batasan bake Compose. Uji lokal sebelumnya tidak setara dengan CI.
 - **Kuota per tugas** agen tidak tersedia untuk dilaporkan.
