@@ -33,7 +33,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 
 | Kartu | Hasil yang harus terlihat | Status | Hambatan / temuan | Revisi ditinjau → integrasi |
 |---|---|---|---|---|
-| S0-01 | Sesi dan checkpoint dapat dipulihkan | Dikerjakan | 01-C ditutup. 01-D menunggu restart T1. | — |
+| S0-01 | Sesi dan checkpoint dapat dipulihkan | Siap review | 01-A–D lulus. Checkpoint dipulihkan setelah restart T1. | Lab `7442670` · kartu `b1db8d1` |
 | S0-02 | Build dan pemeriksaan batas modul bekerja | Siap review | F01–F04 ditutup. | `8c2fb3e` → `d9122e0` |
 | S0-03 | Satu kontrak untuk pengembangan paralel | Siap review | S0-03-F01 ditutup. Kontrak 0.2.1 lulus CI. | `a0302f9` → `347e53c` |
 | S0-04 | Bukti konkurensi dan rollback atomik | Siap review | Duplikasi ditutup. ACV-05 produksi tetap di backlog Sprint 1. | `94b848e` → `bbe3c6a` |
@@ -43,7 +43,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 
 | Kartu | Pelaksana | Penguji | Reviewer | Bukti dan status AC |
 |---|---|---|---|---|
-| S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | QA-01 | QA-01 | Menurut T1, 01-A dan 01-B lulus, 01-C lulus dalam mode default, 01-D belum diuji. Transkrip t4 dan t7 tersedia melalui `hc read`. Bukti tersaring dan penggunaan kuota masih ditunggu. |
+| S0-01 | Sonnet 5.6 · t4 lab-001 → t7 lab-001-r2 | T1 (01-D) | T2 (verifikasi 01-D) | 01-A–D lulus. 01-C lulus pada percobaan kedua. Ringkasan bukti di bawah. Kuota per tugas tidak tersedia. |
 | S0-02 | Sonnet 5.6 · t5 · skeleton-002 | QA-02 · t11 | QA-02 · t11 | QA-02 melaporkan 02-A–D dan 82 pemeriksaan fixture lulus pada `8c2fb3e`. |
 | S0-03 | Sonnet 5.6 · t6 · mock-003 | QA-03 · t8 | QA-03 · t8 | QA-03 meluluskan 03-A–D dan 25/25 tes pada `a0302f9`. [Laporan pelaksana](../calibration/s0-03/HASIL.md). |
 | S0-04 | Sonnet 5.6 · t12 db-004 → t1b fix-ts | QA-04 · t14 → QA-fix · t1c | QA-04 · t14 | QA-04 meluluskan 04-A–G. Seluruh 17 tes lulus dalam 10 putaran berturut-turut. [Laporan kalibrasi](../calibration/s0-04/HASIL.md). |
@@ -53,7 +53,7 @@ Gelombang 1 memakai OpenAPI 0.2.0 tanpa perubahan kontrak. T1 memulai tiga sesi 
 
 ### Checkpoint gelombang 1 · 22 Desember 2026
 
-S0-02 dan S0-03 sudah terintegrasi. Uji 01-D masih menunggu restart T1.
+S0-02 dan S0-03 sudah terintegrasi. Uji 01-D lulus pada 23 Desember 2026.
 
 | Kartu | Worktree | Branch | Revisi awal tugas |
 |---|---|---|---|
@@ -74,7 +74,11 @@ S0-02 dan S0-03 sudah terintegrasi. Uji 01-D masih menunggu restart T1.
 
 Untuk menampilkan permintaan izin, T1 harus meluncurkan pelaksana Herdr dengan `--permission-mode default`. PO akan menentukan daftar minimal `allowedTools` untuk Sprint 1.
 
-**01-D · Belum diuji.** T1 mempertahankan sesi t7 tetap aktif. Saat PO memulai ulang T1 untuk pembaruan versi, verifikasi bahwa T1 dapat memulihkan hasil LAB-001 dari kartu ini tanpa mengulang tugas.
+**01-D · Lulus pada 23 Desember 2026.** Menurut T1, PO memulai ulang sesi sekitar pukul 12.06 WIB dan T1 melanjutkan Claude Code 2.1.356 dengan konteks tersimpan. Sebelum tugas baru, T1 membaca kartu pada `b1db8d1` dan memulihkan hasil LAB-001 (`info.version` 0.2.0 pada `7442670`) beserta status 01-A–C. T1 menyatakan tidak membaca ulang kontrak di lab dan tidak menjalankan ulang tugas. Herdr mencatat t7 berakhir dengan `stopped_by_restart` saat restart oleh PO.
+
+**Verifikasi independen T2.** Hasil yang dilaporkan sesuai checkpoint. Tampilan Herdr T1 mengonfirmasi penghentian t7 dan laporan pemulihan. Tidak ada indikasi tugas ganda atau eksekusi ulang. HEAD dan reflog lab tetap pada `7442670`, tanpa perubahan berkas terlacak. Sebelum pencatatan ini, `main` tetap pada `b1db8d1`. Git tidak merekam pembacaan berkas dan tampilan Herdr merangkum perintah shell, sehingga keterangan tentang tidak adanya pembacaan ulang berasal dari T1.
+
+**Bukti sebelum pembersihan lab.** Pemeriksaan dengan `--untracked-files=all` menemukan satu berkas tak terlacak, `LAB-001-NOTE.md`, terakhir ditulis 22 Desember 2026 pukul 08.38.34 UTC. Kedua barisnya, `LAB-001 01-C uji izin` dan `r2 01-C`, berasal dari uji izin sebelum restart.
 
 ### Checkpoint S0-02 · QA lulus dan terintegrasi
 
@@ -565,12 +569,13 @@ Jalankan 07-A lalu 07-B dalam demo yang sama dengan dua nilai berbeda. Setiap te
 
 ## Bukti per kartu dan review silang
 
-**Keputusan kesiapan 23 Desember 2026.** Sesuai [ADR-011](adr-011.md), S0-02 hingga S0-07 siap review. Seluruh revisi integrasi tercakup dalam `147dc72`. [Run 5](https://github.com/lykim/leave-calendar/actions/runs/51177396640) lulus 31/31 dan menyediakan bukti E2E bersama dalam `reports/smoke`. Demo dan keputusan Done per kartu tetap menunggu Sprint Review. S0-01 masih memerlukan 01-D.
+**Keputusan kesiapan 23 Desember 2026.** Sesuai [ADR-011](adr-011.md), Ketujuh kartu S0-01 hingga S0-07 siap review. Seluruh revisi integrasi tercakup dalam `147dc72`. [Run 5](https://github.com/lykim/leave-calendar/actions/runs/51177396640) lulus 31/31 dan menyediakan bukti E2E bersama dalam `reports/smoke`. Demo dan keputusan Done per kartu tetap menunggu Sprint Review. S0-01 menggunakan bukti pemulihan sesi yang terpisah dari CI.
 
 Isi satu baris per kasus saat eksekusi. Gunakan [format sprint](sprint-template.md) untuk detail tambahan. Jika sebuah pengujian tidak dapat dilakukan, tulis sebab dan tahap yang terhambat.
 
 | Kartu / AC | Revisi dasar → kandidat | Perubahan dan area terdampak | Tes / hasil aktual / artefak | Reviewer dan keputusan |
 |---|---|---|---|---|
+| S0-01 / 01-D | Lab `7442670` · kartu `b1db8d1` | Pemulihan koordinator | T1 memulihkan hasil dari kartu. Herdr mengonfirmasi restart, reflog lab tetap. | T2 · Lulus, siap review. |
 | S0-02 / 02-A–D | `d9122e0` → `147dc72` | Kerangka dan batas modul | QA awal mencakup assembleDebug dan 82 pemeriksaan fixture. Run 5 meluluskan build backend, frontend dan arch-check. | QA-02 lulus. Siap review. |
 | S0-03 / 03-A–D | `347e53c` → `147dc72` | OpenAPI 0.2.1 terintegrasi pada `74fbbfa` | Lint, diff, tipe, privasi dan tes kontrak lulus. Smoke mencakup respons 503. | QA-03 dan QA-07 lulus. Siap review. |
 | S0-04 / 04-A–G | `bbe3c6a` → `147dc72` | Kalibrasi transaksi dan perbaikan duplikasi | QA-fix melaporkan 17 tes lulus dan nol klon. Run 5 meluluskan kalibrasi PostgreSQL serta pemeriksaan duplikasi. | QA-04 dan QA-fix lulus. Siap review. |
